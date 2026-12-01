@@ -1,31 +1,27 @@
 ---
-import Base from '../layouts/Base.astro';
-import Sidebar from '../components/Sidebar.astro';
-import { loadIcons } from '../data/icons';
-import { loadGuide } from '../data/guide';
+// The guide was one long page; it's now split into /docs/ pages. Old links, including
+// /guide/#section anchors, land on the page that section moved to.
+import { anchorMap, resolveAnchor } from '../lib/guide-split.mjs';
+import { href } from '../lib/url';
 
-const { icons } = await loadIcons();
-const { rendered, sections } = await loadGuide();
-const { Content } = rendered;
+const map = anchorMap();
+const moved = Object.fromEntries([...map.keys()].map((slug) => [slug, href(resolveAnchor(slug, map) ?? 'docs/')]));
+const fallback = href('docs/');
 ---
 
-<Base title="Guide · ani-icons" description="Install, shared API, customizing, themes, framework usage and accessibility." current="guide">
-  <div class="layout">
-    <Sidebar icons={icons} guide={sections} />
-    <main id="main" class="main">
-      <p class="eyebrow">Guide</p>
-      <h1>Everything that applies to all {icons.length} icons</h1>
-      <article class="prose">
-        <Content />
-      </article>
-    </main>
-  </div>
-</Base>
-
-<style>
-  .layout { display: flex; align-items: flex-start; }
-  .main { flex: 1; min-width: 0; max-width: 960px; padding: 48px 56px 96px; }
-  h1 { margin: 10px 0 28px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
-  .main :global(h2), .main :global(h3) { scroll-margin-top: 96px; }
-  @media (max-width: 760px) { .main { padding: 32px 16px 64px; } }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Moved to the docs · ani-icons</title>
+    <link rel="canonical" href={fallback} />
+    <script is:inline define:vars={{ moved, fallback }}>
+      location.replace(moved[decodeURIComponent(location.hash.slice(1))] ?? fallback);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${fallback}`} /></noscript>
+  </head>
+  <body>
+    <p>The guide has moved to <a href={fallback}>the docs</a>.</p>
+  </body>
+</html>

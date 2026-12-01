@@ -1,0 +1,191 @@
+---
+import { href } from '../../lib/url';
+// Capabilities: the range of motion, each row a live demo with the one attribute or call that
+// produces it. Rows, not cards: a specimen list you read down, operating each demo as you go.
+---
+
+<section class="caps" aria-labelledby="caps-title">
+  <header class="caps__head">
+    <h2 id="caps-title">Eight kinds of motion, one tag each</h2>
+    <p>Every demo below is the shipping component. Click, hover, scroll and switch them; the code under each is all it takes.</p>
+  </header>
+
+  <ul class="caps__list" role="list">
+    <li class="cap">
+      <div class="cap__stage" aria-label="State change demo" role="group">
+        <ani-heart size="40" label="Like" style="--ani-active-color: var(--coral)"></ani-heart>
+        <ani-bookmark size="40" label="Save" style="--ani-active-color: var(--blue)"></ani-bookmark>
+        <ani-star size="40" label="Favorite" style="--ani-active-color: var(--amber-ink)"></ani-star>
+      </div>
+      <div class="cap__text">
+        <h3>State changes</h3>
+        <p>Toggles fill, pulse and settle. Each is a real <code>&lt;button aria-pressed&gt;</code>, so the state is announced, not just shown.</p>
+        <code class="cap__code">&lt;ani-heart&gt;&lt;/ani-heart&gt;</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage cap__stage--reduce" aria-label="Reduced motion demo" role="group">
+        <figure>
+          <ani-bell size="40" trigger="manual" label="" motion="full" data-reduce-pair style="--ani-active-color: var(--amber-ink)"></ani-bell>
+          <figcaption>Full</figcaption>
+        </figure>
+        <figure>
+          <ani-bell size="40" trigger="manual" label="" motion="reduce" data-reduce-pair style="--ani-active-color: var(--amber-ink)"></ani-bell>
+          <figcaption>Reduced</figcaption>
+        </figure>
+        <button type="button" class="chip" aria-pressed="false" data-reduce-toggle>Ring both</button>
+      </div>
+      <div class="cap__text">
+        <h3>Reduced motion, designed</h3>
+        <p>When the OS asks for less motion, each icon swaps in its own quieter version: the bell fills without swinging. Override it per icon with <code>motion</code>.</p>
+        <code class="cap__code">motion="reduce"</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage" aria-label="Morph demo" role="group">
+        <ani-menu size="40" label="Menu"></ani-menu>
+        <ani-search size="40" label="Search"></ani-search>
+        <ani-plus size="40" label="Create"></ani-plus>
+      </div>
+      <div class="cap__text">
+        <h3>Morphs</h3>
+        <p>Menu to close, search to close, plus to close: one shape becomes another, and <code>aria-expanded</code> follows it.</p>
+        <code class="cap__code">&lt;ani-menu&gt;&lt;/ani-menu&gt;</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage cap__stage--links" aria-label="Hover demo" role="group">
+        <a class="demo-link" href={href('docs/')}>Get started <ani-skip size="18" trigger="hover" target=".demo-link" label=""></ani-skip></a>
+        <a class="demo-link" href="https://github.com/kelseythejackson/ani-icons">View on GitHub <ani-external size="18" trigger="hover" target=".demo-link" label=""></ani-external></a>
+      </div>
+      <div class="cap__text">
+        <h3>Hover hints</h3>
+        <p>Point at or tab to these links: the icon inside answers its container (a link, a button, a card), with the pointer or keyboard focus.</p>
+        <code class="cap__code">trigger="hover" target="a"</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage cap__stage--loop" aria-label="Loop demo" role="group">
+        <div class="cap__icons">
+          <ani-refresh size="40" trigger="loop" label="" data-loop-icon></ani-refresh>
+          <ani-wifi size="40" trigger="loop" label="" data-loop-icon></ani-wifi>
+          <ani-sparkle size="40" trigger="loop" label="" data-loop-icon></ani-sparkle>
+        </div>
+        <button type="button" class="chip" aria-pressed="false" data-loop-toggle>Pause loops</button>
+      </div>
+      <div class="cap__text">
+        <h3>Loops</h3>
+        <p>For attention and ambient status. Loops rest between cycles, stop off-screen, and stand still when motion is reduced.</p>
+        <code class="cap__code">trigger="loop"</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage" aria-label="On-scroll demo" role="group">
+        <ani-check size="40" trigger="in-view" label=""></ani-check>
+        <ani-download size="40" trigger="in-view" label=""></ani-download>
+        <ani-shield size="40" trigger="in-view" label="" style="--ani-active-color: var(--mint-ink)"></ani-shield>
+      </div>
+      <div class="cap__text">
+        <h3>On scroll</h3>
+        <p>Played once as they come into view, for feature lists and empty states. Scroll back up and down to see them again.</p>
+        <code class="cap__code">trigger="in-view"</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage cap__stage--async" aria-label="Async states demo" role="group">
+        <ani-send size="40" label="Send" data-async-icon></ani-send>
+        <div class="cap__buttons">
+          <button type="button" class="chip" data-async="success">Send, succeeds</button>
+          <button type="button" class="chip" data-async="error">Send, fails</button>
+        </div>
+      </div>
+      <div class="cap__text">
+        <h3>Async work</h3>
+        <p>Pass a promise and the icon shows pending, then a check or an error shake, and announces each step. Repeat clicks are ignored while it waits.</p>
+        <code class="cap__code">icon.track(fetch('/api/send'))</code>
+      </div>
+    </li>
+
+    <li class="cap">
+      <div class="cap__stage cap__stage--theme" aria-label="Themes demo" role="group" data-theme-demo>
+        <div class="cap__icons">
+          <ani-heart size="40" trigger="hover" target=".cap__stage--theme" label=""></ani-heart>
+          <ani-bell size="40" trigger="hover" target=".cap__stage--theme" label=""></ani-bell>
+          <ani-rocket size="40" trigger="hover" target=".cap__stage--theme" label=""></ani-rocket>
+        </div>
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" aria-pressed="true" data-theme-pick="default">Default</button>
+          <button type="button" aria-pressed="false" data-theme-pick="ink">Ink</button>
+        </div>
+      </div>
+      <div class="cap__text">
+        <h3>Themes in CSS</h3>
+        <p>Restyle every icon from the outside with <code>--ani-*</code> properties and <code>::part()</code>, or switch the whole set to the hand-drawn Ink theme with one class.</p>
+        <code class="cap__code">&lt;div class="ani-ink"&gt;</code>
+      </div>
+    </li>
+
+  </ul>
+</section>
+
+<style>
+  .caps { padding: clamp(16px, 2vw, 32px) var(--gutter) clamp(72px, 9vw, 120px); }
+  .caps__head { display: grid; gap: 14px; max-width: 780px; margin-bottom: clamp(40px, 5vw, 64px); }
+  h2 { font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -0.03em; text-wrap: balance; }
+  .caps__head p { max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+
+  /* Two columns of rows divided by hairlines: read down, operate as you go */
+  .caps__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 72px); margin: 0; padding: 0; list-style: none; }
+  .cap {
+    display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 28px; align-items: center;
+    padding: 28px 0; border-top: 1px solid var(--line-2); outline: none;
+  }
+  .cap__stage {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
+    min-height: 148px; padding: 18px 14px; border-radius: var(--r-md); background: var(--surface);
+    border: 1px solid var(--line); color: var(--navy);
+  }
+  .cap__text { display: grid; gap: 10px; align-content: start; }
+  h3 { font-size: 21px; letter-spacing: -0.015em; }
+  .cap__text p { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+  .cap__text p code { white-space: nowrap; font-size: .88em; padding: 1px 5px; border-radius: 6px; background: var(--blue-soft); color: var(--code-chip); }
+  .cap__code {
+    justify-self: start; max-width: 100%; overflow-x: auto; white-space: nowrap;
+    padding: 6px 10px; border-radius: 8px; background: var(--code-bg); color: var(--code-fg); font-size: 13px;
+  }
+
+  .cap__buttons { display: grid; gap: 8px; width: 100%; }
+  .chip {
+    min-height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px;
+    background: var(--bg); color: var(--navy); font: 800 13px var(--font); cursor: pointer;
+  }
+  .chip:hover { border-color: var(--blue); }
+  .chip[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--bg); }
+  .cap__stage--async, .cap__stage--theme, .cap__stage--reduce, .cap__stage--loop { flex-direction: column; gap: 12px; }
+  .cap__icons { display: flex; gap: 14px; }
+  .cap__stage--theme { transition: background-color .3s; }
+  .cap__stage--theme.ani-ink { background: var(--paper); border-color: var(--paper-line); color: var(--paper-ink); }
+  .cap__stage--theme .seg { background: var(--bg); }
+  .cap__stage--reduce { flex-direction: row; flex-wrap: wrap; }
+  .cap__stage--reduce figure { display: grid; justify-items: center; gap: 4px; margin: 0; }
+  .cap__stage--reduce figcaption { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .cap__stage--reduce .chip { flex-basis: 100%; }
+  .cap__stage--links { flex-direction: column; align-items: stretch; gap: 8px; }
+  .demo-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 12px 0 14px;
+    border-radius: 10px; background: var(--bg); color: var(--navy); font-size: 14px; font-weight: 800; text-decoration: none;
+  }
+  .demo-link:hover { background: var(--blue-soft); color: var(--blue); }
+
+  @media (max-width: 1100px) { .caps__list { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .cap { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .cap__stage { min-height: 120px; }
+  }
+</style>

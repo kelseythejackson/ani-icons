@@ -7,7 +7,7 @@ const { icon } = Astro.props;
 const Tag = icon.tag;
 ---
 
-<li class="tile" data-icon={icon.id} data-kind={icon.kind} data-keywords={icon.keywords.join(" ")}>
+<li class="tile" data-icon={icon.id} data-kind={icon.kind} data-category={icon.category} data-keywords={icon.keywords.join(" ")}>
   <Tag size="40" {...icon.show} label={icon.trigger === 'manual' ? '' : undefined}></Tag>
   <a class="tile__name" href={href(`icons/${icon.id}/`)}>{icon.id}</a>
   <span class="pill">{icon.kind}</span>

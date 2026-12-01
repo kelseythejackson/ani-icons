@@ -106,6 +106,16 @@ pre.astro-code, pre.code {
   font-size: 13.5px; line-height: 1.7;
 }
 
+/* Copy button added to each code block by site.ts */
+.code-wrap { position: relative; min-width: 0; }
+.code-wrap pre.astro-code { padding-right: 56px; }
+.code-wrap ani-copy {
+  position: absolute; top: 8px; right: 8px; color: #a2aac8; --ani-active-color: var(--mint);
+  border-radius: 8px; background: var(--code-bg);
+}
+.code-wrap ani-copy::part(wrapper) { box-sizing: border-box; padding: 7px; }
+.code-wrap ani-copy:hover { background: rgb(255 255 255 / .1); }
+
 /* Segmented control */
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
 .seg button {

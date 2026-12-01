@@ -2,12 +2,13 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import docsPlugin from './src/lib/docs-plugin.mjs';
+import pkg from '../package.json' with { type: 'json' };
 
 // Set BASE to a sub-path when deploying somewhere like GitHub Pages (e.g. '/ani-icons/').
 const BASE = process.env.BASE ?? '/';
-// Optional: links in the Markdown to repo files (src/…, angular/README.md, LICENSE) point here.
-// Without it they render as plain text instead of broken links.
-const REPO_URL = process.env.REPO_URL ?? '';
+// Links in the Markdown to repo files (src/…, angular/README.md, LICENSE) point here. Defaults to
+// the package's repository; set REPO_URL='' to render them as plain text instead (e.g. for a fork).
+const REPO_URL = process.env.REPO_URL ?? pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 
 export default defineConfig({
   base: BASE,

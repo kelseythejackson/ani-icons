@@ -1,6 +1,6 @@
 # `<ani-heart>`
 
-A "like" or favourite toggle. It fills and pulses, with a burst ring, when activated, so the user gets immediate confirmation.
+A "like" or favorite toggle. It fills and pulses, with a burst ring, when activated, so the user gets immediate confirmation.
 
 ```js
 import 'ani-icons/heart';

@@ -7,7 +7,7 @@ import 'ani-icons/menu';
 ```
 
 ```html
-<ani-menu size="24" aria-controls="site-nav"></ani-menu>
+<ani-menu size="24" label="Site menu"></ani-menu>
 <nav id="site-nav" hidden>…</nav>
 ```
 

@@ -36,7 +36,7 @@ Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disa
 ## Accessibility notes
 
 - **Submit with the keyboard too.** Most message boxes also send on Enter (or Ctrl/Cmd+Enter in multi-line fields). Wire that up separately; the button covers mouse, touch and Tab-then-Enter users.
-- **Announce the result** in a polite `role="status"` region: "Message sent", or "Message not sent. Try again." The icon itself is silent.
+- **Announce the result** in a polite `role="status"` region: "Message sent", or "Message not sent. Try again." The icon itself is silent unless you use `ani-icons/status`, whose `track()` announces each state and ignores clicks while pending.
 - **Keep focus useful.** After sending, return focus to the message field so the user can keep typing. Don't disable the button they just pressed: that drops their focus to the top of the page.
 - **Prevent double sends by ignoring clicks while `active`.**
 - **Let the flight finish.** Clearing `active` mid-flight snaps the plane back. If sending can be very fast, keep `active` on for at least one flight (~0.9s), as in the example.

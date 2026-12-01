@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import MotionStrip from '../../components/MotionStrip.astro';
 import { loadIcons, fmtBytes, type Icon } from '../../data/icons';
-import { loadGuide } from '../../data/guide';
+import { loadDocs } from '../../data/guide';
 import { href } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 interface Props { icon: Icon; prev?: Icon; next?: Icon }
 const { icon, prev, next } = Astro.props;
 const { icons } = await loadIcons();
-const { sections } = await loadGuide();
+const docs = await loadDocs();
 const { Content, headings } = await render(icon.entry);
 const toc = [{ slug: 'playground', text: 'Playground' }, { slug: 'motion', text: 'Motion' }, ...headings.filter((h) => h.depth === 2)];
 const Tag = icon.tag;
@@ -44,10 +44,10 @@ const swatches = [
 
 <Base title={`${icon.title} · ani-icons`} description={icon.intro.replace(/<[^>]+>/g, '')} current="icons">
   <div class="layout">
-    <Sidebar icons={icons} current={icon.id} guide={sections} />
+    <Sidebar icons={icons} current={icon.id} docs={docs} />
 
     <main id="main" class="main">
-      <nav class="crumb" aria-label="Breadcrumb"><a href={href('#icons')}>Icons</a><span aria-hidden="true">/</span><span aria-current="page">{icon.title}</span></nav>
+      <nav class="crumb" aria-label="Breadcrumb"><a href={href('icons/')}>Icons</a><span aria-hidden="true">/</span><span aria-current="page">{icon.title}</span></nav>
 
       <header class="head">
         <div class="badge"><Tag trigger="manual" label="" size="40" active={icon.kind === 'toggle' ? '' : undefined} {...icon.show}></Tag></div>
@@ -182,7 +182,7 @@ const swatches = [
     <aside class="toc" aria-label="On this page">
       <p>On this page</p>
       <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
-      <a class="ink-card" href={href('guide/#themes')}>
+      <a class="ink-card" href={href('docs/themes/')}>
         <span class="ani-ink"><Tag trigger="manual" label="" size="36" {...icon.show}></Tag></span>
         <span>Prefer a hand-drawn look? Wrap it in <code>.ani-ink</code>.</span>
       </a>

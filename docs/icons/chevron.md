@@ -7,7 +7,7 @@ import 'ani-icons/chevron';
 ```
 
 ```html
-<ani-chevron size="24" label="Order details" aria-controls="order-panel"></ani-chevron>
+<ani-chevron size="24" label="Order details"></ani-chevron>
 ```
 
 ## Behavior

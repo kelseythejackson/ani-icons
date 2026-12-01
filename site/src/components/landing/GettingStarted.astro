@@ -1,0 +1,55 @@
+---
+// Getting started: three steps, each with copyable code. The sequence carries information
+// (install before import before use), so the steps are numbered.
+import CopyCode from '../CopyCode.astro';
+import { href } from '../../lib/url';
+---
+
+<section class="start" id="start" aria-labelledby="start-title">
+  <div class="start__intro">
+    <h2 id="start-title">Running in a minute</h2>
+    <p>One package, then one import per icon you use, so your bundle only carries those icons. After that it’s HTML.</p>
+    <p class="start__more">Using React, Vue, Svelte or Angular? Each has <a href={href('docs/frameworks/')}>its own page</a> covering typed props and events.</p>
+  </div>
+
+  <ol class="steps">
+    <li class="step">
+      <h3>Install the package</h3>
+      <CopyCode code="npm i ani-icons" lang="bash" label="install command" />
+    </li>
+    <li class="step">
+      <h3>Import the icons you use</h3>
+      <CopyCode code={`import 'ani-icons/heart';\nimport 'ani-icons/bell';`} lang="js" label="imports" />
+    </li>
+    <li class="step">
+      <h3>Use the tags</h3>
+      <CopyCode code={`<ani-heart label="Like post">\n</ani-heart>\n\n<ani-bell label="Alerts"\n  trigger="hover"></ani-bell>`} lang="html" label="markup" />
+      <p class="step__note">Hover and loop triggers need <code>import 'ani-icons/playback'</code> once.</p>
+    </li>
+  </ol>
+</section>
+
+<style>
+  .start {
+    display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px);
+    padding: clamp(72px, 9vw, 120px) var(--gutter); scroll-margin-top: 72px;
+    background: var(--bg-2); border-top: 1px solid var(--line);
+  }
+  .start__intro { display: grid; gap: 16px; align-content: start; }
+  h2 { font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -0.03em; text-wrap: balance; }
+  .start__intro p { max-width: 46ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .start__intro .start__more { font-size: 16px; color: var(--muted); }
+  .start__more a { color: var(--blue); font-weight: 800; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+  .steps { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .step { display: grid; gap: 12px; counter-increment: step; }
+  h3 { display: flex; align-items: center; gap: 12px; font-size: 19px; letter-spacing: -0.01em; }
+  h3::before {
+    content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; flex: none;
+    border-radius: 50%; background: var(--navy); color: var(--bg); font-size: 15px; font-weight: 900;
+  }
+  .step__note { font-size: 15px; color: var(--muted); }
+  .step__note code { font-size: .9em; padding: 1px 5px; border-radius: 6px; background: var(--blue-soft); color: var(--code-chip); }
+
+  @media (max-width: 900px) { .start { grid-template-columns: minmax(0, 1fr); } }
+</style>
