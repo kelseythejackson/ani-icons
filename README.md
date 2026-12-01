@@ -513,9 +513,22 @@ npm run dev      # serves the repo; open http://localhost:5190/demo/
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
 npm run size     # fails if the shared base exceeds 1780 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
+npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see "Static and animated files")
 npm --prefix site run dev   # docs site at http://localhost:4321
 ```
+
+**Tests.** `npm test` runs five self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
+
+| Page | Covers |
+| --- | --- |
+| `tests/core.html` | all 18 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
+| `tests/playback.html` | hover (incl. `target` and keyboard focus), in-view, loop, `play()`, reduced motion, mode switching |
+| `tests/ssr.html` | server markup matches the client for every icon; renders with JavaScript off; hydrates in place (no shift, no replay) |
+| `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
+| `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
+
+Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`. GitHub Actions (`.github/workflows/ci.yml`) runs the build, size budgets, metadata check and all tests on every push to `main` and every pull request, and builds the docs site and the Angular wrapper.
 
 `npm publish` runs the build, the size budget and the metadata check first (`prepublishOnly`), and refuses to publish if any fails. Record each release in [CHANGELOG.md](CHANGELOG.md).
 
@@ -543,6 +556,8 @@ docs/                README template + per-icon docs
 demo/index.html      interactive playground
 angular/             ani-icons-angular: typed Angular directives (own package, ng-packagr)
 site/                docs site (Astro), built from README.md and docs/icons/
+tests/               self-checking browser test pages + run.mjs (npm test)
+.github/workflows/   CI: build, budgets, metadata, browser tests, docs site, Angular wrapper
 scripts/             build (incl. capturing icon data for the server renderer), size budget, metadata check,
                      export-assets.mjs (npm run export: every icon in every format, via Playwright + ffmpeg)
 ```

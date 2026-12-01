@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ssr</title>
+<style>body{margin:0;font:14px system-ui;color:#1c2554} #stage{display:flex;flex-wrap:wrap;gap:8px;padding:8px} iframe{width:900px;height:300px;border:0}</style></head>
+<body><div id="stage"></div>
+<script type="module">
+// ani-icons/ssr: markup parity with the client, no-JS rendering, and in-place hydration.
+import '../dist/index.js';
+import { renderIcon, tags } from '../dist/ssr.js';
+const ORIGIN = location.origin;
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stage = document.getElementById('stage');
+const names = tags.map((t) => t.slice(4));
+
+// A. Parity: SSR markup == client-rendered shadow DOM
+const CASES = [{}, { active: true }, { label: '' }, { label: 'Named' }, { trigger: 'manual' }, { trigger: 'manual', active: true }, { trigger: 'hover', label: 'Named' }, { disabled: true }, { size: 32, color: 'red', speed: 2 }];
+const extra = { progress: [{ value: 40 }, { value: 70, max: 200, label: 'Upload' }, { value: 0 }], play: [{ active: true, 'active-label': 'Stop' }], chevron: [{ direction: 'right' }] };
+const norm = (root, skipCopyRegion) => [...root.childNodes].filter((n) => n.nodeType === 1 && n.localName !== 'style' && !(skipCopyRegion && n.matches('span.sr[role=status]'))).map(function ser(n) {
+  if (n.nodeType === 3) return n.textContent;
+  if (n.nodeType !== 1) return '';
+  // style: compare values, not serialization (Firefox writes a script-set stroke-dashoffset as "100px")
+  const attrs = [...n.attributes].map((a) => `${a.name}=${a.name === 'style' ? a.value.replace(/\s+/g, '').replace(/(\d)px/g, '$1') : a.value}`).sort().join(' ');
+  return `<${n.localName} ${attrs}>${[...n.childNodes].map(ser).join('')}</${n.localName}>`;
+}).join('');
+const hostVars = (el) => ['--ani-size', '--ani-color', '--ani-speed'].map((p) => el.style.getPropertyValue(p).trim()).join('|');
+const parse = (html) => (Document.parseHTMLUnsafe ? Document.parseHTMLUnsafe(`<!doctype html><body>${html}`) : new DOMParser().parseFromString(html, 'text/html', { includeShadowRoots: true }));
+const parityFails = []; let parityCount = 0;
+for (const n of names) for (const attrs of [...CASES, ...(extra[n] ?? [])]) {
+  parityCount++;
+  const ssrEl = parse(renderIcon(n, attrs)).body.firstElementChild;
+  const client = document.createElement('ani-' + n);
+  for (const [k, v] of Object.entries(attrs)) if (v !== false && v != null) client.setAttribute(k, v === true ? '' : String(v));
+  stage.append(client);
+  const a = norm(client.shadowRoot, n === 'copy'), b = ssrEl.shadowRoot ? norm(ssrEl.shadowRoot, false) : 'NO SHADOW ROOT';
+  if (a !== b || hostVars(client) !== hostVars(ssrEl)) parityFails.push({ n, attrs, client: a.slice(0, 160), ssr: b.slice(0, 160) });
+  client.remove();
+}
+check(`parity: SSR shadow DOM == client render (${parityCount} cases)`, !parityFails.length, parityFails.slice(0, 2));
+
+// B. No JavaScript: sandboxed frame without scripts
+const SAMPLE = names.flatMap((n) => [renderIcon(n, { size: 48 }), renderIcon(n, n === 'progress' ? { size: 48, value: 65 } : { size: 48, active: true, trigger: 'manual' })]);
+const frame = (srcdoc, sandbox) => new Promise((res) => { const f = document.createElement('iframe'); if (sandbox != null) f.setAttribute('sandbox', sandbox); f.srcdoc = srcdoc; f.onload = () => res(f); document.body.append(f); });
+const page = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;color:#1c2554;font:14px system-ui}div{display:flex;flex-wrap:wrap;gap:8px;padding:8px}</style></head><body><div>${body}</div></body></html>`;
+const noJs = await frame(page(SAMPLE.join('')), 'allow-same-origin');
+await wait(100);
+const nd = noJs.contentDocument;
+const sig = (host) => [...host.shadowRoot.querySelectorAll('svg *')].map((e) => { const s = getComputedStyle(e); return [s.display, s.fill, s.stroke, s.strokeDashoffset, s.opacity, s.transform, s.translate, s.rotate, s.scale, s.clipPath].join(';'); }).join('|');
+// Finish one-shot animations; freeze loops at the same moment on both sides
+const settle = (host) => [...host.getAnimations(), ...host.shadowRoot.getAnimations()].forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.finish(); else { a.pause(); a.currentTime = 0; } });
+const hostsNoJs = [...nd.querySelectorAll('div > *')];
+check('no JS: every icon has its declarative shadow root', hostsNoJs.length === SAMPLE.length && hostsNoJs.every((h) => h.shadowRoot?.querySelector('svg')), hostsNoJs.filter((h) => !h.shadowRoot).map((h) => h.localName));
+check('no JS: every icon lays out at its size (48×48)', hostsNoJs.every((h) => { const r = h.getBoundingClientRect(); return Math.round(r.width) === 48 && Math.round(r.height) === 48; }), 'measured');
+const live = document.createElement('div'); live.innerHTML = SAMPLE.join(''); stage.append(live); // innerHTML ignores DSD → client renders
+await wait(50);
+hostsNoJs.forEach(settle); [...live.children].forEach(settle);
+const lookFails = hostsNoJs.map((h, i) => sig(h) === sig(live.children[i]) ? null : `${h.localName}${h.hasAttribute('active') ? '[active]' : ''}`).filter(Boolean);
+check('no JS: settled look matches the live icons (all 18, rest + on)', !lookFails.length, lookFails);
+live.remove();
+
+// C. Hydration
+const hydHtml = page([renderIcon('heart', { active: true, trigger: 'manual', label: 'Liked' }), renderIcon('heart', { label: 'Like' }), renderIcon('menu'), renderIcon('copy'), renderIcon('check', { trigger: 'manual', label: 'Saved', active: true }), renderIcon('progress', { value: 30, label: 'Upload' })].join('')).replace('</body>', `<script>
+  const hosts = [...document.querySelectorAll('div > *')];
+  window.before = hosts.map((h) => ({ w: h.shadowRoot.querySelector('.w'), rect: JSON.stringify(h.getBoundingClientRect()), anims: h.shadowRoot.getAnimations() }));
+  import('${ORIGIN}/dist/index.js').then(async () => { await customElements.whenDefined('ani-progress'); window.hydrated = true; });
+<\/script></body>`);
+const hyd = await frame(hydHtml, null);
+for (let i = 0; i < 50 && !hyd.contentWindow.hydrated; i++) await wait(50);
+const hw = hyd.contentWindow, hhosts = [...hyd.contentDocument.querySelectorAll('div > *')];
+check('hydration: icons upgraded', hw.hydrated && hhosts.every((h) => h._w), hw.hydrated);
+check('hydration: server DOM reused (same wrapper nodes)', hhosts.every((h, i) => h._w === hw.before[i].w), hhosts.map((h, i) => h._w === hw.before[i].w));
+check('hydration: no layout shift', hhosts.every((h, i) => JSON.stringify(h.getBoundingClientRect()) === hw.before[i].rect), 'rects compared');
+const heartAnimsAfter = hhosts[0].shadowRoot.getAnimations();
+check('hydration: active heart pulse not restarted', hw.before[0].anims.length > 0 && hw.before[0].anims.every((a) => heartAnimsAfter.includes(a)), { before: hw.before[0].anims.length });
+const btn = hhosts[1].shadowRoot.querySelector('button'); btn.click(); await wait(20);
+check('hydration: SSR button works (click toggles, aria-pressed updates)', hhosts[1].active && btn.getAttribute('aria-pressed') === 'true', btn.getAttribute('aria-pressed'));
+check('hydration: copy has exactly one live region', hhosts[3].shadowRoot.querySelectorAll('[role=status]').length === 1, hhosts[3].shadowRoot.querySelectorAll('[role=status]').length);
+check('hydration: check live region text kept', hhosts[4].shadowRoot.querySelector('.sr').textContent === 'Saved' && hhosts[4].shadowRoot.querySelectorAll('.sr').length === 1, hhosts[4].shadowRoot.querySelector('.sr').textContent);
+hhosts[5].value = 80; await wait(20);
+check('hydration: progress updates after hydrating', hhosts[5]._w.getAttribute('aria-valuenow') === '80', hhosts[5]._w.getAttribute('aria-valuenow'));
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>

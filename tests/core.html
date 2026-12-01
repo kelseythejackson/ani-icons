@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>core</title>
+<link rel="stylesheet" href="../themes/ink.css">
+<style>
+  body { margin: 0; font: 13px system-ui, sans-serif; background: #fff; color: #1e293b; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; padding: 4px 20px 14px; width: 880px; }
+  .row > * { --ani-size: 44px; }
+  /* outside ::part() styling under test */
+  #p-bell::part(detail) { stroke: rgb(255, 0, 0); }
+  #p-bm[active]::part(accent) { fill: rgb(255, 215, 0); }
+  #custom::part(shape) { fill: rgb(255, 200, 0); }
+</style>
+</head>
+<body>
+<div class="row" id="rest"></div>
+<div class="row" id="on"></div>
+<div class="row ani-ink" id="ink"></div>
+<div class="row ani-ink ani-ink-invert" id="inv"></div>
+<div class="ani-ink" id="inkwrap"></div>
+<div id="lab" style="position:absolute;left:-9999px"></div>
+<script type="module">
+  // Platform features, rendering, styling API, accessibility and the Ink theme, in each engine.
+  import '../dist/index.js';
+  const names = ['spinner','heart','menu','bell','check','play','chevron','copy','alert','progress','trash','download','refresh','bookmark','send','back','search','eye'];
+  const onSet = new Set(['heart','menu','bell','check','play','chevron','alert','bookmark','search','eye','copy']);
+  const fill = (id, on) => document.getElementById(id).innerHTML = names.map((n) =>
+    `<ani-${n} trigger="manual" label=""${n === 'progress' ? ` value="${on ? 70 : 30}"` : ''}${on && onSet.has(n) ? ' active' : ''}${on && n === 'download' ? ' done' : ''}${n === 'copy' ? ' duration="600000"' : ''}></ani-${n}>`).join('');
+  fill('rest', false); fill('on', true);
+  for (const id of ['ink', 'inv']) document.getElementById(id).innerHTML = document.getElementById('on').innerHTML;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const settle = (root = document) => { for (const el of root.querySelectorAll('*')) el.shadowRoot?.getAnimations().forEach((a) => { if (a.effect.getTiming().iterations !== Infinity) a.finish(); }); };
+  const sr = (el, s) => el.shadowRoot.querySelector(s);
+  const cs = (el, s) => getComputedStyle(s ? sr(el, s) : el);
+  const results = [];
+  const check = (name, fn) => {
+    try { const v = fn(); results.push({ name, ok: !!v.ok, got: typeof v.got === 'string' ? v.got : JSON.stringify(v.got) }); }
+    catch (e) { results.push({ name, ok: false, got: 'THREW: ' + e.message }); }
+  };
+  const near = (a, b, tol = 0.6) => Math.abs(parseFloat(a) - parseFloat(b)) <= tol;
+  const lab = document.getElementById('lab');
+  const make = (html) => { lab.insertAdjacentHTML('beforeend', html); return lab.lastElementChild; };
+
+  await customElements.whenDefined('ani-eye');
+  await wait(80);
+  settle();
+  document.querySelectorAll('ani-spinner').forEach((s) => s.setAttribute('paused', ''));
+
+  // ---- Platform features ----
+  check('custom elements: all 18 defined', () => { const got = names.filter((n) => customElements.get('ani-' + n)).length; return { ok: got === 18, got }; });
+  check('constructable stylesheets adopted', () => { const got = document.querySelector('#rest ani-heart').shadowRoot.adoptedStyleSheets.length; return { ok: got === 1, got }; });
+
+  // ---- Menu: separate translate/rotate properties, two-step timing ----
+  check('menu active: translate + rotate end state', () => { const t = cs(document.querySelector('#on ani-menu'), '.t'); return { ok: /6px/.test(t.translate) && /45deg/.test(t.rotate), got: `${t.translate} | ${t.rotate}` }; });
+  const menu = make('<ani-menu></ani-menu>'); await wait(30);
+  menu.shadowRoot.querySelectorAll('.l').forEach((l) => getComputedStyle(l).rotate); // a computed "before" style
+  menu.active = true;
+  const sample = (ms) => { menu.shadowRoot.getAnimations().forEach((a) => { a.pause(); a.currentTime = ms; }); const t = cs(menu, '.t'); return { y: parseFloat(t.translate.split(' ')[1] || 0), r: parseFloat(t.rotate) || 0 }; };
+  check('menu two-step @88ms: sliding, not rotating', () => { const s = sample(88); return { ok: s.y > 1 && s.y < 5 && Math.abs(s.r) < 0.5, got: s }; });
+  check('menu two-step @263ms: slid, rotating', () => { const s = sample(263); return { ok: near(s.y, 6) && s.r > 10 && s.r < 40, got: s }; });
+
+  // ---- Play: clip-path polygon morph ----
+  check('play active: clip-path polygon (pause bars)', () => { const got = cs(document.querySelector('#on ani-play'), '.l').clipPath; return { ok: /polygon/.test(got) && /67%/.test(got), got }; });
+
+  // ---- Back: :host(:dir(rtl)) ----
+  const rtl = make('<div dir="rtl"><ani-back></ani-back></div>').firstElementChild; await wait(30);
+  check('back in dir=rtl: svg flipped', () => { const got = cs(rtl, 'svg').transform; return { ok: /matrix\(-1/.test(got), got }; });
+
+  // ---- Outside ::part() styling ----
+  const pb = make('<ani-bell id="p-bell"></ani-bell>'); const pbm = make('<ani-bookmark id="p-bm" active></ani-bookmark>'); await wait(40); settle(lab);
+  check('::part(detail) stroke from outside', () => { const got = cs(pb, '[part=detail]').stroke; return { ok: got === 'rgb(255, 0, 0)', got }; });
+  check('[active]::part(accent) fill from outside', () => { const got = cs(pbm, '[part=accent]').fill; return { ok: got === 'rgb(255, 215, 0)', got }; });
+
+  // ---- Shared --ani-active-color beats an outer color ----
+  const ac = make('<ani-menu style="color: blue; --ani-active-color: rgb(200, 0, 100)" active></ani-menu>'); await wait(30);
+  check('--ani-active-color on svg wins over outer color', () => { const got = cs(ac, 'svg').color; return { ok: got === 'rgb(200, 0, 100)', got }; });
+
+  // ---- Download: animation-name via a variable, swapped under reduced motion ----
+  const dl = make('<ani-download active></ani-download>'); const dlr = make('<ani-download active motion="reduce"></ani-download>'); await wait(30);
+  check('download active: var() in animation shorthand', () => { const got = cs(dl, '.ar').animationName; return { ok: got === 'ani-drop', got }; });
+  check('download reduced motion: swapped to ani-fade', () => { const got = cs(dlr, '.ar').animationName; return { ok: got === 'ani-fade', got }; });
+
+  // ---- Reduced motion ----
+  const hr = make('<ani-heart motion="reduce"></ani-heart>'); await wait(30);
+  check('reduced motion: heart has no transition', () => { const got = cs(hr, '.h').transitionDuration; return { ok: got === '0s', got }; });
+
+  // ---- Accessibility plumbing ----
+  check('heart button aria-pressed', () => { const el = make('<ani-heart active></ani-heart>'); const got = sr(el, 'button')?.getAttribute('aria-pressed'); return { ok: got === 'true', got }; });
+  check('copy live region outside the button', () => { const el = document.querySelector('#on ani-copy'); const live = el.shadowRoot.querySelector('[role=status]'); return { ok: !!live && live.parentNode === el.shadowRoot, got: live ? 'present' : 'missing' }; });
+  check('check with label="" is decorative (no live text)', () => { const got = sr(document.querySelector('#on ani-check'), '.sr').textContent; return { ok: got === '', got }; });
+  const lc = make('<ani-check label="Saved"></ani-check>'); await wait(20); lc.active = true; await wait(20);
+  check('check with label announces on activate', () => { const w = lc.shadowRoot.firstElementChild; const got = `${w.getAttribute('role')} "${w.lastElementChild.textContent}"`; return { ok: got === 'status "Saved"', got }; });
+  const ev = make('<ani-heart></ani-heart>'); await wait(20); let evDetail = null;
+  ev.addEventListener('ani-toggle', (e) => { evDetail = e.detail; });
+  sr(ev, 'button').click();
+  check('click → ani-toggle event + active', () => ({ ok: evDetail?.active === true && ev.active, got: JSON.stringify(evDetail) + ' active=' + ev.active }));
+  let hostClicks = 0; ev.addEventListener('ani-toggle', () => hostClicks++); ev.click();
+  check('clicking the host itself (not the button) does nothing', () => ({ ok: hostClicks === 0, got: hostClicks }));
+  ev.focus();
+  check('delegatesFocus: host.focus() focuses inner button', () => { const got = ev.shadowRoot.activeElement?.tagName; return { ok: got === 'BUTTON', got }; });
+
+  // ---- Progress ----
+  const pg = make('<ani-progress label="Uploading" value="70"></ani-progress>'); await wait(20);
+  check('progress value → arc offset + aria-valuenow', () => { const w = pg.shadowRoot.firstElementChild; const got = `${parseFloat(sr(pg, '.a').style.strokeDashoffset)} / ${w.getAttribute('role')} ${w.getAttribute('aria-valuenow')}`; return { ok: got === '30 / progressbar 70', got }; });
+
+  // ---- Ink theme ----
+  check('ink: :where() tokens → ink color', () => { const got = cs(document.querySelector('#ink ani-heart')).color; return { ok: got === 'rgb(20, 20, 20)', got }; });
+  check('ink: host tilt (rotate)', () => { const got = cs(document.querySelector('#ink ani-bell')).rotate; return { ok: got === '7deg', got }; });
+  check('ink: ::part(svg) drop-shadow filter, scaled', () => { const got = cs(document.querySelector('#ink ani-heart'), 'svg').filter; return { ok: /drop-shadow/.test(got) && /2\.4\d*px/.test(got), got }; });
+  check('ink: paper fill on shape', () => { const got = cs(document.querySelector('#ink ani-search'), '[part=shape]').fill; return { ok: got === 'rgb(255, 255, 255)', got }; });
+  check('ink: liked heart fills with ink', () => { const got = cs(document.querySelector('#ink ani-heart'), '[part=shape]').fill; return { ok: got === 'rgb(20, 20, 20)', got }; });
+  check('ink invert: tokens swapped', () => { const got = cs(document.querySelector('#inv ani-heart')).color; return { ok: got === 'rgb(242, 242, 238)', got }; });
+
+  // ---- Fill fades (heart, bell): transparent at rest so the fill interpolates ----
+  const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return p.length > 3 ? p[3] : 1; };
+  function fadeRun(tag, { parent = document.body, attrs = {} } = {}) {
+    const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); parent.append(el);
+    const shape = el.shadowRoot.querySelector('[part=shape]');
+    el.shadowRoot.querySelectorAll('*').forEach((n) => getComputedStyle(n).fill);
+    const rest = getComputedStyle(shape).fill;
+    el.setAttribute('active', '');
+    const t = el.shadowRoot.getAnimations().find((a) => a.transitionProperty === 'fill');
+    let mid = null; if (t) { t.pause(); t.currentTime = t.effect.getComputedTiming().duration / 2; mid = getComputedStyle(shape).fill; t.finish(); }
+    const end = getComputedStyle(shape).fill;
+    el.removeAttribute('active'); el.shadowRoot.querySelectorAll('*').forEach((n) => getComputedStyle(n).fill);
+    const out = el.shadowRoot.getAnimations().some((a) => a.transitionProperty === 'fill');
+    el.remove();
+    return { rest, mid, end, fadeIn: !!t, fadeOut: out };
+  }
+  for (const tag of ['ani-heart', 'ani-bell']) {
+    check(`${tag}: fill fades in and out`, () => { const d = fadeRun(tag, { attrs: { motion: 'full' } }); return { ok: alpha(d.rest) === 0 && d.fadeIn && d.fadeOut && alpha(d.mid) > 0.1 && alpha(d.mid) < 1 && alpha(d.end) === 1, got: d }; });
+    check(`${tag}: reduced motion fill is instant`, () => { const d = fadeRun(tag, { attrs: { motion: 'reduce' } }); return { ok: !d.fadeIn && !d.fadeOut && alpha(d.end) === 1, got: d }; });
+    check(`${tag}: ink paper → ink fades`, () => { const d = fadeRun(tag, { parent: document.getElementById('inkwrap'), attrs: { motion: 'full' } }); return { ok: d.rest === 'rgb(255, 255, 255)' && d.fadeIn && d.end === 'rgb(20, 20, 20)', got: d }; });
+  }
+  check('custom ::part(shape) fill still wins over the fade', () => { const d = fadeRun('ani-heart', { attrs: { motion: 'full', id: 'custom' } }); return { ok: d.rest === 'rgb(255, 200, 0)' && d.end === 'rgb(255, 200, 0)', got: d }; });
+
+  window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+  document.title = 'done';
+</script>
+</body>
+</html>

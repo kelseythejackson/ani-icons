@@ -189,7 +189,8 @@
     "dev": "python3 -m http.server 5190",
     "prepublishOnly": "npm run build && npm run size && npm run check:meta",
     "check:meta": "node scripts/check-meta.mjs",
-    "export": "node scripts/export-assets.mjs"
+    "export": "node scripts/export-assets.mjs",
+    "test": "node tests/run.mjs"
   },
   "devDependencies": {
     "canvaskit-wasm": "^0.42.0",

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>lottie</title><link rel="stylesheet" href="../themes/ink.css">
+<style>body{margin:0;font:14px system-ui;color:#1c2554} #stage,#lw{display:flex;flex-wrap:wrap;gap:8px;padding:8px} #lw>div{width:96px;height:96px}</style>
+<script src="../node_modules/lottie-web/build/player/lottie.min.js"></script>
+<script src="../node_modules/canvaskit-wasm/bin/full/canvaskit.js"></script>
+</head>
+<body><div id="stage"></div><div id="lw"></div>
+<script type="module">
+// toLottie(): every icon rendered frame by frame in two independent players (lottie-web, Skia's Skottie)
+// and compared pixel by pixel with the live icon (the raster frames, which match the live CSS).
+import '../dist/index.js';
+import { toFrames, toLottie } from '../dist/export.js';
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const PX = 96, STEP = 3;
+const stage = document.getElementById('stage'), lw = document.getElementById('lw');
+const names = ['alert','back','bell','bookmark','check','chevron','copy','download','eye','heart','menu','play','progress','refresh','search','send','spinner','trash'];
+const CK = await CanvasKitInit({ locateFile: (f) => '../node_modules/canvaskit-wasm/bin/full/' + f });
+
+const rasterSvg = async (svgEl) => {
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svgEl)); await img.decode();
+  const c = new OffscreenCanvas(PX, PX); const x = c.getContext('2d'); x.drawImage(img, 0, 0, PX, PX); return x.getImageData(0, 0, PX, PX).data;
+};
+// Share of painted pixels that differ in coverage (or, unless coverageOnly, clearly in color)
+const compare = (ref, got, coverageOnly = false) => {
+  let painted = 0, bad = 0;
+  for (let i = 0; i < ref.length; i += 4) {
+    const a = ref[i + 3], b = got[i + 3];
+    if (a > 32 || b > 32) painted++;
+    const colorOff = !coverageOnly && a > 160 && b > 160 && Math.max(Math.abs(ref[i] - got[i]), Math.abs(ref[i + 1] - got[i + 1]), Math.abs(ref[i + 2] - got[i + 2])) > 48;
+    if (Math.abs(a - b) > 64 || colorOff) bad++;
+  }
+  return painted ? bad / painted : 0;
+};
+
+async function run(n, { theme = 'default', reduced = false, restOnly = false } = {}) {
+  // Ink: the reference's CSS drop-shadow filter softens edge colors (browsers render filters offscreen), so compare coverage
+  const cov = theme === 'ink';
+  const el = document.createElement('ani-' + n); el.setAttribute('size', String(PX));
+  const host = theme === 'ink' ? Object.assign(document.createElement('div'), { className: 'ani-ink' }) : stage;
+  if (host !== stage) stage.append(host);
+  host.append(el); await new Promise((r) => setTimeout(r, 30));
+  const ref = await toFrames(el, { fps: 30, reduced, startShown: false });
+  const json = await toLottie(el, { fps: 30, reduced });
+  const N = json.op;
+  if (ref.frames.length !== N) return { error: `frame counts differ: raster ${ref.frames.length}, lottie ${N}` };
+  const box = document.createElement('div'); lw.append(box);
+  const anim = lottie.loadAnimation({ container: box, renderer: 'svg', autoplay: false, loop: false, animationData: structuredClone(json) });
+  await new Promise((r) => anim.addEventListener('DOMLoaded', r));
+  const sk = CK.MakeAnimation(JSON.stringify(json));
+  const surface = CK.MakeSurface(PX, PX);
+  let worstLw = 0, worstSk = 0;
+  for (let f = 0; f < (restOnly ? 1 : N); f += STEP) {
+    anim.goToAndStop(f, true);
+    worstLw = Math.max(worstLw, compare(ref.frames[f].data, await rasterSvg(box.querySelector('svg')), cov));
+    const c = surface.getCanvas(); c.clear(CK.TRANSPARENT); sk.seekFrame(f); sk.render(c, CK.LTRBRect(0, 0, PX, PX)); surface.flush();
+    const px = surface.makeImageSnapshot().readPixels(0, 0, { width: PX, height: PX, colorType: CK.ColorType.RGBA_8888, alphaType: CK.AlphaType.Unpremul, colorSpace: CK.ColorSpace.SRGB });
+    worstSk = Math.max(worstSk, compare(ref.frames[f].data, px, cov));
+  }
+  anim.destroy(); box.remove(); sk.delete(); surface.delete(); el.remove();
+  return { lw: +(worstLw * 100).toFixed(2), sk: +(worstSk * 100).toFixed(2), kb: +(JSON.stringify(json).length / 1024).toFixed(1), markers: json.markers.map((m) => m.cm).join(',') };
+}
+
+const all = {};
+for (const n of names) all[n] = await run(n);
+const over = (lim, key) => Object.entries(all).filter(([, r]) => r.error || r[key] > lim).map(([n, r]) => `${n}: ${r.error ?? r[key] + '%'}`);
+check('frame counts match the raster export', Object.values(all).every((r) => !r.error), over(Infinity, 'sk'));
+check('Skottie matches the live icon: worst frame ≤ 1.5% of painted pixels', !over(1.5, 'sk').length, over(1.5, 'sk').length ? over(1.5, 'sk') : Object.fromEntries(Object.entries(all).map(([n, r]) => [n, r.sk])));
+check('lottie-web matches the live icon: worst frame ≤ 5% (its sub-pixel edges differ)', !over(5, 'lw').length, over(5, 'lw').length ? over(5, 'lw') : Object.fromEntries(Object.entries(all).map(([n, r]) => [n, r.lw])));
+check('markers rest/on/off on every icon except the always-moving spinner', Object.entries(all).every(([n, r]) => n === 'spinner' ? r.markers === '' : r.markers === 'rest,on,off'), Object.fromEntries(Object.entries(all).map(([n, r]) => [n, r.markers])));
+check('files are small (≤ 20 KB each)', Object.values(all).every((r) => r.kb <= 20), Object.fromEntries(Object.entries(all).map(([n, r]) => [n, r.kb + ' KB'])));
+const red = {}; for (const n of ['heart', 'check', 'menu', 'bookmark']) red[n] = await run(n, { reduced: true });
+check('reduced motion: both players match', Object.values(red).every((r) => !r.error && r.sk <= 1.5 && r.lw <= 5), Object.fromEntries(Object.entries(red).map(([n, r]) => [n, r.error ?? `sk ${r.sk}% lw ${r.lw}%`])));
+const ink = {}; for (const n of ['bell', 'send', 'play', 'heart']) ink[n] = await run(n, { theme: 'ink', restOnly: true });
+// 2.5%: the tilted offset shadow lands sub-pixel differently per engine (Chromium ~0.3%, Firefox up to 1.8%)
+check('Ink theme at rest (offset-copy shadow, coverage): Skottie ≤ 2.5%', Object.values(ink).every((r) => !r.error && r.sk <= 2.5), Object.fromEntries(Object.entries(ink).map(([n, r]) => [n, r.error ?? `sk ${r.sk}% lw ${r.lw}%`])));
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>

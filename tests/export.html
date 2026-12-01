@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>export</title><link rel="stylesheet" href="../themes/ink.css">
+<style>body{margin:0;font:14px system-ui;color:#1c2554} #stage{display:flex;flex-wrap:wrap;gap:8px;padding:8px}</style></head>
+<body><div id="stage"></div>
+<script type="module">
+// ani-icons/export: static SVG/PNG accuracy, hidden strokes, animated frames and the GIF/APNG/WebP encoders.
+import '../dist/index.js';
+import { toSVG, toPNG, toFrames, toGIF, toAPNG, toWebP } from '../dist/export.js';
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stage = document.getElementById('stage');
+const names = ['alert','back','bell','bookmark','check','chevron','copy','download','eye','heart','menu','play','progress','refresh','search','send','spinner','trash'];
+
+// ---- Static SVG: painted area of the export == the live icon, on a 12×12 grid ----
+const G = 12, PX = 96;
+const painted = (t, stop) => { for (let n = t; n && n !== stop; n = n.parentElement) if (getComputedStyle(n).opacity === '0') return false; return true; };
+const grid = (hit) => { const r = []; for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) r.push(hit((x + 0.5) * PX / G, (y + 0.5) * PX / G) ? 1 : 0); return r; };
+const box = document.createElement('div'); box.style.cssText = 'position:relative;display:flex;gap:20px;padding:20px'; document.body.prepend(box);
+const exportFails = []; let exportCount = 0;
+const states = (n) => n === 'progress' ? [{ value: 65 }] : n === 'download' ? [{}, { done: true }] : n === 'back' ? [{}] : [{}, { active: true }];
+for (const n of names) for (const st of states(n)) {
+  exportCount++;
+  const el = document.createElement('ani-' + n);
+  el.setAttribute('size', PX); el.setAttribute('trigger', 'manual'); el.setAttribute('motion', 'reduce');
+  for (const [k, v] of Object.entries(st)) el.setAttribute(k, v === true ? '' : v);
+  box.append(el); await wait(10);
+  [...el.getAnimations(), ...el.shadowRoot.getAnimations()].forEach((a) => a.cancel());
+  const holder = document.createElement('div'); holder.innerHTML = toSVG(el); box.append(holder);
+  const sv = holder.firstElementChild;
+  const lr = el.getBoundingClientRect(), er = sv.getBoundingClientRect();
+  const liveHit = (x, y) => { const t = el.shadowRoot.elementFromPoint(lr.left + x, lr.top + y); return t && t !== el && el.shadowRoot.contains(t) && t.closest('svg') && t.localName !== 'svg' && painted(t, t.closest('svg')); };
+  const expHit = (x, y) => { const t = document.elementFromPoint(er.left + x, er.top + y); return t && sv.contains(t) && t !== sv && painted(t, sv); };
+  const a = grid(liveHit), b = grid(expHit);
+  const diff = a.reduce((s, v, i) => s + (v !== b[i]), 0);
+  if (diff > 2) exportFails.push(`${n}${Object.keys(st).map((k) => '[' + k + ']').join('')}: ${diff} cells differ`);
+  el.remove(); holder.remove();
+}
+check(`SVG export: painted area matches the live icon (${exportCount} states)`, !exportFails.length, exportFails);
+const inkHost = document.createElement('div'); inkHost.className = 'ani-ink'; inkHost.innerHTML = '<ani-bell size="48" active trigger="manual"></ani-bell>'; document.body.append(inkHost); await wait(30);
+const inkSvg = toSVG(inkHost.firstElementChild);
+check('SVG export: plain presentation attributes (no CSS, no classes)', !/class=|style=|<style/.test(inkSvg) && /viewBox="0 0 24 24"/.test(inkSvg), inkSvg.slice(0, 100));
+const png = await toPNG(inkHost.firstElementChild, { scale: 2 });
+const bmp = await createImageBitmap(png);
+check('PNG export at 2× (96×96 for a 48px icon, despite the Ink tilt)', png.type === 'image/png' && bmp.width === 96 && bmp.height === 96, { type: png.type, w: bmp.width });
+inkHost.remove();
+
+// ---- Hidden strokes paint nothing (no round-cap dots) ----
+const raster = async (svg) => { const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode(); const c = new OffscreenCanvas(160, 160); const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, 160, 160).data; };
+const dotFails = [];
+for (const [n, attrs, cls] of [['copy', {}, 'k'], ['download', {}, 'ck'], ['search', {}, 'd2'], ['eye', { active: '' }, 'sl'], ['progress', { value: '0' }, 'a'], ['check', {}, 'c'], ['check', {}, 't']]) {
+  const el = document.createElement('ani-' + n); el.setAttribute('size', '160'); el.setAttribute('trigger', 'manual'); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  stage.append(el); await wait(20);
+  const idx = [...el.shadowRoot.querySelector('svg').querySelectorAll('*')].findIndex((e) => e.classList.contains(cls));
+  const svg = toSVG(el); const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  [...doc.querySelector('svg > g').querySelectorAll('*')][idx].remove();
+  const a = await raster(svg), b = await raster(new XMLSerializer().serializeToString(doc));
+  let n2 = 0; for (let i = 3; i < a.length; i += 4) n2 += Math.abs(a[i] - b[i]) > 8;
+  if (n2) dotFails.push(`${n} .${cls}: ${n2} px`);
+  el.remove();
+}
+check('hidden strokes paint nothing (no round-cap dots)', !dotFails.length, dotFails);
+
+// ---- Animated: frames for every icon ----
+const make = (n, attrs = {}) => { const el = document.createElement('ani-' + n); el.setAttribute('size', '48'); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); stage.append(el); return el; };
+const alphaSum = (img) => { let s = 0; for (let i = 3; i < img.data.length; i += 4) s += img.data[i]; return s; };
+const differ = (a, b) => { let d = 0; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i + 3] - b.data[i + 3]) > 40) d++; return d; };
+const frameFails = [];
+for (const n of names) {
+  const el = make(n);
+  const { frames, width } = await toFrames(el, { fps: 30 });
+  const changes = frames.slice(1).filter((f, i) => differ(f, frames[i]) > 0).length;
+  if (width !== 48 || frames.length < 5 || changes < 2) frameFails.push(`${n}: ${frames.length} frames, ${changes} changes`);
+  if (alphaSum(frames[0]) === 0) frameFails.push(`${n}: first frame empty`);
+  el.remove();
+}
+check('frames: every icon animates, 48px, first frame shows the icon', !frameFails.length, frameFails);
+const chg = (f) => f.frames.slice(1).filter((x, i) => differ(x, f.frames[i]) > 0).length;
+const hFull = await toFrames(make('heart'), { fps: 30 }), hRed = await toFrames(make('heart'), { fps: 30, reduced: true });
+check('reduced: far fewer changing frames than full motion', chg(hRed) < chg(hFull) && chg(hRed) <= 3, { full: chg(hFull), reduced: chg(hRed) });
+
+// ---- Encoders, decoded back where the engine has ImageDecoder ----
+const decode = async (blob, type) => {
+  if (!('ImageDecoder' in window)) return null;
+  if (!(await ImageDecoder.isTypeSupported(type))) return 'unsupported';
+  const d = new ImageDecoder({ data: blob.stream(), type });
+  await d.tracks.ready; await d.completed;
+  const first = (await d.decode({ frameIndex: 0 })).image;
+  const c = new OffscreenCanvas(first.displayWidth, first.displayHeight); const ctx = c.getContext('2d'); ctx.drawImage(first, 0, 0);
+  return { frames: d.tracks.selectedTrack.frameCount, loops: d.tracks.selectedTrack.repetitionCount, w: first.displayWidth, first: ctx.getImageData(0, 0, c.width, c.height) };
+};
+// Decoders report "forever" as Infinity (spec, Chrome, Firefox); WebKit's ImageDecoder reports -1
+const forever = (n) => n === Infinity || n === -1;
+const src = make('bell', { color: '#3d7bf5' });
+const ref = await toFrames(src, { fps: 30 });
+const refGif = await toFrames(src, { fps: 25, background: '#ffffff' });
+const gif = await toGIF(src), apng = await toAPNG(src);
+const head = async (b, n) => [...new Uint8Array(await b.slice(0, n).arrayBuffer())].map((x) => String.fromCharCode(x)).join('');
+check('GIF: valid header', (await head(gif, 6)) === 'GIF89a' && gif.type === 'image/gif', { bytes: gif.size });
+check('APNG: PNG signature with an acTL chunk', (await head(apng, 8)).slice(1, 4) === 'PNG' && (await head(apng, 80)).includes('acTL'), { bytes: apng.size });
+const bytes = new Uint8Array(await gif.arrayBuffer());
+const nsAt = bytes.findIndex((b, i) => b === 0x4e && String.fromCharCode(...bytes.slice(i, i + 11)) === 'NETSCAPE2.0');
+const ab = new Uint8Array(await apng.arrayBuffer());
+const acAt = ab.findIndex((b, i) => String.fromCharCode(...ab.slice(i, i + 4)) === 'acTL');
+const apngPlays = (ab[acAt + 8] << 24) | (ab[acAt + 9] << 16) | (ab[acAt + 10] << 8) | ab[acAt + 11];
+check('loop forever, in the file bytes', nsAt >= 0 && (bytes[nsAt + 13] | (bytes[nsAt + 14] << 8)) === 0 && apngPlays === 0, { nsAt, apngPlays });
+const dg = await decode(gif, 'image/gif');
+check('GIF decodes: frames, loops, size, first frame matches', dg === null || dg === 'unsupported' || (dg.frames > 3 && forever(dg.loops) && dg.w === 48 && differ(dg.first, refGif.frames[0]) < 30), dg && dg.frames ? { frames: dg.frames, diff: differ(dg.first, refGif.frames[0]) } : String(dg));
+const da = await decode(apng, 'image/png');
+check('APNG decodes: frames, loops, first frame matches exactly', da === null || da === 'unsupported' || (da.frames > 3 && forever(da.loops) && differ(da.first, ref.frames[0]) === 0), da && da.frames ? { frames: da.frames, diff: differ(da.first, ref.frames[0]) } : String(da));
+let webp, webpErr;
+try { webp = await toWebP(src); } catch (e) { webpErr = e.message; }
+if (webpErr) check('WebP: clear error where the browser cannot encode WebP', /can't encode WebP/.test(webpErr), webpErr);
+else {
+  check('WebP: RIFF/WEBP container with ANIM', (await head(webp, 4)) === 'RIFF' && (await head(webp, 40)).includes('ANIM'), { bytes: webp.size });
+  const dw = await decode(webp, 'image/webp');
+  check('WebP decodes: frames, loops, first frame close (lossy)', dw === null || dw === 'unsupported' || (dw.frames > 3 && forever(dw.loops) && differ(dw.first, ref.frames[0]) < 40), dw && dw.frames ? { frames: dw.frames } : String(dw));
+}
+const tgif = await toGIF(make('heart'), { background: null });
+const dt = await decode(tgif, 'image/gif');
+check('GIF background:null keeps transparency', dt === null || dt === 'unsupported' || alphaSum(dt.first) < 48 * 48 * 255, 'checked');
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>

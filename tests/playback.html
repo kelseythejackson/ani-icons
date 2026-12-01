@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>playback</title>
+<style>body{margin:0;font:14px system-ui} .row{display:flex;gap:12px;padding:8px} .card{padding:12px;border:1px solid #ccc} #far{margin-top:3000px}</style></head>
+<body>
+<div class="row" id="top"></div>
+<div id="far"></div>
+<script type="module">
+// ani-icons/playback: hover (incl. target ancestor and focus), in-view, loop, play(), reduced motion, ARIA, mode switching.
+import '../dist/index.js';
+import '../dist/playback.js';
+await customElements.whenDefined('ani-eye');
+const top = document.getElementById('top'), far = document.getElementById('far');
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const add = (html, where = top) => { where.insertAdjacentHTML('beforeend', html); return where.lastElementChild; };
+// Real events: a test runner's window may not have system focus, so .focus() alone wouldn't fire focusin
+const fire = (el, type, init = {}) => el.dispatchEvent(new (type.startsWith('pointer') ? PointerEvent : FocusEvent)(type, { bubbles: type.startsWith('focus'), ...init }));
+const sample = async (el, ms, attr = 'active') => { const seen = new Set(); const end = performance.now() + ms; while (performance.now() < end) { seen.add(el.hasAttribute(attr)); await wait(30); } return [...seen].sort(); };
+
+const h = add('<ani-heart trigger="hover" speed="4"></ani-heart>'); await wait(30);
+fire(h, 'pointerenter'); const hOn = h.active; fire(h, 'pointerleave'); const hOff = h.active;
+check('hover: pointer enter turns on, leave turns off', hOn && !hOff, { hOn, hOff });
+
+const card = add('<div class="card"><a href="#x" id="lnk">Read more <ani-bell trigger="hover" target=".card" speed="4"></ani-bell></a></div>');
+const bell = card.querySelector('ani-bell'); await wait(30);
+fire(card, 'pointerenter'); const cOn = bell.active; fire(card, 'pointerleave'); const cOff = bell.active;
+check('hover target: ancestor .card drives the icon', cOn && !cOff, { cOn, cOff });
+const lnk = document.getElementById('lnk');
+fire(lnk, 'focusin'); const fOn = bell.active; fire(lnk, 'focusout', { relatedTarget: null }); const fOff = bell.active;
+check('hover target: keyboard focus inside the target counts', fOn && !fOff, { fOn, fOff });
+
+const ck = add('<ani-check trigger="hover" label="Saved"></ani-check>'); await wait(30);
+const w1 = ck.shadowRoot.firstElementChild; fire(ck, 'pointerenter');
+check('hover check: role img + label, no live text', w1.tagName === 'SPAN' && w1.getAttribute('role') === 'img' && w1.getAttribute('aria-label') === 'Saved' && w1.lastElementChild.textContent === '', { role: w1.getAttribute('role'), text: w1.lastElementChild.textContent });
+fire(ck, 'pointerleave');
+ck.trigger = 'manual'; ck.active = true; await wait(10);
+const w2 = ck.shadowRoot.firstElementChild;
+check('manual check: still a live region that announces', w2.getAttribute('role') === 'status' && w2.lastElementChild.textContent === 'Saved', { role: w2.getAttribute('role'), text: w2.lastElementChild.textContent });
+const lh = add('<ani-heart trigger="loop" label="Like"></ani-heart>'); await wait(20);
+check('loop heart is an image, not a button', lh.shadowRoot.firstElementChild.tagName === 'SPAN' && lh.shadowRoot.firstElementChild.getAttribute('role') === 'img', lh.shadowRoot.firstElementChild.tagName);
+lh.remove();
+
+const pb = add('<ani-bell speed="4"></ani-bell>'); pb.trigger = 'manual'; await wait(30);
+const p1 = pb.play(), p2 = pb.play(); await wait(40); const during = pb.active; await p1; const after = pb.active;
+check('play(): on during, off after; repeat calls share one run', during && !after && p1 === p2, { during, after, same: p1 === p2 });
+const clickHeart = add('<ani-heart></ani-heart>'); await wait(20); await clickHeart.play();
+check('play() on a click-mode control changes nothing', !clickHeart.active && clickHeart.shadowRoot.firstElementChild.getAttribute('aria-pressed') === 'false', clickHeart.active);
+const fresh = document.createElement('ani-heart'); fresh.setAttribute('trigger', 'manual'); fresh.setAttribute('speed', '4'); top.append(fresh);
+const pf = fresh.play(); await wait(20); const fadeRan = fresh.shadowRoot.getAnimations().some((a) => a.transitionProperty === 'fill');
+check('play() right after creation still runs transitions', fadeRan, fadeRan); await pf;
+
+const dl = add('<ani-download trigger="manual" speed="4"></ani-download>'); await wait(20);
+const pd = dl.play(); await wait(30); const dlDone = dl.hasAttribute('done'), dlActive = dl.active; await pd;
+check('download play() uses done (check), not the active loop', dlDone && !dlActive && !dl.hasAttribute('done'), { dlDone, dlActive });
+const bk = add('<ani-back trigger="manual" speed="4"></ani-back>'); await wait(20);
+const pk = bk.play(); await wait(30); const nudge = bk.style.getPropertyValue('--ani-nudge'); await pk;
+check('back play() nudges via --ani-nudge', nudge === '1' && bk.style.getPropertyValue('--ani-nudge') === '', nudge);
+
+const iv = add('<ani-heart trigger="in-view" speed="4"></ani-heart>');
+const ivSeen = await sample(iv, 900);
+check('in-view: plays (on then back to rest) once visible', ivSeen.length === 2 && !iv.active, ivSeen);
+const rv = add('<ani-check trigger="in-view" speed="4"></ani-check>'); await wait(900);
+check('in-view check: draws in and stays shown', rv.active, rv.active);
+const offscreen = add('<ani-heart trigger="in-view"></ani-heart>', far); await wait(400);
+check('in-view off-screen: does not play', !offscreen.active && (await sample(offscreen, 300)).join() === 'false', offscreen.active);
+
+const lp = add('<ani-bell trigger="loop" speed="4"></ani-bell>');
+check('loop: cycles on and off', (await sample(lp, 1600)).length === 2, 'sampled');
+const lpFar = add('<ani-bell trigger="loop" speed="4"></ani-bell>', far);
+check('loop off-screen: paused', (await sample(lpFar, 900)).join() === 'false', 'stayed off');
+
+const rl = add('<ani-heart trigger="loop" motion="reduce" speed="4"></ani-heart>');
+check('reduced motion: loop stays at rest', (await sample(rl, 900)).join() === 'false', 'stayed off');
+const ri = add('<ani-heart trigger="in-view" motion="reduce"></ani-heart>'); await wait(900);
+check('reduced motion: in-view heart stays at rest', !ri.active, ri.active);
+const rr = add('<ani-check trigger="in-view" motion="reduce"></ani-check>'); await wait(900);
+check('reduced motion: in-view check still appears', rr.active, rr.active);
+
+const sw = add('<ani-heart trigger="hover"></ani-heart>'); await wait(20);
+fire(sw, 'pointerenter'); sw.trigger = 'click'; await wait(10); const afterSwitch = sw.active; fire(sw, 'pointerenter'); const ignored = !sw.active;
+check('hover → click: state reset, hover listeners removed', !afterSwitch && ignored && sw.shadowRoot.firstElementChild.tagName === 'BUTTON', { afterSwitch, ignored });
+lp.remove(); await wait(50); top.append(lp);
+check('loop survives being moved in the DOM', (await sample(lp, 1600)).length === 2, 'cycled again');
+// A run from the old mode must not answer play() in the new one
+const mx = add('<ani-heart trigger="loop" speed="4"></ani-heart>'); await wait(200);
+mx.trigger = 'manual'; await wait(10); const pm = mx.play(); await wait(40); const mxOn = mx.active; await pm;
+check('loop → manual: play() starts a fresh run', mxOn && !mx.active, { mxOn, after: mx.active });
+
+const sp = add('<ani-spinner trigger="loop"></ani-spinner>'); await wait(200);
+const pr = add('<ani-progress trigger="hover" value="40"></ani-progress>'); await wait(20); fire(pr, 'pointerenter');
+check('spinner/progress ignore playback', !sp.active && !pr.active && pr.getAttribute('value') === '40', { sp: sp.active, pr: pr.active });
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>
