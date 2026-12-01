@@ -45,6 +45,11 @@
   fill: var(--ani-paper);
 }
 
+/* The rocket's flame: paper inside too, or it merges with the shadow into a blob */
+:where(.ani-ink, .ani-ink *):where(ani-rocket)::part(accent) {
+  fill: var(--ani-paper);
+}
+
 /* ---- Per-icon adjustments ---- */
 /* Hand-placed tilts, matching the Figma board */
 :where(.ani-ink, .ani-ink *):where(ani-spinner, ani-alert, ani-search, ani-star, ani-info, ani-sparkle) { --_ink-tilt: -6deg; }
@@ -77,4 +82,5 @@
 @media (forced-colors: active) {
   :where(.ani-ink, .ani-ink *):where(ani-alert, ani-attach, ani-back, ani-bell, ani-bookmark, ani-calendar, ani-camera, ani-cart, ani-check, ani-chevron, ani-clock, ani-close, ani-code, ani-comment, ani-copy, ani-download, ani-edit, ani-external, ani-eye, ani-filter, ani-flag, ani-folder, ani-fullscreen, ani-globe, ani-heart, ani-home, ani-info, ani-link, ani-location, ani-lock, ani-logout, ani-mail, ani-menu, ani-mic, ani-more, ani-pin, ani-play, ani-plus, ani-progress, ani-refresh, ani-repeat, ani-rocket, ani-search, ani-send, ani-settings, ani-share, ani-shield, ani-sidebar, ani-skip, ani-sort, ani-sparkle, ani-spinner, ani-star, ani-theme, ani-thumbs, ani-trash, ani-undo, ani-upload, ani-volume, ani-wifi)::part(svg) { filter: none; }
   :where(.ani-ink, .ani-ink *):where(ani-alert, ani-bell, ani-calendar, ani-camera, ani-cart, ani-check, ani-clock, ani-comment, ani-copy, ani-download, ani-edit, ani-eye, ani-filter, ani-flag, ani-folder, ani-globe, ani-heart, ani-home, ani-location, ani-lock, ani-mail, ani-mic, ani-pin, ani-rocket, ani-search, ani-send, ani-settings, ani-share, ani-shield, ani-sidebar, ani-sparkle, ani-star, ani-theme, ani-thumbs, ani-trash, ani-upload, ani-volume)::part(shape) { fill: none; }
+  :where(.ani-ink, .ani-ink *):where(ani-rocket)::part(accent) { fill: none; }
 }

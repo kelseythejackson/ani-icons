@@ -246,7 +246,7 @@ There are two ways to customize the icons, from simplest to most specific: **CSS
 :root {
   --ani-size: 20px;
   --ani-color: currentColor;
-  --ani-active-color: #e11d48; /* every icon's "on" state: liked, saved, open, copied… */
+  --ani-active-color: #e11d48; /* every on state: liked, saved, open, copied… */
   --ani-speed: 1;
   --ani-stroke: 2;             /* stroke width in a 24-unit viewBox */
   --ani-focus-color: #2563eb;  /* focus ring */
@@ -260,7 +260,7 @@ a:hover ani-back { --ani-nudge: 1; }
 | --- | --- | --- |
 | `--ani-size` | `24px` | All icons |
 | `--ani-color` | `currentColor` | All icons |
-| `--ani-active-color` | the icon's color | All icons while `active` (liked, saved, open, copied, playing…). For action icons, `active` means busy or held open, so it recolors those states too |
+| `--ani-active-color` | the icon's color | Icons with an on state, while `active` (liked, saved, open, copied, playing…). For action icons, `active` means busy or held open, so it recolors those states too. No effect on icons that never turn on: the hover-nudge actions (attach, back, camera, close, edit, external, home, logout, mail, skip, undo), spinner and progress. Color those with `--ani-color` |
 | `--ani-speed` | `1` | All animations (a multiplier) |
 | `--ani-stroke` | `2` | All stroke widths, on the 24-unit grid |
 | `--ani-focus-color` / `--ani-focus-radius` | `Highlight` / `4px` | Focus ring on clickable icons |
@@ -298,7 +298,7 @@ The part names are a stable API. The internal class names behind them are not, s
 
 Themes are optional stylesheets built only on the API above, so they add **no JavaScript**, and pages that don't load one pay nothing.
 
-**Ink** (`themes/ink.css`, about 850 B gzipped once minified): bold black ink, paper-filled shapes, a solid offset shadow and a slight hand-placed tilt.
+**Ink** (`themes/ink.css`, about 870 B gzipped once minified): bold black ink, paper-filled shapes, a solid offset shadow and a slight hand-placed tilt.
 
 ```js
 import 'ani-icons/themes/ink.css';   // bundlers; or <link rel="stylesheet" href=".../themes/ink.css">
@@ -395,7 +395,7 @@ Notes:
 | `<ani-clock>` | manual | `role="img"`, label "Scheduled" | Minute hand sweeps while `active` (waiting) ([docs](docs/icons/clock.md)) |
 | `<ani-skip>` | click | `<button>`, label "Next", no pressed state | Triangle nudges toward the bar on hover ([docs](docs/icons/skip.md)) |
 | `<ani-shield>` | click | `<button aria-pressed>`, label "Protection" | Check draws in and the shield pulses when on ([docs](docs/icons/shield.md)) |
-| `<ani-rocket>` | click | `<button>`, label "Deploy", no pressed state | Flame lights and it shakes while `active` (deploying) ([docs](docs/icons/rocket.md)) |
+| `<ani-rocket>` | click | `<button>`, label "Deploy", no pressed state | A flame lights and flickers and it shakes while `active` (deploying) ([docs](docs/icons/rocket.md)) |
 
 Each icon links to its own page in `docs/icons/`. Use `docs/ICON_TEMPLATE.md` when adding one.
 

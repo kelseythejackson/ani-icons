@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 // Same measurement the size budget uses (npm run size), run against the built package.
@@ -176,6 +177,8 @@ export type Icon = Meta & {
   kind: Kind;
   category: string;
   keywords: string[];
+  /** Has an "on" state, so --ani-active-color shows (false for hover-nudge actions, spinner, progress). */
+  activeColor: boolean;
   motion: Motion;
   entry: CollectionEntry<'icons'>;
 };
@@ -217,9 +220,17 @@ export function loadIcons() {
         trigger: trigger ?? 'click',
         motion: MOTION[entry.id]!,
         ...pick(entry.id),
+        // Read from the icon's own CSS: icons without an [active] style never show the active color
+        activeColor: /:host\(\[active\]/.test(readFileSync(resolve(process.cwd(), `../src/icons/${entry.id}.js`), 'utf8')),
         entry,
       };
     });
+    // The README names the icons --ani-active-color doesn't affect; keep that list true to the source
+    const readmeRow = readFileSync(resolve(process.cwd(), '../README.md'), 'utf8').match(/^\| `--ani-active-color` \|.*$/m)?.[0] ?? '';
+    const noActive = icons.filter((i) => !i.activeColor).map((i) => i.id);
+    const named = new Set([...readmeRow.matchAll(/\b([a-z]+)\b/g)].map((m) => m[1]).filter((w) => icons.some((i) => i.id === w)));
+    for (const id of noActive) if (!named.has(id)) problems.push(`README.md: the --ani-active-color row should name "${id}" (it has no on state)`);
+    for (const id of named) if (!noActive.includes(id)) problems.push(`README.md: the --ani-active-color row names "${id}", which does have an on state`);
     if (problems.length) throw new Error(`Icon docs and site metadata disagree:\n  - ${problems.join('\n  - ')}`);
     return { icons: icons.sort((a, b) => a.id.localeCompare(b.id)), sizes };
   })());
