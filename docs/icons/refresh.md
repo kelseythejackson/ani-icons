@@ -36,7 +36,7 @@ Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disa
 ## Accessibility notes
 
 - **The press turn is a small flourish; `active` is the real signal.** The turn comes from CSS `:active`, so pressing Enter doesn't produce it (Space does, as do mouse and touch). Set `active` for the duration of the refresh, so every user sees work happening.
-- **Announce the outcome** in a polite `role="status"` region: "Inbox updated, 3 new messages", or "Couldn't refresh. Try again." The icon itself is silent.
+- **Announce the outcome** in a polite `role="status"` region: "Inbox updated, 3 new messages", or "Couldn't refresh. Try again." The icon itself is silent unless you use `ani-icons/status`, whose `track()` announces each state and ignores clicks while pending.
 - **Prevent overlapping refreshes by ignoring clicks while `active`**, not by setting `disabled`. Disabling the button the user just activated drops their keyboard focus to the top of the page.
 - **Name what's refreshed** when it isn't obvious: `label="Refresh inbox"`.
 - **Spinning is limited to the refresh itself.** Clear `active` as soon as it finishes or fails. A spinner that never stops reads as a hang.
@@ -53,7 +53,9 @@ Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disa
     refresh.active = true;
     const status = document.getElementById('inbox-status');
     try {
-      const { newCount } = await (await fetch('/api/inbox')).json();
+      const res = await fetch('/api/inbox');
+      if (!res.ok) throw new Error(res.statusText);   // fetch only rejects on network failure
+      const { newCount } = await res.json();
       status.textContent = `Inbox updated, ${newCount} new`;
     } catch {
       status.textContent = "Couldn't refresh. Try again.";

@@ -40,37 +40,29 @@ Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disa
 ## Accessibility notes
 
 - **Name the file:** `label="Download report.pdf"`. Several plain "Download" buttons are hard to tell apart.
-- **The icon's states are visual only.** Announce progress yourself in a polite `role="status"` region: "Downloading report.pdf…", then "report.pdf downloaded" (or the failure). The example below shows how.
-- **Prevent double starts by ignoring clicks while `active`**, not by setting `disabled`. Disabling the button the user just activated drops their keyboard focus to the top of the page.
+- **Let `ani-icons/status` do the bookkeeping.** `track()` runs the drop loop, ignores clicks while pending, announces each state, and shows the check, then returns to rest. The example below uses it.
+- **Without the add-on, the states are visual only.** Announce progress yourself in a polite `role="status"` region ("Downloading report.pdf…", then "report.pdf downloaded" or the failure), and ignore clicks while `active` rather than setting `disabled`: disabling the button the user just activated drops their keyboard focus to the top of the page.
 - **For real progress numbers**, pair it with `<ani-progress>`. This icon only says "in progress".
-- **Clear `done` after a moment,** or when the user leaves, so the button reads as ready again.
+- **If you set `done` yourself, clear it after a moment,** so the button reads as ready again. `track()` does this for you.
 - **Keyboard users get the same preview:** the arrow also nudges on `:focus-visible`.
 
 ## Examples
 
 ```html
-<!-- Fetch a file, with announcements and a double-start guard that keeps focus -->
+<!-- Fetch a file; ani-icons/status shows, guards and announces each state -->
 <ani-download id="dl" label="Download report.pdf"></ani-download>
-<p id="dl-status" role="status"></p>
 <script type="module">
-  dl.addEventListener('ani-toggle', async () => {
-    if (dl.active) return;   // already downloading (don't disable: that would drop focus)
-    dl.active = true;
-    dl.toggleAttribute('done', false);
-    document.getElementById('dl-status').textContent = 'Downloading report.pdf…';
-    try {
-      const blob = await (await fetch('/files/report.pdf')).blob();
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'report.pdf' });
+  import 'ani-icons/download';
+  import 'ani-icons/status';
+  dl.addEventListener('ani-toggle', () => {
+    dl.track(async () => {
+      const res = await fetch('/files/report.pdf');
+      if (!res.ok) throw new Error(res.statusText);   // fetch only rejects on network failure
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await res.blob()), download: 'report.pdf' });
       a.click();
-      URL.revokeObjectURL(a.href);
-      dl.toggleAttribute('done', true);
-      document.getElementById('dl-status').textContent = 'report.pdf downloaded';
-      setTimeout(() => dl.toggleAttribute('done', false), 2000);
-    } catch {
-      document.getElementById('dl-status').textContent = 'Download failed. Try again.';
-    } finally {
-      dl.active = false;
-    }
+      setTimeout(() => URL.revokeObjectURL(a.href));
+    }, { pending: 'Downloading report.pdf…', success: 'report.pdf downloaded', error: 'Download failed. Try again.' })
+      .catch(() => {});   // the icon shows and announces the error
   });
 </script>
 ```

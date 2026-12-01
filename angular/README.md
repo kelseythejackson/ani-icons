@@ -113,7 +113,14 @@ All-icon inputs, plus the following. There's deliberately no `[(active)]`: the i
 
 ```html
 <ani-copy #copy label="Copy link" activeLabel="Link copied"
-  (aniToggle)="$event.preventDefault(); copyLink().then(() => copy.active = true)"></ani-copy>
+  (aniToggle)="onCopy($event, copy)"></ani-copy>
+```
+
+```ts
+onCopy(event: AniToggleEvent, copy: AniCopy) {
+  event.preventDefault();
+  navigator.clipboard.writeText(location.href).then(() => (copy.active = true));
+}
 ```
 
 ### `<ani-progress>`: `AniProgressDirective`
@@ -152,6 +159,30 @@ Everything from `AniToggleIconDirective`, where `active` means downloading (or u
 - **Use `(aniToggle)`, not `(ani-toggle)`.** Both fire, but `(aniToggle)` is declared on the directive, so it's typed even without Angular's strict DOM event checking.
 - **`active` takes a binding.** Write `[active]="true"` or `[(active)]`. A bare `active` attribute is a type error, because model inputs can't transform strings. `disabled` and `paused` do accept bare attributes.
 - **Inputs are written as attributes**, and `null` removes one. This works even if the icon is registered after Angular renders it.
+- **Async states (`ani-icons/status`) have no inputs yet.** `status`, `pending-label`, `success-label` and `error-label` aren't declared on the directives, so `[status]="…"` fails under `strictTemplates`. Call `track()` on the element instead, through a template ref; importing `ani-icons/status` types it:
+
+  ```ts
+  import { Component, inject } from '@angular/core';
+  import { HttpClient } from '@angular/common/http';
+  import { firstValueFrom } from 'rxjs';
+  import { ANI_ICONS } from 'ani-icons-angular';
+  import type { AniSend } from 'ani-icons';
+  import 'ani-icons/send';
+  import 'ani-icons/status';
+
+  @Component({
+    selector: 'app-send',
+    imports: [ANI_ICONS],
+    template: `<ani-send #send label="Send message" (aniToggle)="onSend(send)"></ani-send>`,
+  })
+  export class SendComponent {
+    private http = inject(HttpClient);
+    onSend(send: AniSend) {
+      // pending → success or error, announced; clicks are ignored while pending
+      send.track(firstValueFrom(this.http.post('/api/messages', { text: '…' }))).catch(() => {});
+    }
+  }
+  ```
 - **Cancelling from any listener is safe.** The directive reads the element's real state after the event has finished, so `[(active)]` stays correct even if a separate `(ani-toggle)` handler calls `preventDefault()`.
 
 ## Development

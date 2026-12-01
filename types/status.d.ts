@@ -1,6 +1,6 @@
 /**
  * Typings for `import 'ani-icons/status'`: async states for the action icons
- * (copy, download, refresh, send, trash).
+ * (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload).
  */
 import type {} from './index';
 

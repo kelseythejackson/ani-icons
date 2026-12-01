@@ -1,267 +1,34 @@
 ---
+// The landing page: what ani-icons is, the range of motion, icons in real UI, a taste of the
+// set, and how to start. The full browser lives at /icons/.
 import Base from '../layouts/Base.astro';
-import CodeTabs from '../components/CodeTabs.astro';
-import IconTile from '../components/IconTile.astro';
-import { loadIcons, fmtBytes, KIND_LABEL, type Kind } from '../data/icons';
-import { href } from '../lib/url';
+import Hero from '../components/landing/Hero.astro';
+import Capabilities from '../components/landing/Capabilities.astro';
+import Examples from '../components/landing/Examples.astro';
+import GalleryTeaser from '../components/landing/GalleryTeaser.astro';
+import GettingStarted from '../components/landing/GettingStarted.astro';
+import FooterCta from '../components/landing/FooterCta.astro';
+import { loadIcons, fmtBytes } from '../data/icons';
 
 const { icons, sizes } = await loadIcons();
+// Sizes come from the build (scripts/measure.mjs); copy is the one documented exception to the per-icon budget
 const maxIcon = Math.max(...Object.entries(sizes.icons).filter(([n]) => n !== 'copy').map(([, b]) => b));
-const kinds: Kind[] = ['toggle', 'action', 'status'];
-const kindOrder = (k: Kind) => kinds.indexOf(k);
-const gridIcons = [...icons].sort((a, b) => kindOrder(a.kind) - kindOrder(b.kind));
-
-// Hero showcase: live, clickable icons
-const showcase: { tag: AniTag; label: string; style?: string }[] = [
-  { tag: 'ani-heart', label: 'like', style: '--ani-active-color: var(--coral)' },
-  { tag: 'ani-bell', label: 'bell', style: '--ani-active-color: var(--amber-ink)' },
-  { tag: 'ani-menu', label: 'menu → close', style: '--ani-active-color: var(--navy)' },
-  { tag: 'ani-play', label: 'play → pause', style: '--ani-active-color: var(--blue)' },
-  { tag: 'ani-eye', label: 'show → hide', style: '--ani-active-color: var(--navy)' },
-  { tag: 'ani-bookmark', label: 'bookmark', style: '--ani-active-color: var(--blue)' },
-  { tag: 'ani-copy', label: 'copy', style: '--ani-active-color: var(--mint)' },
-  { tag: 'ani-search', label: 'search → close', style: '--ani-active-color: var(--navy)' },
-  { tag: 'ani-chevron', label: 'expand', style: '--ani-active-color: var(--navy)' },
-];
-
-const themeRow: AniTag[] = ['ani-heart', 'ani-bell', 'ani-bookmark', 'ani-send', 'ani-trash', 'ani-refresh'];
-
-const tabs = [
-  { label: 'HTML', lang: 'html', code: `
-<script type="module">
-  import 'ani-icons/heart';
-</script>
-
-<ani-heart size="32" label="Like post"></ani-heart>` },
-  { label: 'React', lang: 'jsx', code: `
-// React 19. On React 18, see the guide: booleans and events need a ref.
-import { useState } from 'react';
-import 'ani-icons/heart';
-
-export function LikeButton() {
-  const [liked, setLiked] = useState(false);
-  return <ani-heart active={liked} onani-toggle={(e) => setLiked(e.detail.active)} />;
-}` },
-  { label: 'Vue', lang: 'vue', code: `
-<!-- vite.config.js: vue({ template: { compilerOptions: { isCustomElement: (t) => t.startsWith('ani-') } } }) -->
-<script setup>
-import { ref } from 'vue';
-import 'ani-icons/heart';
-const liked = ref(false);
-</script>
-
-<template>
-  <ani-heart :active="liked || null" @ani-toggle="liked = $event.detail.active" />
-</template>` },
-  { label: 'Svelte', lang: 'svelte', code: `
-<script>
-  import 'ani-icons/heart';
-  let liked = $state(false);
-</script>
-
-<ani-heart active={liked} onani-toggle={(e) => (liked = e.detail.active)}></ani-heart>` },
-  { label: 'Angular', lang: 'ts', code: `
-// With the ani-icons-angular wrapper: typed inputs and [(active)]
-import { Component } from '@angular/core';
-import { ANI_ICONS } from 'ani-icons-angular';
-
-@Component({
-  selector: 'app-like',
-  imports: [ANI_ICONS],
-  template: \`<ani-heart [(active)]="liked"></ani-heart>\`,
-})
-export class LikeComponent {
-  liked = false;
-}` },
-];
 ---
 
-<Base title="ani-icons: tiny, accessible animated icons" current="icons">
+<Base
+  title="ani-icons: animated icons that are real controls"
+  description={`${icons.length} animated SVG icons as Web Components: accessible buttons, designed reduced motion, ${fmtBytes(sizes.base)} base and at most ${maxIcon} B per icon.`}
+>
   <main id="main">
-    <section class="hero">
-      <div class="hero__copy">
-        <a class="eyebrow-pill" href={href('guide/#themes')}><span>New</span> Ink theme: hand-drawn icons in one stylesheet</a>
-        <h1>Icons that move<br />with intent.</h1>
-        <p class="lede">{icons.length} animated SVG icons as Web Components. Real buttons, honest motion and screen-reader states built in. Drop them into plain HTML, React, Vue, Svelte or Angular.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="#icons">Browse icons</a>
-          <div class="install">
-            <code><span aria-hidden="true">$ </span><span data-install>npm i ani-icons</span></code>
-            <ani-copy size="20" label="Copy install command" data-copy-install></ani-copy>
-          </div>
-        </div>
-        <dl class="stats">
-          <div><dt>shared base, once</dt><dd>{fmtBytes(sizes.base)}</dd></div>
-          <div><dt>per icon, gzipped</dt><dd>≤ {maxIcon} B</dd></div>
-          <div><dt>runtime dependencies</dt><dd>0</dd></div>
-        </dl>
-      </div>
-      <div class="showcase card">
-        <ul>
-          {showcase.map((s) => {
-            const Tag = s.tag;
-            return <li><Tag size="44" style={s.style}></Tag><span>{s.label}</span></li>;
-          })}
-        </ul>
-        <p class="live"><span class="dot"></span>Live: click any icon to toggle it</p>
-      </div>
-    </section>
-
-    <section class="start">
-      <div class="start__card card">
-        <div class="start__copy">
-          <p class="eyebrow">Get started</p>
-          <h2>One import, then it’s just HTML</h2>
-          <p>Each import registers one tag and pulls in only that icon. Works everywhere custom elements do, with typings for React, Vue and Svelte and a wrapper for Angular.</p>
-        </div>
-        <CodeTabs id="start" label="Framework" tabs={tabs} />
-      </div>
-    </section>
-
-    <section class="set" id="icons" aria-labelledby="set-title">
-      <div class="set__head">
-        <div>
-          <p class="eyebrow">The set</p>
-          <h2 id="set-title">{icons.length} icons, three behaviors</h2>
-        </div>
-        <div class="filters" role="group" aria-label="Filter icons" data-filters>
-          <button aria-pressed="true" data-kind="all">All <span>{icons.length}</span></button>
-          {kinds.map((k) => <button aria-pressed="false" data-kind={k}>{KIND_LABEL[k]} <span>{icons.filter((i) => i.kind === k).length}</span></button>)}
-        </div>
-      </div>
-      <p class="visually-hidden" aria-live="polite" data-result-count></p>
-      <ul class="grid" data-grid>
-        {gridIcons.map((icon) => <IconTile icon={icon} />)}
-      </ul>
-      <p class="empty" hidden data-empty>No icons match “<span data-empty-q></span>”.</p>
-    </section>
-
-    <section class="features">
-      <article class="card">
-        <div class="badge" style="background: var(--blue-soft)"><ani-download trigger="in-view" label="" size="30" color="var(--blue)"></ani-download></div>
-        <h3>Tiny on the wire</h3>
-        <p>A {fmtBytes(sizes.base)} base is shared by every icon; each icon adds at most {maxIcon} B gzipped. All {icons.length} together are about {fmtBytes(sizes.total)}.</p>
-      </article>
-      <article class="card">
-        <div class="badge" style="background: var(--mint-soft)"><ani-check trigger="in-view" label="" size="30" color="var(--mint-ink)"></ani-check></div>
-        <h3>Accessible by default</h3>
-        <p>Toggles render a real <code>&lt;button&gt;</code> with <code>aria-pressed</code>. Status icons announce through live regions. Reduced motion is respected in pure CSS.</p>
-      </article>
-      <article class="card">
-        <div class="badge" style="background: var(--amber-soft)"><ani-bookmark trigger="in-view" label="" size="30" style="--ani-active-color: var(--amber-ink)"></ani-bookmark></div>
-        <h3>Styled from the outside</h3>
-        <p>Theme with <code>--ani-*</code> custom properties, or reach inside with <code>::part(shape | detail | accent)</code>. No rebuild, no forks.</p>
-      </article>
-    </section>
-
-    <section class="themes">
-      <p class="eyebrow">Themes</p>
-      <h2>Same markup, a different hand</h2>
-      <p class="themes__hint">Hover a panel to play its icons (<code>trigger="hover" target=".theme"</code>).</p>
-      <div class="themes__row">
-        <article class="card theme">
-          <header><div><h3>Default</h3><p>Clean 2px strokes that inherit <code>currentColor</code></p></div><code class="snippet">&lt;ani-heart&gt;</code></header>
-          <div class="theme__icons">{themeRow.map((t) => { const Tag = t; return <Tag size="44" trigger="hover" target=".theme" label=""></Tag>; })}</div>
-        </article>
-        <article class="card theme theme--ink">
-          <header><div><h3>Ink</h3><p>Marker lines, paper fill and a slight tilt</p></div><code class="snippet">class="ani-ink"</code></header>
-          <div class="theme__icons ani-ink">{themeRow.map((t) => { const Tag = t; return <Tag size="44" trigger="hover" target=".theme" label=""></Tag>; })}</div>
-        </article>
-      </div>
-    </section>
+    <Hero count={icons.length} base={fmtBytes(sizes.base)} maxIcon={maxIcon} />
+    <Capabilities />
+    <Examples />
+    <GalleryTeaser icons={icons} />
+    <GettingStarted />
+    <FooterCta />
   </main>
 </Base>
 
-<style>
-  section { padding: 0 var(--gutter); }
-  h2 { font-size: clamp(30px, 3.4vw, 40px); }
-
-  /* Hero */
-  .hero { display: flex; align-items: center; gap: 64px; padding-top: 96px; padding-bottom: 104px; }
-  .hero__copy { flex: 1; display: grid; gap: 24px; justify-items: start; }
-  .eyebrow-pill {
-    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px;
-    border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
-    font-size: 14px; font-weight: 700; text-decoration: none;
-  }
-  .eyebrow-pill span { padding: 2px 8px; border-radius: 999px; background: var(--amber); color: #1c2554; font-size: 12px; font-weight: 900; }
-  h1 { font-size: clamp(44px, 5.6vw, 72px); line-height: 1.05; letter-spacing: -0.03em; }
-  .lede { max-width: 560px; font-size: 20px; line-height: 1.55; color: var(--muted); }
-  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-  .install { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 18px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--surface); }
-  .install code { font-size: 15px; font-weight: 500; padding: 0; background: none; color: var(--navy); }
-  .install code span:first-child { color: var(--faint); }
-  .install ani-copy { --ani-active-color: var(--mint); }
-  .stats { display: flex; flex-wrap: wrap; gap: 36px; margin: 12px 0 0; }
-  .stats div { display: flex; flex-direction: column-reverse; }
-  .stats dd { margin: 0; font-size: 26px; font-weight: 900; }
-  .stats dt { font-size: 14px; color: var(--faint); }
-
-  .showcase { padding: 32px 32px 26px; border-radius: 32px; box-shadow: 0 24px 48px -8px var(--shadow-lg); }
-  .showcase ul { display: grid; grid-template-columns: repeat(3, 132px); gap: 18px; margin: 0; padding: 0; list-style: none; }
-  .showcase li { display: grid; justify-items: center; align-content: center; gap: 10px; height: 112px; border-radius: 22px; background: var(--bg); }
-  .showcase li span { font-size: 12px; font-weight: 700; color: var(--muted); }
-  .live { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; font-weight: 700; color: var(--faint); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
-
-  /* Get started */
-  .start { padding-bottom: 96px; }
-  .start__card { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; padding: 44px 48px; }
-  .start__copy { display: grid; gap: 14px; align-content: start; }
-  .start__copy h2 { font-size: 32px; }
-  .start__copy p:last-child { color: var(--muted); line-height: 1.6; }
-
-  /* Icon set */
-  .set { display: grid; gap: 28px; padding-bottom: 104px; scroll-margin-top: 72px; }
-  .set__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
-  .set__head h2 { margin-top: 8px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .filters button {
-    display: inline-flex; gap: 6px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px;
-    background: var(--surface); color: var(--navy); font: 800 14px/1.2 var(--font); cursor: pointer;
-  }
-  .filters button span { color: var(--faint); font-weight: 700; }
-  .filters button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--bg); }
-  .filters button[aria-pressed='true'] span { color: inherit; opacity: .7; }
-  /* 6 / 3 / 2 columns: all divide 18, so the unfiltered grid never ends on a ragged row */
-  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-  .empty { padding: 48px; text-align: center; color: var(--muted); }
-
-  /* Features */
-  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-bottom: 104px; }
-  .features article { display: grid; gap: 14px; align-content: start; padding: 32px 32px 36px; border-radius: 24px; }
-  .badge { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; }
-  .features h3 { font-size: 22px; }
-  .features p { color: var(--muted); line-height: 1.6; }
-
-  /* Themes */
-  .themes { display: grid; gap: 12px; padding-bottom: 112px; }
-  .themes h2 { margin-bottom: 4px; }
-  .themes__hint { margin-bottom: 16px; color: var(--muted); }
-  .themes__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .theme { padding: 32px 36px; display: grid; gap: 22px; }
-  .theme header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
-  .theme h3 { font-size: 24px; }
-  .theme header p { margin-top: 4px; font-size: 15px; color: var(--muted); }
-  .snippet { flex-shrink: 0; font-size: 13px; padding: 6px 12px; border-radius: 10px; background: var(--bg); }
-  .theme__icons { display: flex; justify-content: space-between; padding: 12px 0 8px; color: var(--navy); --ani-active-color: var(--coral); }
-  .theme--ink { background: var(--paper); border-color: var(--paper-line); }
-  .theme--ink h3 { color: var(--paper-ink); }
-
-  @media (max-width: 1100px) {
-    .hero { flex-direction: column; align-items: stretch; padding-top: 64px; }
-    .showcase { align-self: center; }
-    .start__card { grid-template-columns: minmax(0, 1fr); }
-    .features, .themes__row { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .showcase { padding: 20px; }
-    .showcase ul { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .showcase li { height: 96px; }
-    .start__card { padding: 28px 20px; }
-    .theme { padding: 24px 20px; }
-    .theme header { flex-direction: column; }
-  }
-</style>
+<script>
+  import '../scripts/landing';
+</script>

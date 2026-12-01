@@ -1,0 +1,181 @@
+---
+// Examples: four small product screens on the page's navy band, each using icons for the job
+// they ship for. The content is invented and labelled as such; every control works
+// (scripts/landing.ts wires the like count, the password field and the async rows).
+---
+
+<section class="examples" aria-labelledby="examples-title">
+  <header class="examples__head">
+    <h2 id="examples-title">In the interfaces you’re building</h2>
+    <p>Buttons, navigation, loaders and feedback, at the sizes they ship at. The content is made up; every icon is the real thing, so try them.</p>
+  </header>
+
+  <div class="examples__grid">
+    <article class="ui" aria-labelledby="ex-content">
+      <h3 id="ex-content" class="ui__label">Actions on content</h3>
+      <div class="ui__screen">
+        <div class="post">
+          <div class="post__art" aria-hidden="true">
+            <ani-location size="34" trigger="manual" label="" color="#fff"></ani-location>
+          </div>
+          <div class="post__body">
+            <p class="post__title">A weekend in Lisbon</p>
+            <p class="post__meta">6 min read · sample post</p>
+          </div>
+          <div class="post__actions">
+            <span class="like">
+              <ani-heart size="22" label="Like A weekend in Lisbon" style="--ani-active-color: var(--coral)" data-like></ani-heart>
+              <span class="like__count" data-like-count>128</span>
+            </span>
+            <ani-comment size="22" label="Comment"></ani-comment>
+            <ani-bookmark size="22" label="Save" style="--ani-active-color: var(--blue)"></ani-bookmark>
+            <span class="spacer"></span>
+            <ani-share size="22" label="Share"></ani-share>
+            <ani-more size="22" label="More options"></ani-more>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="ui" aria-labelledby="ex-nav">
+      <h3 id="ex-nav" class="ui__label">Navigation</h3>
+      <div class="ui__screen">
+        <div class="bar">
+          <ani-back size="22" label="Back"></ani-back>
+          <p class="bar__title">Settings</p>
+          <ani-search size="22" label="Search settings"></ani-search>
+          <ani-menu size="22" label="Menu"></ani-menu>
+        </div>
+        <ul class="rows" role="list">
+          <li class="row">
+            <span class="row__lead"><ani-bell size="20" trigger="manual" label=""></ani-bell> Notifications</span>
+            <ani-chevron size="20" direction="right" label="Notification settings" data-disclose="ex-notify"></ani-chevron>
+          </li>
+          <li class="row__detail" id="ex-notify" hidden>Email me when someone replies or mentions me.</li>
+          <li class="row">
+            <span class="row__lead"><ani-lock size="20" trigger="manual" active label=""></ani-lock> Privacy</span>
+            <ani-chevron size="20" direction="right" label="Privacy settings" data-disclose="ex-privacy"></ani-chevron>
+          </li>
+          <li class="row__detail" id="ex-privacy" hidden>Only people you follow can message you.</li>
+          <li class="row">
+            <span class="row__lead"><ani-theme size="20" trigger="manual" label=""></ani-theme> Appearance</span>
+            <ani-chevron size="20" direction="right" label="Appearance settings" data-disclose="ex-look"></ani-chevron>
+          </li>
+          <li class="row__detail" id="ex-look" hidden>Follow the system light or dark setting.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ui" aria-labelledby="ex-progress">
+      <h3 id="ex-progress" class="ui__label">Loading and progress</h3>
+      <div class="ui__screen">
+        <div class="file">
+          <ani-progress size="34" value="0" label="Upload progress" data-upload-progress></ani-progress>
+          <div class="file__info">
+            <p class="file__name">quarterly-report.pdf</p>
+            <p class="file__meta" data-upload-meta>1.4 MB · ready to upload</p>
+          </div>
+          <ani-upload size="24" label="Upload quarterly-report.pdf" data-upload></ani-upload>
+        </div>
+        <div class="file">
+          <ani-spinner size="34" label="Sync idle" paused data-sync-spinner></ani-spinner>
+          <div class="file__info">
+            <p class="file__name">Team calendar</p>
+            <p class="file__meta" data-sync-meta>Last synced 2 minutes ago</p>
+          </div>
+          <ani-refresh size="24" label="Sync now" data-sync></ani-refresh>
+        </div>
+        <div class="file">
+          <ani-check size="34" trigger="manual" active label="" style="--ani-active-color: #157a52"></ani-check>
+          <div class="file__info">
+            <p class="file__name">brand-assets.zip</p>
+            <p class="file__meta">12 MB · uploaded</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="ui" aria-labelledby="ex-feedback">
+      <h3 id="ex-feedback" class="ui__label">Forms and feedback</h3>
+      <div class="ui__screen ui__screen--form">
+        <label class="field" for="ex-password">
+          <span>Password</span>
+          <span class="field__box">
+            <input id="ex-password" type="password" value="correct-horse-battery" autocomplete="off" data-password />
+            <ani-eye size="22" label="Show password" data-password-eye></ani-eye>
+          </span>
+        </label>
+        <div class="feedback">
+          <ani-bell size="22" label="Notify me about replies" style="--ani-active-color: var(--amber-ink)"></ani-bell>
+          <span>Notify me about replies</span>
+        </div>
+        <div class="feedback">
+          <ani-link size="22" label="Copy link to this page" data-copy-link></ani-link>
+          <span>Copy link to this page</span>
+        </div>
+        <p class="feedback feedback--error">
+          <ani-alert size="22" trigger="manual" active label="" style="--ani-active-color: #c0262d"></ani-alert>
+          <span>Couldn’t save. Check your connection and try again.</span>
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  /* The page's one dark band: navy in both site themes, as the Figma "dark surface" study */
+  .examples {
+    padding: clamp(72px, 9vw, 120px) var(--gutter);
+    background: light-dark(#1c2554, #1a2352); color: #fff;
+    border-block: 1px solid light-dark(transparent, #2c3770);
+  }
+  .examples__head { display: grid; gap: 14px; max-width: 760px; margin-bottom: clamp(36px, 5vw, 56px); }
+  h2 { font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -0.03em; color: #fff; text-wrap: balance; }
+  .examples__head p { max-width: 62ch; font-size: 18px; line-height: 1.6; color: #c3cbe8; }
+
+  .examples__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .ui { display: grid; grid-template-rows: auto 1fr; gap: 12px; }
+  .ui__label { font-size: 15px; font-weight: 800; letter-spacing: 0; color: #c3cbe8; }
+  /* The screens use the light docs palette, fixed, like product UI sitting on a dark desk */
+  .ui__screen {
+    display: grid; gap: 12px; padding: 16px; border-radius: 24px; align-content: start;
+    background: #f3f5fb; color: #1c2554; box-shadow: 0 24px 48px -20px rgb(0 0 0 / .55);
+    --ani-focus-color: #2c64d6;
+  }
+
+  .post { display: grid; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; }
+  .post__art { display: grid; place-items: center; height: 92px; border-radius: 12px; background: #2c64d6; }
+  .post__title { font-weight: 900; font-size: 16px; }
+  .post__meta { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5a6386; }
+  .post__actions { display: flex; align-items: center; gap: 8px; color: #1c2554; }
+  .like { display: inline-flex; align-items: center; gap: 4px; }
+  .like__count { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3ch; }
+  .spacer { flex: 1; }
+
+  .bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; }
+  .bar__title { flex: 1; font-weight: 900; font-size: 16px; }
+  .rows { display: grid; margin: 0; padding: 4px 12px; border-radius: 14px; background: #fff; list-style: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; }
+  .row + .row, .row__detail + .row { border-top: 1px solid #eef1f8; }
+  .row__lead { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+  .row__detail { padding: 0 0 12px 30px; font-size: 13px; line-height: 1.5; color: #5a6386; }
+
+  .file { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #fff; }
+  .file ani-progress, .file ani-spinner { color: #2c64d6; }
+  .file__info { flex: 1; min-width: 0; }
+  .file__name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file__meta { margin-top: 2px; font-size: 13px; font-weight: 600; color: #5a6386; }
+  .file ani-upload, .file ani-refresh { --ani-success-color: #157a52; }
+
+  .ui__screen--form { gap: 10px; }
+  .field { display: grid; gap: 6px; font-size: 13px; font-weight: 800; color: #3a4470; }
+  .field__box { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; border: 1.5px solid #d6e6ff; border-radius: 12px; background: #fff; }
+  .field__box:focus-within { border-color: #2c64d6; }
+  .field input { flex: 1; min-width: 0; height: 42px; border: 0; outline: 0; background: none; font: 700 15px var(--font); color: #1c2554; }
+  .feedback { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 14px; font-weight: 800; }
+  .feedback--error { align-items: flex-start; background: #fdecec; color: #8f1d22; line-height: 1.4; }
+  .feedback--error ani-alert { flex: none; }
+
+  @media (max-width: 1180px) { .examples__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .examples__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

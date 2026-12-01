@@ -1,0 +1,40 @@
+---
+// A highlighted code block with a copy button. The button is the library's own <ani-copy>:
+// a real button that announces "Copied" to screen readers and reverts by itself.
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  lang: string;
+  /** What the code is, for the copy button's label: "Copy {label}". */
+  label: string;
+}
+const { code, lang, label } = Astro.props;
+const text = code.trim();
+---
+
+<div class="copy-code">
+  <div class="copy-code__bar">
+    <span>{lang === 'bash' ? 'Terminal' : lang.toUpperCase()}</span>
+    <ani-copy size="36" label={`Copy ${label}`} active-label={`${label[0].toUpperCase()}${label.slice(1)} copied`} data-copy-code={text}></ani-copy>
+  </div>
+  <Code code={text} lang={lang as any} theme="github-dark-default" />
+</div>
+
+<style>
+  /* The copy button sits in its own bar, so long lines scroll without running under it */
+  .copy-code { min-width: 0; border-radius: 16px; background: var(--code-bg); overflow: hidden; border: 1px solid light-dark(transparent, var(--line)); }
+  .copy-code__bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 4px 6px 0 18px; font: 600 12px var(--mono); color: #a2aac8;
+  }
+  .copy-code :global(pre) { margin: 0; border: 0; border-radius: 0; padding-top: 6px; }
+  .copy-code ani-copy {
+    border-radius: 9px; color: var(--code-fg);
+    --ani-active-color: #4fdca3;
+    --ani-focus-color: #9cbcff;
+  }
+  .copy-code ani-copy:hover { background: rgb(255 255 255 / .1); }
+  /* A 36px target around an 18px glyph: pad the icon's own button, not the host */
+  .copy-code ani-copy::part(wrapper) { box-sizing: border-box; padding: 9px; }
+</style>

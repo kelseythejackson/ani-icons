@@ -1,10 +1,16 @@
-import { getEntry, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { PAGES } from '../lib/guide-split.mjs';
 
-/** The README, rendered, plus its H2s for navigation. */
-export async function loadGuide() {
-  const entry = await getEntry('guide', 'readme');
-  if (!entry) throw new Error('README.md not found for the guide collection');
-  const rendered = await render(entry);
-  const sections = rendered.headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text }));
-  return { entry, rendered, sections };
+export type DocLink = { id: string; title: string; group: string; url: string };
+
+/** The site path of a docs page: 'index' is /docs/, the rest /docs/<id>/. */
+export const docUrl = (id: string) => (id === 'index' ? 'docs/' : `docs/${id}/`);
+
+/** Every docs page, in sidebar order (the order of PAGES in guide-split.mjs). */
+export async function loadDocs(): Promise<DocLink[]> {
+  const order = PAGES.map((p) => p.id);
+  const entries = await getCollection('docs');
+  return entries
+    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    .map((e) => ({ id: e.id, title: e.data.title, group: e.data.group, url: docUrl(e.id) }));
 }

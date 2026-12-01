@@ -9,11 +9,14 @@ import 'ani-icons/themes/ink.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import { href } from '../lib/url';
+import pkg from '../../../package.json';
+
+const repo = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 
 interface Props {
   title: string;
   description?: string;
-  current?: 'icons' | 'guide';
+  current?: 'icons' | 'docs';
 }
 const { title, description = 'Tiny, accessible, animated SVG icons as Web Components.', current } = Astro.props;
 ---
@@ -42,9 +45,12 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
         <span>MIT licensed · last 2 versions of Chrome, Edge, Firefox and Safari</span>
       </div>
       <nav aria-label="Footer">
-        <a href={href('guide/')}>Guide</a>
-        <a href={href('#icons')}>Icons</a>
-        <a href={href('guide/#themes')}>Themes</a>
+        <a href={href('docs/')}>Docs</a>
+        <a href={href('icons/')}>Icons</a>
+        <a href={href('docs/themes/')}>Themes</a>
+        <a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a>
+        <a href={repo}>GitHub</a>
+        <a href={`https://www.npmjs.com/package/${pkg.name}`}>npm</a>
       </nav>
     </footer>
     <script>
@@ -64,7 +70,7 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
   .footer__brand { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
   .footer__brand strong { font-weight: 900; font-size: 17px; }
   .footer__brand span { color: #a2aac8; font-size: 14px; }
-  .footer nav { display: flex; gap: 24px; }
+  .footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
   .footer a { color: #d6e6ff; font-size: 14px; font-weight: 700; text-decoration: none; }
   .footer a:hover { color: #fff; }
 </style>

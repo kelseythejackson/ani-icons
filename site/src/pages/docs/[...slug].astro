@@ -1,0 +1,113 @@
+---
+// One page per README section (see src/lib/guide-split.mjs), plus the Angular directives page.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { loadIcons } from '../../data/icons';
+import { loadDocs, docUrl } from '../../data/guide';
+import { anchorMap } from '../../lib/guide-split.mjs';
+import { href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  // Every README heading must exist on the page the link rewriter sends it to, or links break.
+  // This catches a heading rename or a slug the splitter computes differently from the renderer.
+  const map = anchorMap();
+  for (const e of entries) {
+    const heads = (e.rendered?.metadata?.headings ?? []) as { slug: string }[];
+    const ids = new Set(heads.map((h) => h.slug));
+    for (const [slug, hit] of map) {
+      if (hit.page === e.id && !hit.root && !ids.has(slug)) throw new Error(`docs/${e.id}: README heading #${slug} isn't on the page`);
+    }
+  }
+  return entries.map((entry) => ({ params: { slug: entry.id === 'index' ? undefined : entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { icons } = await loadIcons();
+const docs = await loadDocs();
+const i = docs.findIndex((d) => d.id === entry.id);
+const prev = docs[i - 1];
+const next = docs[i + 1];
+// Section pages (Frameworks) list the pages under them
+const children = (await getCollection('docs')).filter((e) => e.id.startsWith(`${entry.id}/`));
+const toc = headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slug, text }));
+
+// Accessibility: the reduced-motion version of every icon, read from each icon's Behavior table
+const inlineCode = (md: string) =>
+  md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+const reducedRows = entry.id === 'accessibility'
+  ? icons.map((i) => ({ id: i.id, tag: i.tag, text: i.entry.body?.match(/^\| Reduced motion \| (.+?) \|\s*$/m)?.[1] ?? '' }))
+  : [];
+if (reducedRows.some((r) => !r.text)) throw new Error(`No "Reduced motion" row in: ${reducedRows.filter((r) => !r.text).map((r) => r.id).join(', ')}`);
+if (reducedRows.length) toc.push({ slug: 'reduced-motion-icon-by-icon', text: 'Reduced motion, icon by icon' });
+const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} · ani-icons docs`;
+---
+
+<Base title={title} description={entry.data.description} current="docs">
+  <div class="layout">
+    <Sidebar icons={icons} docs={docs} currentDoc={entry.id} toc={toc} />
+    <main id="main" class="main">
+      <p class="eyebrow">{entry.data.group}</p>
+      <h1>{entry.data.title}</h1>
+      <article class="prose">
+        <Content />
+        {reducedRows.length > 0 && (
+          <>
+            <h2 id="reduced-motion-icon-by-icon">Reduced motion, icon by icon</h2>
+            <p>What each icon does under <code>prefers-reduced-motion: reduce</code> or <code>motion="reduce"</code>, from its own page.</p>
+            <table>
+              <thead><tr><th scope="col">Icon</th><th scope="col">Reduced motion</th></tr></thead>
+              <tbody>
+                {reducedRows.map((r) => (
+                  <tr><th scope="row"><a href={href(`icons/${r.id}/`)}>{r.id}</a></th><td set:html={inlineCode(r.text)} /></tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </article>
+      {children.length > 0 && (
+        <ul class="children">
+          {docs.filter((d) => children.some((c) => c.id === d.id)).map((d) => {
+            const c = children.find((x) => x.id === d.id)!;
+            return <li><a href={href(d.url)}><strong>{d.title}</strong><span>{c.data.description}</span></a></li>;
+          })}
+        </ul>
+      )}
+      <nav class="pager" aria-label="Docs pages">
+        {prev && <a class="pager__prev" href={href(docUrl(prev.id))}><span>Previous</span>{prev.title}</a>}
+        {next && <a class="pager__next" href={href(docUrl(next.id))}><span>Next</span>{next.title}</a>}
+      </nav>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .layout { display: flex; align-items: flex-start; }
+  .main { flex: 1; min-width: 0; max-width: 960px; padding: 48px 56px 96px; }
+  h1 { margin: 10px 0 28px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
+  .main :global(h2), .main :global(h3) { scroll-margin-top: 96px; }
+  .children { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .children a {
+    display: grid; gap: 6px; height: 100%; padding: 20px; border: 1px solid var(--line-2); border-radius: 14px;
+    background: var(--surface); text-decoration: none;
+  }
+  .children a:hover { border-color: var(--blue); }
+  .children strong { font-size: 18px; color: var(--navy); }
+  .children span { font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; }
+  .pager a {
+    display: grid; gap: 4px; padding: 16px 20px; border: 1px solid var(--line-2); border-radius: 14px;
+    background: var(--surface); color: var(--navy); font-weight: 800; text-decoration: none;
+  }
+  .pager a:hover { border-color: var(--blue); }
+  .pager span { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .pager__next { grid-column: 2; text-align: right; }
+  @media (max-width: 760px) {
+    .main { padding: 32px 16px 64px; }
+    .pager { grid-template-columns: 1fr; }
+    .pager__next { grid-column: 1; }
+  }
+</style>

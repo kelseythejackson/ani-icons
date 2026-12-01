@@ -1,20 +1,39 @@
 ---
 import type { Icon } from '../data/icons';
+import type { DocLink } from '../data/guide';
 import { href } from '../lib/url';
 
 interface Props {
   icons: Icon[];
+  /** The icon page being shown */
   current?: string;
-  guide?: { slug: string; text: string }[];
+  docs: DocLink[];
+  /** The docs page being shown, and its sections (listed under it) */
+  currentDoc?: string;
+  toc?: { slug: string; text: string }[];
 }
-const { icons, current, guide = [] } = Astro.props;
+const { icons, current, docs, currentDoc, toc = [] } = Astro.props;
+const groups = [...new Set(docs.map((d) => d.group))];
 ---
 
 <aside class="side" aria-label="Docs">
-  <p class="group">Guide</p>
-  <ul>
-    {guide.map((h) => <li><a href={href(`guide/#${h.slug}`)}>{h.text}</a></li>)}
-  </ul>
+  {groups.map((g) => (
+    <>
+      <p class="group">{g}</p>
+      <ul>
+        {docs.filter((d) => d.group === g).map((d) => (
+          <li>
+            <a href={href(d.url)} aria-current={d.id === currentDoc ? 'page' : undefined}>{d.title}</a>
+            {d.id === currentDoc && toc.length > 0 && (
+              <ul class="toc-list">
+                {toc.map((h) => <li class="sub"><a href={`#${h.slug}`}>{h.text}</a></li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
   <p class="group">Icons · {icons.length}</p>
   <ul>
     {icons.map((i) => {
@@ -44,6 +63,8 @@ const { icons, current, guide = [] } = Astro.props;
     font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none;
   }
   a:hover { background: var(--bg); color: var(--navy); }
+  .toc-list { margin: 2px 0 6px; }
+  .sub a { padding: 4px 12px 4px 26px; font-size: 13px; font-weight: 600; }
   a[aria-current] { background: var(--blue-soft); color: var(--navy); font-weight: 900; }
   @media (max-width: 960px) { .side { display: none; } }
 </style>

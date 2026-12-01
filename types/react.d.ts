@@ -32,7 +32,7 @@ type Base<E extends HTMLElement> = DetailedHTMLProps<HTMLAttributes<E>, E> & {
   'error-label'?: string;
 };
 
-/** Props for the toggle icons (heart, menu, bell). */
+/** Props for the toggle icons: the ones with an on/off state, like heart, menu and bell. */
 export type AniToggleIconProps<E extends HTMLElement> = Base<E> & {
   active?: BoolAttr;
   disabled?: BoolAttr;

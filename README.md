@@ -1,6 +1,6 @@
 # ani-icons
 
-Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 1.8 KB gzipped**) is downloaded once, then each icon adds **at most 640 B**. The one exception is `<ani-copy>` (under 0.85 KB), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 11.5 KB.
+Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 1.8 KB gzipped**) is downloaded once, then each icon adds **at most 640 B**. The one exception is `<ani-copy>` (856 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 11.5 KB.
 
 ```html
 <script type="module">import 'ani-icons/heart';</script>
@@ -11,7 +11,7 @@ Tiny, accessible, animated SVG icons as **Web Components**. They work in plain H
 
 | Choice | Why | Tradeoff |
 | --- | --- | --- |
-| **Inline SVG + CSS animations** | GPU-friendly transforms and opacity, no animation runtime, themeable with `currentColor` and CSS variables, honours `prefers-reduced-motion` in pure CSS | Complex timelines (sequencing, physics) are harder than in GSAP or Framer Motion |
+| **Inline SVG + CSS animations** | GPU-friendly transforms and opacity, no animation runtime, themeable with `currentColor` and CSS variables, honors `prefers-reduced-motion` in pure CSS | Complex timelines (sequencing, physics) are harder than in GSAP or Framer Motion |
 | **Web Components (Shadow DOM)** | One implementation for every framework; styles can't leak in or out | React 18 passes non-string props as attributes (React 19 is fine). Server rendering needs `ani-icons/ssr` (declarative shadow DOM); without it, icons appear only once JS runs |
 | **Constructable stylesheets** | One parsed stylesheet per icon type, shared by every instance | Evergreen browsers only (by design) |
 | Not Lottie (on the web) | ~60 KB player, JSON from After Effects, hard to recolor or theme | For native apps, `toLottie()` exports each icon as Lottie (see [Lottie](#lottie-for-native-apps)) |
@@ -236,7 +236,7 @@ Options: `--out`, `--icons`, `--size`, `--scale`, `--theme default|ink|both`, `-
 - **Written for lottie-ios's quirks:** masked shapes carry their transform in their points (lottie-ios doesn't move a mask with an animated layer transform), and a fully trimmed stroke is also made transparent (its Core Animation renderer draws the round caps of a zero-length trim).
 ## Customizing
 
-There are two ways to customize the icons, from simplest to most specific: **CSS custom properties** and **parts**. For different artwork or motion, subclass an icon instead (see [Adding an icon](#adding-an-icon)).
+There are two ways to customize the icons, from simplest to most specific: **CSS custom properties** and **parts**. For different artwork or motion, subclass an icon instead (see [Adding an icon](CONTRIBUTING.md#adding-an-icon)).
 
 ### CSS custom properties (theme-wide or per instance)
 
@@ -263,7 +263,7 @@ a:hover ani-back { --ani-nudge: 1; }
 | `--ani-stroke` | `2` | All stroke widths, on the 24-unit grid |
 | `--ani-focus-color` / `--ani-focus-radius` | `Highlight` / `4px` | Focus ring on clickable icons |
 | `--ani-track-opacity` | `.2` | Spinner, progress |
-| `--ani-nudge` | `0` | Back arrow (`1` = nudged, for use inside links) |
+| `--ani-nudge` | `0` | Icons with a hover nudge: attach, back, camera, close, edit, external, home, logout, mail, skip, undo (`1` = nudged, for use inside links) |
 
 Attributes take precedence over inherited variables. In React, the bundled typings accept `style={{ '--ani-color': 'red' }}` without a cast.
 
@@ -296,7 +296,7 @@ The part names are a stable API. The internal class names behind them are not, s
 
 Themes are optional stylesheets built only on the API above, so they add **no JavaScript**, and pages that don't load one pay nothing.
 
-**Ink** (`themes/ink.css`, ~490 B gzipped once minified): bold black ink, paper-filled shapes, a solid offset shadow and a slight hand-placed tilt. It's the "Sharpie Ink" direction from the Figma explorations.
+**Ink** (`themes/ink.css`, about 850 B gzipped once minified): bold black ink, paper-filled shapes, a solid offset shadow and a slight hand-placed tilt.
 
 ```js
 import 'ani-icons/themes/ink.css';   // bundlers; or <link rel="stylesheet" href=".../themes/ink.css">
@@ -322,7 +322,7 @@ Notes:
 - **Your rules always win.** Every theme selector is wrapped in `:where()`, so it has zero specificity. A `color` attribute on an icon still overrides the ink.
 - **The tilt rotates the whole element,** including its focus ring and click area. In dense toolbars, consider `--ani-tilt: 0deg`.
 - **The shadow scales with `--ani-size`** (or the `size` attribute). If you size icons with plain `width`/`height` instead, set `--ani-size` too.
-- **Differences from the Figma board:** no doodle marks (they need extra artwork), play is solid ink rather than an inked outline, and the bookmark's outline stays unfilled at rest so its saved fill can show.
+- **Play and bookmark:** play is solid ink rather than an inked outline, and the bookmark's outline stays unfilled at rest so its saved fill can show.
 - **Dark mode:** plain Ink is black ink, which disappears on a dark surface. Add `ani-ink-invert` there, or follow the OS automatically:
   ```css
   @media (prefers-color-scheme: dark) { .ani-ink { --ani-ink: #f2f2ee; --ani-paper: #1b1b1b; } }
@@ -403,10 +403,16 @@ Each icon links to its own page in `docs/icons/`. Use `docs/ICON_TEMPLATE.md` wh
 - **State** is exposed with `aria-pressed` (heart, bell, bookmark, eye, pin, lock, filter, theme, star, volume, fullscreen, mic, thumbs, code, sort, flag, repeat, shield) or `aria-expanded` (menu, chevron, search, plus, more, folder, info, calendar, sidebar, globe). Labels stay constant, so screen readers announce "Menu, collapsed/expanded". Play/pause is the exception: like most media players, it swaps its label between "Play" and "Pause" instead. Copy, trash, download, upload, refresh, send, share, settings, edit, cart, comment, link, attach, location, camera, close, mail, sparkle, rocket, home, skip, external, logout, back and undo are plain action buttons with no state.
 - **Focus ring** uses `:focus-visible` (keyboard only), and you can theme it.
 - **Non-interactive icons** get `role="img"` and a label, or `aria-hidden` when `label=""`. The spinner and checkmark are polite live regions (`role="status"`); the alert is assertive (`role="alert"`). The progress ring is a `role="progressbar"`.
-- **Reduced motion:** under `prefers-reduced-motion: reduce`, the spinner stops rotating and softly fades instead, the heart and bell fill without pulsing or swinging, the checkmark appears fully drawn, play/pause swaps instantly, the chevron switches direction without rotating, copy swaps to the check instantly, the alert appears without shaking, the progress ring jumps between values, the trash lid opens and shuts without easing, a downloading arrow pulses in place instead of dropping, refresh pulses instead of spinning, the bookmark fills instantly, a sending plane pulses instead of flying, the back arrow shifts without overshoot, an uploading arrow and a sharing icon pulse in place, the undo arrow turns without overshoot, the pin and filter fill instantly, the lock's shackle moves instantly, the theme icon cross-fades between sun and moon, the star fills without twirling, plus swaps to × instantly, the volume icon swaps between waves and × instantly, a working gear pulses instead of spinning, the edit stroke appears without easing, the external and logout arrows move without overshoot, an adding cart pulses instead of catching an item, the full screen corners and the ⋯ / ⋮ swap instantly, the mic's slash appears instantly, the folder opens and the thumbs up fills instantly, the code brackets move without the slash redrawing, posting comments and copying links pulse instead of moving, the paperclip turns without overshoot, the close × and the camera lens move without easing, the info "i" doesn't hop, the sort bars and the picked calendar day change instantly, a locating pin dims instead of bouncing, the mail flap opens without easing, the sidebar and flag switch instantly, repeat changes only its color, the Wi-Fi arcs pulse together, a generating sparkle pulses instead of twinkling, the home door and the skip triangle move without easing, the globe doesn't turn, the clock's minute hand pulses instead of turning, the shield's check appears instantly, a deploying rocket pulses instead of shaking, search swaps to × instantly, the eye swaps between slashed and open instantly, and the menu swaps instantly. Force it per instance with `motion="reduce"`, or opt out with `motion="full"`.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, every icon swaps in a designed, quieter version of its motion instead of just stopping, so state changes stay visible (each icon's page lists its version). Force it per instance with `motion="reduce"`, or opt out with `motion="full"`.
 - **Forced colors** (Windows High Contrast): strokes switch to `CanvasText`.
 
+The [accessibility guide](docs/accessibility.md) covers the decisions that stay with you: control or decoration, labels, pausing loops, and announcements.
+
 ## Framework usage
+
+The icons are standard custom elements, so they work in any framework that renders HTML. What differs is how each one passes booleans, listens for `ani-toggle`, and types the tags.
+
+### React
 
 **React 19** sets properties on custom elements and attaches `on<event>` props as listeners, so the icons work like any other element:
 
@@ -447,7 +453,7 @@ export function LikeButton() {
 }
 ```
 
-**TypeScript:** the package ships JSX typings for all four tags, their props and the `ani-toggle` event. Opt in once, in any `.ts` or `.d.ts` file:
+**TypeScript:** the package ships JSX typings for every tag, their props and the `ani-toggle` event. Opt in once, in any `.ts` or `.d.ts` file:
 
 ```ts
 import type {} from 'ani-icons/react';
@@ -456,6 +462,8 @@ import type {} from 'ani-icons/react';
 Or in `tsconfig.json`: `"compilerOptions": { "types": ["ani-icons/react"] }`. Note that `types` replaces the default list of global types, so list any others you rely on.
 
 The typings work with `@types/react` 18 and 19 and accept both boolean styles (`true`/`false` for React 19, `''`/`undefined` for React 18). Refs are typed to the element class, so in TypeScript write `useRef<AniHeart>(null)`, importing `AniHeart` as a type from `ani-icons`. `<ani-spinner>` only accepts the props it uses, such as `paused`, and rejects `active` and `onani-toggle`.
+
+### Vue
 
 ```vue
 <!-- Vue 3. In vite.config.js, tell Vue that ani-* tags are custom elements:
@@ -484,7 +492,9 @@ import type {} from 'ani-icons/vue';
 
 Or add `"ani-icons/vue"` to `compilerOptions.types` in `tsconfig.json`. You still need the `isCustomElement` setting above, because the typings don't change how Vue renders. Booleans accept `true`, `false` or `null`, so `:active="open || null"` type-checks.
 
-By default Vue lets unknown attributes pass through, so a prop an icon doesn't support (like `active` on `<ani-spinner>`) is only an error with `"vueCompilerOptions": { "strictTemplates": true }` in `tsconfig.json`. Wrong values for known props, such as `trigger="hover"`, are always errors.
+By default Vue lets unknown attributes pass through, so a prop an icon doesn't support (like `active` on `<ani-spinner>`) is only an error with `"vueCompilerOptions": { "strictTemplates": true }` in `tsconfig.json`. Wrong values for known props, such as `trigger="hovering"`, are always errors.
+
+### Svelte
 
 ```svelte
 <!-- Svelte 5. No config needed: Svelte passes hyphenated tags through as custom elements. -->
@@ -507,6 +517,8 @@ import type {} from 'ani-icons/svelte';
 ```
 
 Or add `"ani-icons/svelte"` to `compilerOptions.types` in `tsconfig.json`. Both `onani-toggle` (Svelte 5) and `on:ani-toggle` (Svelte 4) get a typed event, and unsupported props, like `active` on `<ani-spinner>`, are errors.
+
+### Angular
 
 ```ts
 // Angular 17.2+ standalone component (signal viewChild)
@@ -536,7 +548,7 @@ export class NavComponent {
 - `$event` in `(ani-toggle)`, which is an `AniToggleEvent`.
 - Template refs like `#menu`, which are typed as `AniMenu`, so `menu.toggle()` is checked.
 
-Angular doesn't type-check property bindings on custom elements, so values like `[trigger]="'hover'"` aren't caught. That's a limit of Angular itself (it offers no hook for this), not something a typings file can add.
+Angular doesn't type-check property bindings on custom elements, so values like `[trigger]="'hovering'"` aren't caught. That's a limit of Angular itself (it offers no hook for this), not something a typings file can add.
 
 **For fully typed bindings, use the companion package [`ani-icons-angular`](angular/README.md).** Its standalone directives declare real inputs and outputs on the `<ani-*>` tags, so `strictTemplates` checks every binding and `[(active)]` two-way binding works. It also removes the need for `CUSTOM_ELEMENTS_SCHEMA`. It supports Angular 17.3 and newer, in standalone components or NgModules:
 
@@ -548,105 +560,17 @@ import { ANI_ICONS } from 'ani-icons-angular';
   imports: [ANI_ICONS],
   template: `<ani-menu [(active)]="open"></ani-menu>`,
 })
-```
-
-## Adding an icon
-
-[src/icons/bell.js](src/icons/bell.js) is a complete, short reference. The shape of every icon:
-
-```js
-import { AnimatedIcon, define, reduced } from 'ani-icons/base';
-
-export class AniStar extends AnimatedIcon {
-  static defaultLabel = 'Favourite';
-  static defaultTrigger = 'click';
-  static svg = '<path class="s" d="…"/>';          // 24×24 viewBox
-  static styles = `
-    :host([active]) .s { animation: ani-spin-in calc(.5s / var(--_speed)) }
-    ${reduced((h) => `${h} .s { animation: none }`)}`;
+export class NavComponent {
+  open = signal(false);
 }
-define('ani-star', AniStar);
 ```
 
-Checklist for a new icon:
-1. Add `src/icons/<name>.js` and export it from `src/index.js`.
-2. Add a `./<name>` entry to `package.json#exports`; the class and tag to `types/index.d.ts`; the tag to `types/react.d.ts`, `types/vue.d.ts` and `types/svelte.d.ts`; and the tag to the Angular directive's selector in `angular/src/lib/icons.ts`.
-3. Add it to `meta.json` (kind, category, keywords).
-4. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table above.
-5. Add it to the Ink theme's icon lists in `themes/ink.css` (plus the paper-fill list if it has a closed outline, and a tilt).
-6. Add its playground states and motion-strip entry to `site/src/data/icons.ts` (the site build fails without them), and its name to the lists in `tests/core.html`, `tests/export.html` and `tests/lottie.html`. (`npm run typecheck` catches a tag missing from the typings or the Angular selectors.)
-7. If it's an action with a busy state, add it to `ICONS` in `src/status.js`. If its hover motion has an outside switch, drive it with `--ani-nudge` (the playback and export modules detect it). If its motion is shown by something other than `active`, add it to `ON` in `src/motion.js`.
-8. Run `npm run build && npm run size && npm run check:meta && npm test && npm run typecheck`. Measure size only after step 1: once `src/index.js` imports an icon, the build moves its code into a shared chunk, which adds about 25 B.
+## Troubleshooting
 
-Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, keyframes prefixed `ani-`. Durations are always `calc(<base> / var(--_speed))`. Every motion has a `reduced()` alternative.
+Icons not showing up, `active="false"` counting as on, framework warnings and other common problems: see [troubleshooting](docs/troubleshooting.md).
 
-## Development
+## Contributing
 
-```bash
-npm install
-npm run dev      # serves the repo; open http://localhost:5190/demo/
-npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
-npm run size     # fails if the shared base exceeds 1780 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
-npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
-npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
-npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
-npm run check:ios   # every icon's Lottie file in lottie-ios, in the iOS Simulator, against the live icon (macOS + Xcode; see below)
-npm run dev      # …then open http://localhost:5190/demo/review.html: every icon side by side (sizes, states, mid-motion, Ink) with footprint, centering, weight and timing flagged; review it before each release
-npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see "Static and animated files")
-npm --prefix site run dev   # docs site at http://localhost:4321
-```
-
-**Tests.** `npm test` runs six self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
-
-| Page | Covers |
-| --- | --- |
-| `tests/core.html` | all 60 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
-| `tests/playback.html` | hover (incl. `target` and keyboard focus), in-view, loop, `play()`, reduced motion, mode switching |
-| `tests/status.html` | `track()` and the `status` attribute on every action icon: busy motion, checks, errors, announcements, ignored clicks, superseded calls |
-| `tests/ssr.html` | server markup matches the client for every icon; renders with JavaScript off; hydrates in place (no shift, no replay) |
-| `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
-| `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
-
-Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
-
-**iOS.** `npm run check:ios` (after `npm run build`) exports every icon's Lottie file, builds `tests/ios/LottieCheck` (a small UIKit app on lottie-ios, version pinned in its `Package.resolved`), runs it in the iOS Simulator in both renderers, and compares each frame with the live icon. It fails if any file differs on more than 1% of painted pixels (`--limit`); pick another simulator with `--device "iPhone 16e"`. It needs macOS with Xcode selected (`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`), takes about two minutes, and writes screenshots to `tests/ios/out/`. It isn't in CI, so run it before each release.
-
-**Typings.** `npm run typecheck` writes a fixture per framework from `meta.json` (every icon, with the props people write, plus deliberate mistakes that must be rejected) and checks it with `tsc` against React 19 and React 18's types, `vue-tsc` with strict templates, and `svelte-check`. It also checks that the Angular directives list every icon. A new icon missing from any typing file fails it. The checkers live in their own package (`tests/types`), so the library's install stays small.
-
-GitHub Actions (`.github/workflows/ci.yml`) runs the build, size budgets, metadata check, all tests and the typings check on every push to `main` and every pull request, and builds the docs site and the Angular wrapper.
-
-`npm publish` runs the build, the size budget and the metadata check first (`prepublishOnly`), and refuses to publish if any fails. Record each release in [CHANGELOG.md](CHANGELOG.md).
-
-## Project structure
-
-```
-src/
-  base.js            AnimatedIcon base class, reduced(), define()
-  playback.js        optional add-on: hover / in-view / loop triggers and play() ('ani-icons/playback')
-  status.js          optional add-on: pending / success / error and track() for action icons ('ani-icons/status')
-  ssr.js             server renderer, no DOM needed ('ani-icons/ssr'; icon data generated at build)
-  export.js          static and animated files from a live icon ('ani-icons/export'; bundles gifenc, see THIRD_PARTY_NOTICES.md)
-  motion.js          internal: what "the motion" is per icon (shared by playback and export)
-  index.js           registers every icon (convenience entry; doesn't include playback)
-  icons/<name>.js    one icon per file, self-registering
-types/index.d.ts     TypeScript types + HTMLElementTagNameMap
-types/react.d.ts     opt-in JSX typings for React ('ani-icons/react')
-types/vue.d.ts       opt-in template typings for Vue ('ani-icons/vue')
-themes/ink.css       optional Ink theme (CSS only, opt in with class="ani-ink")
-types/svelte.d.ts    opt-in element typings for Svelte ('ani-icons/svelte')
-types/playback.d.ts  adds play() to the icon types when you import 'ani-icons/playback'
-types/status.d.ts    adds status and track() when you import 'ani-icons/status'
-types/ssr.d.ts       renderIcon / injectShadowRoots
-types/export.d.ts    toSVG / toPNG
-meta.json            kind, category and search keywords for every icon
-docs/                README template + per-icon docs
-demo/index.html      interactive playground
-angular/             ani-icons-angular: typed Angular directives (own package, ng-packagr)
-site/                docs site (Astro), built from README.md and docs/icons/
-tests/               self-checking browser test pages + run.mjs (npm test)
-.github/workflows/   CI: build, budgets, metadata, browser tests, docs site, Angular wrapper
-scripts/             build (incl. capturing icon data for the server renderer), size budget, metadata check,
-                     export-assets.mjs (npm run export: every icon in every format, via Playwright + ffmpeg)
-```
+New icons, fixes and docs improvements are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers adding an icon, the development scripts, the test suites and the project layout.
 
 MIT licensed.
