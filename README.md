@@ -159,7 +159,9 @@ import { injectShadowRoots } from 'ani-icons/ssr';
 export const onRequest = defineMiddleware(async (_, next) => {
   const res = await next();
   if (!res.headers.get('content-type')?.includes('text/html')) return res;
-  return new Response(injectShadowRoots(await res.text()), res);
+  const headers = new Headers(res.headers);
+  headers.delete('content-length'); // the body grows, so the old length would truncate it
+  return new Response(injectShadowRoots(await res.text()), { status: res.status, statusText: res.statusText, headers });
 });
 ```
 
@@ -167,7 +169,7 @@ The same post-processing works anywhere you get the HTML as a string (Express, F
 
 - **Hydration:** load the client modules as usual. Each icon keeps the server-rendered DOM instead of re-rendering it, so nothing moves and an animation that's already running (a liked heart's pulse) doesn't replay.
 - **Without JavaScript:** icons render in the state their attributes describe. Clicks, motion triggered by state changes, and announcements need the client modules.
-- **Weight:** declarative shadow roots can't share a stylesheet, so each icon carries its own (about 1.5–2.5 KB of HTML, mostly repeated CSS that gzip/brotli compress well; on the docs site, 45 icons add about 6 KB gzipped).
+- **Weight:** declarative shadow roots can't share a stylesheet, so each icon carries its own (about 1.5–2.5 KB of HTML, mostly repeated CSS that gzip/brotli compress well; on the docs site, a page with about 60 icons gains roughly 120 KB of HTML, or 10 KB gzipped).
 - Comments, `<script>`, `<style>`, `<textarea>` and `<title>` are skipped, and elements that already have a shadow root are left alone.
 
 ### Static and animated files (SVG, PNG, GIF, APNG, WebP, video)

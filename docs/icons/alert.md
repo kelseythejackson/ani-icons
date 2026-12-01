@@ -23,7 +23,7 @@ import 'ani-icons/alert';
 
 ## Props
 
-Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). The alert has no icon-specific attributes. Set the error color with `color` or `--ani-color`, and the line weight with `--ani-stroke`.
+Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). The alert has no icon-specific attributes. Set the error color with `--ani-active-color`, since the alert only shows while `active`: `<ani-alert style="--ani-active-color: #dc2626">`. A theme-wide `--ani-active-color` (set on `:root` for likes and saves) applies here too, so set it on the alert itself if the two should differ. `color` and `--ani-color` apply only when no active color is set anywhere. Set the line weight with `--ani-stroke`.
 
 `trigger="click"` is supported by the base class, but an error icon isn't a control, so leave it as `manual`.
 

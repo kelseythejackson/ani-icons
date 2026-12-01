@@ -26,10 +26,11 @@ First public release.
   `spinner`, `star`, `theme`, `thumbs`, `trash`, `undo`, `upload`, `volume`,
   `wifi`.
 - Shared API on every icon: `size`, `color`, `speed`, `active`, `trigger`,
-  `label`, `disabled`, `motion`; the `toggle()` method; the cancelable
+  `target`, `label`, `disabled`, `motion`; the `toggle()` method; the cancelable
   `ani-toggle` event.
 - Accessibility built in: real `<button>` controls with `aria-pressed` /
-  `aria-expanded`, live-region announcements for status icons, and a designed
+  `aria-expanded`, live-region announcements from spinner, check and alert, a
+  `role="progressbar"` progress ring, and a designed
   reduced-motion alternative for every icon.
 - Styling API: `--ani-*` custom properties and `::part(svg | wrapper | shape |
   detail | accent)`. Hover-only icons (back, undo, edit, external, logout,
@@ -42,6 +43,8 @@ First public release.
   inputs, outputs and two-way binding (`[(active)]`) for every icon, for
   Angular 17.3 and later.
 - `meta.json`: tag, kind, category and search keywords for every icon.
+- `ani-icons/base`: the `AnimatedIcon` base class, `define()` and `reduced()`,
+  for subclassing an icon or building your own.
 - `ani-icons/playback` (optional, ~1.3 KB gzipped): `trigger="hover"` (with an
   optional `target` ancestor selector), `trigger="in-view"`, `trigger="loop"`,
   and `el.play()` on every icon. These modes are presentational (an image,
@@ -51,7 +54,8 @@ First public release.
   refresh, rocket, send, share, sparkle, trash, upload), via
   `el.track(promise)` or the `status` attribute. Busy motion, a check or a
   shake, announcements, and repeat clicks ignored while pending.
-- `ani-icons/ssr`: `renderIcon()` and `injectShadowRoots()` render icons on
+- `ani-icons/ssr`: `renderIcon()` and `injectShadowRoots()` (plus `tags`, the
+  list of renderable tags) render icons on
   the server with declarative shadow DOM (any JS runtime, no DOM needed), so
   they paint with the HTML and show without JavaScript. On the client, icons
   hydrate in place: the server DOM is kept, so nothing shifts and running
@@ -68,12 +72,6 @@ First public release.
   Lottie, MP4, WebM and MOV (ProRes 4444 with alpha), with a manifest.
 - Size budget enforced on publish: shared base ≤ 1780 B, each icon ≤ 640 B
   (copy ≤ 870 B), gzipped.
-
-### Fixed (before release)
-- Check, copy, download, search, eye and progress: a hidden stroke no longer
-  leaves a round-cap dot in Chromium (the checkmark showed a dot at rest).
-- `<ani-heart>` and `<ani-bell>`: the fill now fades in and out (~0.2s), as
-  documented, instead of switching instantly.
 
 [Unreleased]: https://github.com/kelseythejackson/ani-icons/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/kelseythejackson/ani-icons/releases/tag/v0.1.0

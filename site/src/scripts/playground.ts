@@ -31,7 +31,12 @@ function init(root: HTMLElement) {
     });
     const color = el.style.getPropertyValue('--ani-active-color');
     if (color) attrs.push(`style="--ani-active-color: ${color}"`);
-    codeEl.textContent = `<${tag}${attrs.map((a) => ' ' + a).join('')}></${tag}>`;
+    // The imports this markup needs: the icon, plus the add-on for a playback mode or a status
+    const imports = [`ani-icons/${tag.slice(4)}`];
+    if (isPlayback()) imports.push('ani-icons/playback');
+    if (el.hasAttribute('status')) imports.push('ani-icons/status');
+    const script = `<script type="module">\n${imports.map((i) => `  import '${i}';`).join('\n')}\n</script>`;
+    codeEl.textContent = `${script}\n\n<${tag}${attrs.map((a) => ' ' + a).join('')}></${tag}>`;
   }
 
   function syncStates() {

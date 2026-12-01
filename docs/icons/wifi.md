@@ -25,6 +25,10 @@ import 'ani-icons/wifi';
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = connecting. No icon-specific additions.
 
+## Events
+
+None. The Wi-Fi icon is not interactive.
+
 ## Accessibility notes
 
 - **Update the label with the state** (`"Connecting to Wi-Fi"`, `"Connected"`, `"Offline"`): it's an image, so the label is what's read.

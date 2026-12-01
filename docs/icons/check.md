@@ -23,7 +23,7 @@ import 'ani-icons/check';
 
 ## Props
 
-Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). The checkmark has no icon-specific attributes. Set the success color with `color` or `--ani-color`, and the line weight with `--ani-stroke`.
+Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). The checkmark has no icon-specific attributes. Set the success color with `--ani-active-color`, since the check only shows while `active`: `<ani-check style="--ani-active-color: #16a34a">`. A theme-wide `--ani-active-color` (set on `:root` for likes and saves) applies here too, so set it on the check itself if the two should differ. `color` and `--ani-color` apply only when no active color is set anywhere. Set the line weight with `--ani-stroke`.
 
 ## Events
 

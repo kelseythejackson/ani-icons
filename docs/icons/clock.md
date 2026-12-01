@@ -25,6 +25,10 @@ import 'ani-icons/clock';
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = waiting. No icon-specific additions.
 
+## Events
+
+None. The clock is not interactive.
+
 ## Accessibility notes
 
 - **Put the time in the label** (`"Sends at 9:00"`, `"Waiting for approval"`): it's an image, so the label is what's read.
