@@ -10,7 +10,7 @@ const results = [];
 const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const stage = document.getElementById('stage');
-const names = ['alert','back','bell','bookmark','check','chevron','copy','download','eye','heart','menu','play','progress','refresh','search','send','spinner','trash'];
+const names = ['alert','attach','back','bell','bookmark','calendar','camera','cart','check','chevron','clock','close','code','comment','copy','download','edit','external','eye','filter','flag','folder','fullscreen','globe','heart','home','info','link','location','lock','logout','mail','menu','mic','more','pin','play','plus','progress','refresh','repeat','rocket','search','send','settings','share','shield','sidebar','skip','sort','sparkle','spinner','star','theme','thumbs','trash','undo','upload','volume','wifi'];
 
 // ---- Static SVG: painted area of the export == the live icon, on a 12×12 grid ----
 const G = 12, PX = 96;

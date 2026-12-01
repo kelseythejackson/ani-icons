@@ -4,11 +4,16 @@
 //   - each icon's OWN code (its entry + chunks other than the base) must stay
 //     under ICON_BUDGET bytes gzipped
 // Also prints what a page using every icon downloads, for reference.
+import { readFileSync } from 'node:fs';
 import { measure } from './measure.mjs';
 
 const BASE_BUDGET = 1780; // ~1.75 KB. Raised from 1740 for in-place hydration of server-rendered icons (ani-icons/ssr)
-const PLAYBACK_BUDGET = 1300; // optional ani-icons/playback add-on (hover / in-view / loop / play()); only pages that import it pay. Includes the motion module it shares with ani-icons/export
-const STATUS_BUDGET = 1900; // optional ani-icons/status add-on (pending / success / error, track(), shared check + shake styles); only pages that import it pay
+const PLAYBACK_BUDGET = 1320; // +20 B for upload and undo in the motion map (24 icons). Optional ani-icons/playback add-on (hover / in-view / loop / play()); only pages that import it pay. Includes the motion module it shares with ani-icons/export
+// Optional ani-icons/status add-on (pending / success / error, track(), shared check + shake
+// styles); only pages that import it pay. Code plus ~25 B per async icon (measured: 5 → 12 icons added 172 B) (its row of
+// announcements), so adding an async icon doesn't need a budget change but code growth still fails.
+const STATUS_ICONS = (readFileSync(new URL('../src/status.js', import.meta.url), 'utf8').match(/^  'ANI-[A-Z]+': \{/gm) ?? []).length;
+const STATUS_BUDGET = 1740 + 25 * STATUS_ICONS;
 const ICON_BUDGET = 640; // raised from 614 when every icon gained ::part() names
 // Per-icon exceptions. Keep each one justified; everything else gets ICON_BUDGET.
 const ICON_OVERRIDES = {

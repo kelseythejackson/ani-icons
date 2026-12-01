@@ -32,7 +32,8 @@ const PAINT = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity', 
 const DEFAULTS = { 'fill-opacity': '1', 'stroke-opacity': '1', opacity: '1', 'fill-rule': 'nonzero', 'stroke-miterlimit': '4', 'stroke-dasharray': 'none', 'stroke-dashoffset': '0' };
 let uid = 0;
 
-const num = (v) => parseFloat(v) || 0;
+// Chrome can report a resolved calc() as-is ("calc(101px)"): unwrap it
+const num = (v) => parseFloat(String(v).replace(/^calc\(/, "")) || 0;
 const fmt = (n) => +n.toFixed(4);
 const matrixAttr = (m) => `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(fmt).join(' ')})`;
 const isIdentity = (m) => [m.a - 1, m.b, m.c, m.d - 1, m.e, m.f].every((v) => Math.abs(v) < 1e-6);
@@ -769,13 +770,22 @@ function snapshot(copy, css) {
   return { leaves, shadow };
 }
 
-/** A Lottie property from per-frame values: static if constant, otherwise linear keyframes where it changes. */
+/**
+ * A Lottie property from per-frame values: static if constant, otherwise linear keyframes
+ * where it changes. Numeric values moving at a steady rate (a spin) keep only the ends of
+ * the run, since linear interpolation between them gives the same frames.
+ */
 function prop(values, eq = (a, b) => JSON.stringify(a) == JSON.stringify(b)) {
   if (values.every((v) => eq(v, values[0]))) return { a: 0, k: values[0] };
   const k = [];
   const box = (v) => (Array.isArray(v) || typeof v == 'object' ? (Array.isArray(v) ? v : [v]) : [v]);
+  const nums = (v) => (typeof v == 'number' ? [v] : Array.isArray(v) && v.every((x) => typeof x == 'number') ? v : null);
+  const steady = (t) => {
+    const [a, b, c] = [values[t - 1], values[t], values[t + 1]].map(nums);
+    return a && b && c && b.every((x, j) => Math.abs(x - a[j] - (c[j] - x)) < 2.5e-3); // values are rounded to 0.001
+  };
   for (let t = 0; t < values.length; t++) {
-    const keep = t == 0 || t == values.length - 1 || !eq(values[t], values[t - 1]) || !eq(values[t], values[t + 1]);
+    const keep = t == 0 || t == values.length - 1 || ((!eq(values[t], values[t - 1]) || !eq(values[t], values[t + 1])) && !steady(t));
     // Linear easing as plain numbers: they apply to every dimension in all players
     if (keep) k.push({ t, s: box(values[t]), i: { x: 1, y: 1 }, o: { x: 0, y: 0 } });
   }
@@ -817,6 +827,11 @@ export async function toLottie(el, opts = {}) {
     const geo = leaf0.geo;
     const ms = frames.map((f, t) => leafAt(t).m);
     const parts = ms.map(decompose);
+    // Anchor at the shape's center, so rotating or scaling about it leaves the position still
+    const pts = geo.flatMap((sub) => [[sub.x, sub.y], ...sub.segs.map((g) => [g[4], g[5]])]);
+    const mid = (j) => r3((Math.min(...pts.map((q) => q[j])) + Math.max(...pts.map((q) => q[j]))) / 2);
+    const anchor = pts.length ? [mid(0), mid(1)] : [0, 0];
+    const at = (m) => [r3(m.a * anchor[0] + m.c * anchor[1] + m.e), r3(m.b * anchor[0] + m.d * anchor[1] + m.f)];
     // Bake the transform into the vertices when it skews, and for masked layers: lottie-ios doesn't
     // move a mask with an animated layer transform (Skottie and lottie-web do), so masked shapes
     // keep shape and mask in the same (composition) space for every player
@@ -830,8 +845,8 @@ export async function toLottie(el, opts = {}) {
       : {
           o: prop(frames.map((_, t) => r3(leafAt(t).op * 100))),
           r: prop(parts.map((p) => r3(p.r))),
-          p: prop(parts.map((p, t) => { const s = shift(t); return s ? [r3(p.p[0] + s.dx), r3(p.p[1] + s.dy)] : p.p; })),
-          a: { a: 0, k: [0, 0] },
+          p: prop(ms.map((m, t) => { const p = at(m), s = shift(t); return s ? [r3(p[0] + s.dx), r3(p[1] + s.dy)] : p; })),
+          a: { a: 0, k: anchor },
           s: prop(parts.map((p) => p.s)),
         };
     // Baked: transform (and shadow offset) applied to the vertices each frame

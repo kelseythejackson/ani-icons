@@ -1,15 +1,19 @@
 /**
- * ani-icons/status — async states for the action icons (copy, download, refresh, send,
- * trash): pending → success or error, shown, announced, then back to rest.
+ * ani-icons/status — async states for the action icons (cart, comment, copy, download,
+ * link, location, refresh, rocket, send, share, sparkle, trash, upload): pending → success or error, shown, announced, then back to rest.
  * Import it once: `import 'ani-icons/status'`.
  *
  *   await sendIcon.track(fetch('/api/send', …));        // drives the states from a promise
  *   <ani-send status="pending">                          // or set the state yourself
  *
- *   pending  the icon's own busy motion (download drops, refresh spins, send flies,
- *            trash holds its lid open); aria-busy; repeat clicks are ignored
- *   success  a check: download's and copy's own, or a shared one that draws in while
- *            the glyph shrinks away (refresh, send, trash)
+ *   pending  the icon's own busy motion (download drops, upload rises, refresh spins,
+ *            send flies, share draws its links, trash holds its lid open, an item drops
+ *            into the cart, comment's dots type, link's halves snap together,
+ *            location's pin bounces, the sparkle twinkles,
+ *            the rocket shakes); aria-busy; repeat clicks are ignored
+ *   success  a check: download's, upload's and copy's own, or a shared one that draws in
+ *            while the glyph shrinks away (cart, comment, link, location, refresh, rocket, send, share, sparkle,
+ *            trash)
  *   error    a short shake in --ani-error-color
  *
  * Each state is announced ("Sending…", "Sent", "Couldn't send"; errors assertively).
@@ -20,11 +24,19 @@ import { AnimatedIcon, reduced } from './base.js';
 
 // Per icon: what pending and success look like natively, and the default announcements
 const ICONS = {
+  'ANI-CART': { pending: 'active', texts: ['Adding to cart…', 'Added to cart', "Couldn't add to cart"] },
+  'ANI-COMMENT': { pending: 'active', texts: ['Posting…', 'Posted', "Couldn't post"] },
+  'ANI-LOCATION': { pending: 'active', texts: ['Locating…', 'Location found', "Couldn't get your location"] },
+  'ANI-SPARKLE': { pending: 'active', texts: ['Generating…', 'Done', "Couldn't generate"] },
+  'ANI-ROCKET': { pending: 'active', texts: ['Deploying…', 'Deployed', "Couldn't deploy"] },
+  'ANI-LINK': { pending: 'active', texts: ['Copying link…', 'Link copied', "Couldn't copy link"] },
   'ANI-COPY': { success: 'active', texts: ['', '', "Couldn't copy"] }, // copy announces "Copied" itself
   'ANI-DOWNLOAD': { pending: 'active', success: 'done', texts: ['Downloading…', 'Downloaded', 'Download failed'] },
   'ANI-REFRESH': { pending: 'active', texts: ['Refreshing…', 'Up to date', "Couldn't refresh"] },
   'ANI-SEND': { pending: 'active', texts: ['Sending…', 'Sent', "Couldn't send"] },
+  'ANI-SHARE': { pending: 'active', texts: ['Sharing…', 'Shared', "Couldn't share"] },
   'ANI-TRASH': { pending: 'active', texts: ['Deleting…', 'Deleted', "Couldn't delete"] },
+  'ANI-UPLOAD': { pending: 'active', success: 'done', texts: ['Uploading…', 'Uploaded', 'Upload failed'] },
 };
 const STATES = ['pending', 'success', 'error'];
 

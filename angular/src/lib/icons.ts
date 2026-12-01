@@ -45,15 +45,23 @@ abstract class AniIconBase {
 /**
  * <ani-heart>, <ani-menu>, <ani-bell>, <ani-check>, <ani-alert>, <ani-trash>, <ani-refresh>,
  * <ani-bookmark>, <ani-send>, <ani-back>, <ani-search>,
- * <ani-eye>: icons with an `active` state (unused by <ani-back>).
- * (For <ani-trash>, <ani-refresh> and <ani-send>, clicks emit aniToggle but don't change
+ * <ani-eye>, <ani-share>, <ani-undo>, <ani-pin>, <ani-lock>, <ani-filter>, <ani-theme>,
+ * <ani-star>, <ani-plus>, <ani-volume>, <ani-settings>, <ani-edit>, <ani-external>,
+ * <ani-logout>, <ani-cart>, <ani-fullscreen>, <ani-more>, <ani-mic>, <ani-folder>, <ani-thumbs>,
+ * <ani-code>, <ani-comment>, <ani-link>, <ani-attach>, <ani-close>, <ani-info>, <ani-sort>,
+ * <ani-location>, <ani-calendar>, <ani-camera>, <ani-mail>, <ani-sidebar>, <ani-flag>,
+ * <ani-repeat>, <ani-wifi>, <ani-sparkle>, <ani-home>, <ani-globe>, <ani-clock>, <ani-skip>,
+ * <ani-shield>, <ani-rocket>: icons with an `active` state (unused by the hover-only actions:
+ * <ani-back>, <ani-undo>, <ani-edit>, <ani-external>, <ani-logout>, <ani-attach>, <ani-close>,
+ * <ani-camera>, <ani-mail>, <ani-home> and <ani-skip>).
+ * (For <ani-trash>, <ani-refresh>, <ani-send>, <ani-share>, <ani-settings>, <ani-cart>, <ani-comment>, <ani-link>, <ani-location>, <ani-sparkle> and <ani-rocket>, clicks emit aniToggle but don't change
  * `active`: it holds the trash lid open / keeps refresh spinning / keeps the plane flying.)
  *
  *   <ani-menu [(active)]="open"></ani-menu>
  *   <ani-heart [active]="liked" (aniToggle)="save($event)"></ani-heart>
  */
 @Directive({
-  selector: 'ani-heart, ani-menu, ani-bell, ani-check, ani-alert, ani-trash, ani-refresh, ani-bookmark, ani-send, ani-back, ani-search, ani-eye',
+  selector: 'ani-heart, ani-menu, ani-bell, ani-check, ani-alert, ani-trash, ani-refresh, ani-bookmark, ani-send, ani-back, ani-search, ani-eye, ani-share, ani-undo, ani-pin, ani-lock, ani-filter, ani-theme, ani-star, ani-plus, ani-volume, ani-settings, ani-edit, ani-external, ani-logout, ani-cart, ani-fullscreen, ani-more, ani-mic, ani-folder, ani-thumbs, ani-code, ani-comment, ani-link, ani-attach, ani-close, ani-info, ani-sort, ani-location, ani-calendar, ani-camera, ani-mail, ani-sidebar, ani-flag, ani-repeat, ani-wifi, ani-sparkle, ani-home, ani-globe, ani-clock, ani-skip, ani-shield, ani-rocket',
   host: {
     '[attr.active]': "active() ? '' : null",
     '[attr.disabled]': "disabled() ? '' : null",
@@ -172,14 +180,14 @@ export class AniProgressDirective extends AniIconBase {
 }
 
 /**
- * <ani-download>: download button. (aniToggle) fires on every click: start the
- * download there. Clicks don't change `active` (downloading) or `done`.
+ * <ani-download>, <ani-upload>: download / upload buttons. (aniToggle) fires on every
+ * click: start the transfer there. Clicks don't change `active` (in progress) or `done`.
  *
  *   <ani-download label="Download report.pdf" [active]="busy()" [done]="finished()"
  *     (aniToggle)="start()"></ani-download>
  */
 @Directive({
-  selector: 'ani-download',
+  selector: 'ani-download, ani-upload',
   host: { '[attr.done]': "done() ? '' : null" },
 })
 export class AniDownloadDirective extends AniToggleIconDirective {

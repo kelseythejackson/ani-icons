@@ -1,0 +1,32 @@
+/**
+ * <ani-lock> — lock toggle. `active` = locked. Locking: the shackle drops shut
+ * with a small bounce. Unlocking: it lifts back open.
+ *
+ * Default trigger="click": renders <button aria-pressed>, label "Lock". The
+ * label stays constant; aria-pressed says whether it's locked.
+ * Attributes: size, color, speed, label, active, trigger, disabled, motion.
+ */
+import { AnimatedIcon, define, reduced } from '../base.js';
+
+export class AniLock extends AnimatedIcon {
+  static defaultLabel = 'Lock';
+  static defaultTrigger = 'click';
+  static stateAttr = 'aria-pressed';
+
+  static svg =
+    '<path class="sh" part="detail" d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' +
+    '<rect part="shape" x="5" y="11" width="14" height="10" rx="2"/>' +
+    '<path part="detail" d="M12 15v2"/>';
+
+  static styles = `
+/* Open: the shackle sits raised, clear of the body */
+.sh{transform:translateY(-3px);transition:transform calc(.25s / var(--_speed)) ease-out}
+/* Locked: it drops shut, overshooting a touch */
+:host([active]) .sh{transform:none;transition-timing-function:cubic-bezier(.3,1.8,.6,1)}
+:host([active]) svg{animation:ani-clunk calc(.35s / var(--_speed)) ease-out calc(.12s / var(--_speed))}
+@keyframes ani-clunk{40%{transform:translateY(1px)}}
+${reduced((h) => `${h} .sh,${h} svg{transition:none;animation:none}`)}
+`;
+}
+
+define('ani-lock', AniLock);

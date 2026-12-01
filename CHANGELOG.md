@@ -16,9 +16,15 @@ behave differently.
 First public release.
 
 ### Added
-- 18 animated icons as Web Components: `alert`, `back`, `bell`, `bookmark`,
-  `check`, `chevron`, `copy`, `download`, `eye`, `heart`, `menu`, `play`,
-  `progress`, `refresh`, `search`, `send`, `spinner`, `trash`.
+- 60 animated icons as Web Components: `alert`, `attach`, `back`, `bell`,
+  `bookmark`, `calendar`, `camera`, `cart`, `check`, `chevron`, `clock`,
+  `close`, `code`, `comment`, `copy`, `download`, `edit`, `external`, `eye`,
+  `filter`, `flag`, `folder`, `fullscreen`, `globe`, `heart`, `home`, `info`,
+  `link`, `location`, `lock`, `logout`, `mail`, `menu`, `mic`, `more`, `pin`,
+  `play`, `plus`, `progress`, `refresh`, `repeat`, `rocket`, `search`, `send`,
+  `settings`, `share`, `shield`, `sidebar`, `skip`, `sort`, `sparkle`,
+  `spinner`, `star`, `theme`, `thumbs`, `trash`, `undo`, `upload`, `volume`,
+  `wifi`.
 - Shared API on every icon: `size`, `color`, `speed`, `active`, `trigger`,
   `label`, `disabled`, `motion`; the `toggle()` method; the cancelable
   `ani-toggle` event.
@@ -35,7 +41,8 @@ First public release.
   and `el.play()` on every icon. These modes are presentational (an image,
   never a control or live region) and respect reduced motion.
 - `ani-icons/status` (optional, ~1.9 KB gzipped): `pending` / `success` /
-  `error` for the action icons (copy, download, refresh, send, trash), via
+  `error` for the action icons (cart, comment, copy, download, link, location,
+  refresh, rocket, send, share, sparkle, trash, upload), via
   `el.track(promise)` or the `status` attribute. Busy motion, a check or a
   shake, announcements, and repeat clicks ignored while pending.
 - `ani-icons/ssr`: `renderIcon()` and `injectShadowRoots()` render icons on
