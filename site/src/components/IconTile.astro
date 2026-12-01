@@ -1,0 +1,29 @@
+---
+import type { Icon } from '../data/icons';
+import { href } from '../lib/url';
+
+interface Props { icon: Icon }
+const { icon } = Astro.props;
+const Tag = icon.tag;
+---
+
+<li class="tile" data-icon={icon.id} data-kind={icon.kind} data-keywords={icon.keywords.join(" ")}>
+  <Tag size="40" {...icon.show} label={icon.trigger === 'manual' ? '' : undefined}></Tag>
+  <a class="tile__name" href={href(`icons/${icon.id}/`)}>{icon.id}</a>
+  <span class="pill">{icon.kind}</span>
+</li>
+
+<style>
+  .tile {
+    position: relative; display: grid; justify-items: center; gap: 10px;
+    padding: 28px 12px 22px; list-style: none;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .tile:hover { border-color: var(--line-2); box-shadow: 0 10px 24px var(--shadow); transform: translateY(-2px); }
+  .tile__name { font-size: 15px; font-weight: 800; text-decoration: none; }
+  .tile__name:hover { color: var(--blue); }
+  /* The whole tile opens the page, except the live icon itself, which stays clickable. */
+  .tile__name::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .tile > :first-child { position: relative; z-index: 1; }
+</style>

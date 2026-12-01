@@ -1,0 +1,24 @@
+{
+  "$comment": "Icon metadata for search, design tools and code assistants. Import with `import meta from 'ani-icons/meta.json'`. kind: toggle (has an on/off state), action (does something when pressed), status (shows state the app sets). Checked against src/icons by scripts/check-meta.mjs.",
+  "version": 1,
+  "icons": [
+    { "name": "alert", "tag": "ani-alert", "kind": "status", "category": "Status", "keywords": ["error", "warning", "danger", "failure", "problem", "attention", "triangle"] },
+    { "name": "back", "tag": "ani-back", "kind": "action", "category": "Navigation", "keywords": ["arrow", "previous", "return", "left", "history", "go back"] },
+    { "name": "bell", "tag": "ani-bell", "kind": "toggle", "category": "Notifications", "keywords": ["notification", "notifications", "alert", "subscribe", "reminder", "mute", "ring"] },
+    { "name": "bookmark", "tag": "ani-bookmark", "kind": "toggle", "category": "Social", "keywords": ["save", "saved", "favorite", "favourite", "read later", "pin", "collection"] },
+    { "name": "check", "tag": "ani-check", "kind": "status", "category": "Status", "keywords": ["success", "done", "complete", "confirm", "confirmed", "tick", "checkmark", "saved", "ok"] },
+    { "name": "chevron", "tag": "ani-chevron", "kind": "toggle", "category": "Navigation", "keywords": ["expand", "collapse", "accordion", "dropdown", "disclosure", "caret", "arrow", "more"] },
+    { "name": "copy", "tag": "ani-copy", "kind": "action", "category": "Actions", "keywords": ["clipboard", "duplicate", "copied", "paste", "code"] },
+    { "name": "download", "tag": "ani-download", "kind": "action", "category": "Actions", "keywords": ["save", "export", "install", "get", "file", "done"] },
+    { "name": "eye", "tag": "ani-eye", "kind": "toggle", "category": "Forms", "keywords": ["password", "show", "hide", "visibility", "reveal", "view", "visible"] },
+    { "name": "heart", "tag": "ani-heart", "kind": "toggle", "category": "Social", "keywords": ["like", "love", "favorite", "favourite", "react", "upvote"] },
+    { "name": "menu", "tag": "ani-menu", "kind": "toggle", "category": "Navigation", "keywords": ["hamburger", "navigation", "nav", "sidebar", "drawer", "open", "close"] },
+    { "name": "play", "tag": "ani-play", "kind": "toggle", "category": "Media", "keywords": ["pause", "media", "video", "audio", "music", "player", "start", "stop"] },
+    { "name": "progress", "tag": "ani-progress", "kind": "status", "category": "Status", "keywords": ["upload", "percent", "percentage", "loading", "ring", "steps", "determinate"] },
+    { "name": "refresh", "tag": "ani-refresh", "kind": "action", "category": "Actions", "keywords": ["reload", "sync", "retry", "update", "rotate", "redo"] },
+    { "name": "search", "tag": "ani-search", "kind": "toggle", "category": "Navigation", "keywords": ["find", "magnifier", "magnifying glass", "lookup", "query", "close"] },
+    { "name": "send", "tag": "ani-send", "kind": "action", "category": "Actions", "keywords": ["submit", "message", "share", "paper plane", "email", "post"] },
+    { "name": "spinner", "tag": "ani-spinner", "kind": "status", "category": "Status", "keywords": ["loading", "loader", "busy", "pending", "wait", "indeterminate"] },
+    { "name": "trash", "tag": "ani-trash", "kind": "action", "category": "Actions", "keywords": ["delete", "remove", "bin", "discard", "garbage", "rubbish"] }
+  ]
+}

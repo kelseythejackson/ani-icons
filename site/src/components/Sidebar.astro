@@ -1,0 +1,49 @@
+---
+import type { Icon } from '../data/icons';
+import { href } from '../lib/url';
+
+interface Props {
+  icons: Icon[];
+  current?: string;
+  guide?: { slug: string; text: string }[];
+}
+const { icons, current, guide = [] } = Astro.props;
+---
+
+<aside class="side" aria-label="Docs">
+  <p class="group">Guide</p>
+  <ul>
+    {guide.map((h) => <li><a href={href(`guide/#${h.slug}`)}>{h.text}</a></li>)}
+  </ul>
+  <p class="group">Icons · {icons.length}</p>
+  <ul>
+    {icons.map((i) => {
+      const Tag = i.tag;
+      return (
+        <li>
+          <a href={href(`icons/${i.id}/`)} aria-current={i.id === current ? 'page' : undefined}>
+            <Tag trigger="manual" label="" size="18" {...i.show}></Tag>{i.id}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</aside>
+
+<style>
+  .side {
+    position: sticky; top: 72px; align-self: start;
+    height: calc(100vh - 72px); overflow-y: auto;
+    width: 272px; flex-shrink: 0; padding: 36px 20px 40px 32px;
+    background: var(--surface); border-right: 1px solid var(--line);
+  }
+  .group { margin: 0 0 6px; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  ul { margin: 0 0 22px; padding: 0; list-style: none; }
+  a {
+    display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none;
+  }
+  a:hover { background: var(--bg); color: var(--navy); }
+  a[aria-current] { background: var(--blue-soft); color: var(--navy); font-weight: 900; }
+  @media (max-width: 960px) { .side { display: none; } }
+</style>

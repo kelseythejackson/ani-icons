@@ -1,0 +1,48 @@
+---
+// Light/dark switch. With nothing saved, the site follows the OS (pure CSS, via light-dark()).
+// Clicking stores the opposite of what's showing; choosing what the OS already prefers
+// clears the saved value, so the site goes back to following the OS.
+---
+
+<button class="theme" type="button" aria-pressed="false" data-theme-toggle>
+  <span class="visually-hidden">Dark theme</span>
+  <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+  <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6Z" /></svg>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const system = () => (media.matches ? 'dark' : 'light');
+  const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? system();
+  const sync = () => {
+    btn.setAttribute('aria-pressed', String(current() === 'dark'));
+    document.dispatchEvent(new CustomEvent('site-theme', { detail: current() }));
+  };
+  btn.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    try {
+      if (next === system()) { localStorage.removeItem('theme'); delete root.dataset.theme; }
+      else { localStorage.setItem('theme', next); root.dataset.theme = next; }
+    } catch {
+      root.dataset.theme = next; // storage blocked: still switch for this page view
+    }
+    sync();
+  });
+  media.addEventListener('change', sync);
+  sync();
+</script>
+
+<style>
+  .theme {
+    display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .theme:hover { color: var(--navy); border-color: var(--line-2); }
+  svg { grid-area: 1 / 1; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s, rotate .3s; }
+  .moon { opacity: 0; rotate: -30deg; }
+  .theme[aria-pressed='true'] .sun { opacity: 0; rotate: 30deg; }
+  .theme[aria-pressed='true'] .moon { opacity: 1; rotate: 0deg; }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
+</style>

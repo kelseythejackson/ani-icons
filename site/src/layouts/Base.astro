@@ -1,0 +1,70 @@
+---
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/nunito/900.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import 'ani-icons/themes/ink.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import { href } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  current?: 'icons' | 'guide';
+}
+const { title, description = 'Tiny, accessible, animated SVG icons as Web Components.', current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Before first paint: apply a saved theme choice (no flash). Without one, CSS follows the OS. -->
+    <script is:inline>
+      try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav current={current} />
+    <slot />
+    <footer class="footer">
+      <div class="footer__brand">
+        <strong>ani-icons</strong>
+        <span>MIT licensed · last 2 versions of Chrome, Edge, Firefox and Safari</span>
+      </div>
+      <nav aria-label="Footer">
+        <a href={href('guide/')}>Guide</a>
+        <a href={href('#icons')}>Icons</a>
+        <a href={href('guide/#themes')}>Themes</a>
+      </nav>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: 16px; top: -48px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--navy); color: var(--bg); font-weight: 800; }
+  .skip:focus { top: 12px; }
+  .footer {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px;
+    padding: 40px var(--gutter); background: light-dark(#1c2554, #090c1c); color: #fff;
+    border-top: 1px solid light-dark(transparent, var(--line)); /* footer stays dark in both themes */
+  }
+  .footer__brand { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .footer__brand strong { font-weight: 900; font-size: 17px; }
+  .footer__brand span { color: #a2aac8; font-size: 14px; }
+  .footer nav { display: flex; gap: 24px; }
+  .footer a { color: #d6e6ff; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .footer a:hover { color: #fff; }
+</style>

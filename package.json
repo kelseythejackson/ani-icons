@@ -1,0 +1,201 @@
+{
+  "name": "ani-icons",
+  "version": "0.1.0",
+  "description": "Tiny, accessible, animated SVG icons as framework-agnostic Web Components.",
+  "keywords": [
+    "icons",
+    "animated-icons",
+    "animated",
+    "svg",
+    "web-components",
+    "custom-elements",
+    "accessibility",
+    "a11y",
+    "micro-interactions",
+    "react",
+    "vue",
+    "svelte",
+    "angular"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./spinner": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/spinner.js"
+    },
+    "./heart": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/heart.js"
+    },
+    "./menu": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/menu.js"
+    },
+    "./bell": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/bell.js"
+    },
+    "./check": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/check.js"
+    },
+    "./play": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/play.js"
+    },
+    "./chevron": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/chevron.js"
+    },
+    "./copy": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/copy.js"
+    },
+    "./alert": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/alert.js"
+    },
+    "./progress": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/progress.js"
+    },
+    "./trash": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/trash.js"
+    },
+    "./download": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/download.js"
+    },
+    "./refresh": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/refresh.js"
+    },
+    "./bookmark": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/bookmark.js"
+    },
+    "./send": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/send.js"
+    },
+    "./back": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/back.js"
+    },
+    "./search": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/search.js"
+    },
+    "./eye": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/eye.js"
+    },
+    "./base": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/base.js"
+    },
+    "./playback": {
+      "types": "./types/playback.d.ts",
+      "default": "./dist/playback.js"
+    },
+    "./ssr": {
+      "types": "./types/ssr.d.ts",
+      "default": "./dist/ssr.js"
+    },
+    "./export": {
+      "types": "./types/export.d.ts",
+      "default": "./dist/export.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./types/svelte.d.ts"
+    },
+    "./themes/ink.css": "./themes/ink.css",
+    "./meta.json": "./meta.json"
+  },
+  "typesVersions": {
+    "*": {
+      "react": [
+        "./types/react.d.ts"
+      ],
+      "vue": [
+        "./types/vue.d.ts"
+      ],
+      "svelte": [
+        "./types/svelte.d.ts"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@types/react": ">=18",
+    "svelte": ">=4",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    }
+  },
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/icons/*.js",
+    "./dist/chunks/*.js",
+    "./src/index.js",
+    "./src/icons/*.js",
+    "./themes/*.css",
+    "./dist/playback.js",
+    "./src/playback.js"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "types",
+    "themes",
+    "README.md",
+    "LICENSE",
+    "meta.json",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Edge versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "size": "node scripts/size.mjs",
+    "dev": "python3 -m http.server 5190",
+    "prepublishOnly": "npm run build && npm run size && npm run check:meta",
+    "check:meta": "node scripts/check-meta.mjs",
+    "export": "node scripts/export-assets.mjs"
+  },
+  "devDependencies": {
+    "canvaskit-wasm": "^0.42.0",
+    "esbuild": "0.24.2",
+    "gifenc": "^1.0.3",
+    "lottie-web": "^5.13.0",
+    "playwright-core": "^1.65.1"
+  }
+}

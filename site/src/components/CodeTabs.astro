@@ -1,0 +1,31 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  id: string;
+  label: string;
+  tabs: { label: string; lang: string; code: string }[];
+}
+const { id, label, tabs } = Astro.props;
+---
+
+<div class="tabs" data-tabs>
+  <div class="seg" role="tablist" aria-label={label}>
+    {tabs.map((t, i) => (
+      <button role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        {t.label}
+      </button>
+    ))}
+  </div>
+  {tabs.map((t, i) => (
+    <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
+      <Code code={t.code.trim()} lang={t.lang as any} theme="github-dark-default" />
+    </div>
+  ))}
+</div>
+
+<style>
+  /* minmax(0, 1fr) so long code lines scroll inside the block instead of widening the page */
+  .tabs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+  .seg { justify-self: start; max-width: 100%; overflow-x: auto; }
+</style>

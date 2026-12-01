@@ -1,0 +1,174 @@
+// Icon page playground: every control writes a real attribute or CSS property on
+// the live icon, and the code block shows exactly the markup that reproduces it.
+import { toSVG, toPNG, toGIF, toAPNG, toWebP, toLottie } from 'ani-icons/export';
+type State = { label: string; attrs: Record<string, string | null> };
+
+const root = document.querySelector<HTMLElement>('[data-playground]');
+if (root) init(root);
+
+function init(root: HTMLElement) {
+  const tag = root.dataset.tag!;
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const host = root.querySelector<HTMLElement>('[data-host]')!;
+  const el = host.firstElementChild as HTMLElement;
+  const codeEl = root.querySelector<HTMLElement>('[data-code]')!;
+  const statesGroup = root.querySelector<HTMLElement>('[data-states]');
+  const states: State[] = statesGroup ? JSON.parse(statesGroup.dataset.states!) : [];
+
+  /** Only attributes the user can change are echoed, in a stable order. */
+  const SHOWN = ['trigger', 'size', 'speed', 'motion', 'direction', 'value', 'active', 'done', 'paused'];
+  const DEFAULTS: Record<string, string> = { size: '24', speed: '1', trigger: root.dataset.defaultTrigger ?? '' };
+  const PLAYBACK = ['hover', 'in-view', 'loop'];
+  const isPlayback = () => PLAYBACK.includes(el.getAttribute('trigger') ?? '');
+
+  function renderCode() {
+    const attrs = SHOWN.flatMap((name) => {
+      const v = el.getAttribute(name);
+      if (v === null || DEFAULTS[name] === v) return [];
+      // In playback modes the trigger owns the visual state: don't echo it
+      if (isPlayback() && (name === 'active' || name === 'done')) return [];
+      return [v === '' ? name : `${name}="${v}"`];
+    });
+    const color = el.style.getPropertyValue('--ani-active-color');
+    if (color) attrs.push(`style="--ani-active-color: ${color}"`);
+    codeEl.textContent = `<${tag}${attrs.map((a) => ' ' + a).join('')}></${tag}>`;
+  }
+
+  function syncStates() {
+    if (!statesGroup) return;
+    const match = states.findIndex((s) => Object.entries(s.attrs).every(([k, v]) => el.getAttribute(k) === v));
+    statesGroup.querySelectorAll<HTMLButtonElement>('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === match)));
+  }
+
+  const press = (group: Element, btn: Element) => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+  // State presets
+  statesGroup?.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-state]');
+    if (!btn) return;
+    for (const [k, v] of Object.entries(states[Number(btn.dataset.state)]!.attrs)) {
+      if (v === null) el.removeAttribute(k);
+      else el.setAttribute(k, v);
+    }
+  });
+
+  // Other single-choice options (chevron direction)
+  root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((btn) =>
+    btn.addEventListener('click', () => { el.setAttribute(btn.dataset.option!, btn.dataset.value!); press(btn.parentElement!, btn); }),
+  );
+
+  // Ranges: size, speed, value
+  root.querySelectorAll<HTMLInputElement>('input[type=range][data-attr]').forEach((input) => {
+    const out = input.parentElement!.querySelector('output')!;
+    const fmt = (v: string) => (input.dataset.attr === 'size' ? `${v}px` : input.dataset.attr === 'speed' ? `${v}×` : v);
+    input.addEventListener('input', () => { el.setAttribute(input.dataset.attr!, input.value); out.textContent = fmt(input.value); });
+  });
+
+  // Active color
+  root.querySelectorAll<HTMLInputElement>('[data-color]').forEach((radio) =>
+    radio.addEventListener('change', () => {
+      if (radio.value) el.style.setProperty('--ani-active-color', radio.value);
+      else el.style.removeProperty('--ani-active-color');
+      renderCode();
+    }),
+  );
+
+  // Motion
+  root.querySelectorAll<HTMLButtonElement>('[data-motion]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (btn.dataset.motion) el.setAttribute('motion', btn.dataset.motion);
+      else el.removeAttribute('motion');
+      press(btn.parentElement!, btn);
+    }),
+  );
+
+  // Background: light, dark, or the Ink theme (which follows the site theme: inverted in dark).
+  // Until the visitor picks one, it follows the site theme.
+  const bgButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-bg]')];
+  let pickedBg = false;
+  const setBg = (bg: string) => {
+    stage.dataset.bg = bg;
+    host.classList.toggle('ani-ink', bg === 'ink');
+    const btn = bgButtons.find((b) => b.dataset.bg === bg);
+    if (btn) press(btn.parentElement!, btn);
+  };
+  bgButtons.forEach((btn) => btn.addEventListener('click', () => { pickedBg = true; setBg(btn.dataset.bg!); }));
+  const siteTheme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.addEventListener('site-theme', () => { if (!pickedBg) setBg(siteTheme()); });
+  setBg(siteTheme());
+
+  // Trigger: click / manual / hover / in-view / loop (the last three via ani-icons/playback)
+  const triggers = root.querySelector<HTMLElement>('[data-triggers]');
+  const playBtn = root.querySelector<HTMLButtonElement>('[data-play]');
+  const hintEl = root.querySelector<HTMLElement>('[data-hint-text]')!;
+  const HINTS: Record<string, string> = {
+    click: root.dataset.hint ?? '',
+    manual: 'Your code sets the state: try the State buttons, or Play once.',
+    hover: 'Hover over the icon. On a page, a target ancestor (e.g. a card) can drive it.',
+    'in-view': 'Plays once when scrolled into view. Pick In view again to replay.',
+    loop: 'Plays, rests and repeats while on screen.',
+  };
+  const applyTrigger = () => {
+    const t = el.getAttribute('trigger') ?? root.dataset.defaultTrigger ?? 'manual';
+    hintEl.textContent = HINTS[t] ?? '';
+    // The trigger owns the state in playback modes; play() is a no-op on click-mode controls
+    statesGroup?.querySelectorAll('button').forEach((b) => (b.disabled = isPlayback()));
+    if (playBtn) playBtn.disabled = t === 'click';
+  };
+  triggers?.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-trigger]');
+    if (!btn) return;
+    const t = btn.dataset.trigger!;
+    if (t === 'in-view' && el.getAttribute('trigger') === 'in-view') (el as HTMLElement & { play(): Promise<void> }).play(); // replay
+    else el.setAttribute('trigger', t);
+    press(triggers, btn);
+    applyTrigger();
+  });
+  playBtn?.addEventListener('click', () => (el as HTMLElement & { play(): Promise<void> }).play());
+
+  // Clicking the icon itself (or copy reverting on its own) changes attributes too.
+  new MutationObserver(() => { syncStates(); renderCode(); }).observe(el, { attributes: true, attributeFilter: [...SHOWN, 'style'] });
+
+  // Download the current state as a static file (ani-icons/export)
+  const save = (blob: Blob, name: string) => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  // WebP encoding exists in Chrome, Edge and Firefox, not Safari
+  const canWebP = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
+  root.querySelectorAll<HTMLButtonElement>('[data-needs-webp]').forEach((b) => (b.hidden = !canWebP));
+  root.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const kind = btn.dataset.export!;
+      const size = el.getAttribute('size') ?? '24';
+      const state = el.hasAttribute('done') ? '-done' : el.hasAttribute('active') ? '-on' : '';
+      if (kind === 'svg') return save(new Blob([toSVG(el)], { type: 'image/svg+xml' }), `${tag}${state}-${size}px.svg`);
+      if (kind === 'png') return save(await toPNG(el, { scale: 2 }), `${tag}${state}-${size}px@2x.png`);
+      // Animated: the motion setting picks full or reduced motion ("System" follows the OS)
+      const m = el.getAttribute('motion');
+      const reduced = m === 'reduce' || (m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const name = `${tag}${reduced ? '-reduced' : ''}-${size}px@2x`;
+      btn.setAttribute('aria-busy', 'true');
+      try {
+        if (kind === 'gif') save(await toGIF(el, { scale: 2, reduced }), `${name}.gif`);
+        if (kind === 'apng') save(await toAPNG(el, { scale: 2, reduced }), `${name}.apng.png`);
+        if (kind === 'webp') save(await toWebP(el, { scale: 2, reduced }), `${name}.webp`);
+        if (kind === 'lottie') save(new Blob([JSON.stringify(await toLottie(el, { reduced }))], { type: 'application/json' }), `${tag}${reduced ? '-reduced' : ''}.json`);
+      } finally {
+        btn.removeAttribute('aria-busy');
+      }
+    }),
+  );
+
+  // Copy the generated markup
+  const copyBtn = root.querySelector<HTMLElement>('[data-copy-code]');
+  copyBtn?.addEventListener('ani-toggle', (e) => {
+    if (!(e as CustomEvent).detail.active) return;
+    navigator.clipboard?.writeText(codeEl.textContent ?? '').catch(() => {});
+  });
+
+  applyTrigger();
+  syncStates();
+  renderCode();
+}

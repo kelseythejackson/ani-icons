@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to `ani-icons` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+Motion is part of the API: a change that alters what an icon *does* (its states,
+timing users rely on, what it announces, or its reduced-motion behavior) is
+listed under **Changed**, and is a breaking change if existing code would now
+behave differently.
+
+## [Unreleased]
+
+## [0.1.0] - unreleased
+
+First public release.
+
+### Added
+- 18 animated icons as Web Components: `alert`, `back`, `bell`, `bookmark`,
+  `check`, `chevron`, `copy`, `download`, `eye`, `heart`, `menu`, `play`,
+  `progress`, `refresh`, `search`, `send`, `spinner`, `trash`.
+- Shared API on every icon: `size`, `color`, `speed`, `active`, `trigger`,
+  `label`, `disabled`, `motion`; the `toggle()` method; the cancelable
+  `ani-toggle` event.
+- Accessibility built in: real `<button>` controls with `aria-pressed` /
+  `aria-expanded`, live-region announcements for status icons, and a designed
+  reduced-motion alternative for every icon.
+- Styling API: `--ani-*` custom properties and `::part(svg | wrapper | shape |
+  detail | accent)`.
+- Ink theme (`ani-icons/themes/ink.css`), CSS only.
+- TypeScript typings for plain DOM, React (18 and 19), Vue and Svelte.
+- `meta.json`: tag, kind, category and search keywords for every icon.
+- `ani-icons/playback` (optional, ~1.2 KB gzipped): `trigger="hover"` (with an
+  optional `target` ancestor selector), `trigger="in-view"`, `trigger="loop"`,
+  and `el.play()` on every icon. These modes are presentational (an image,
+  never a control or live region) and respect reduced motion.
+- `ani-icons/ssr`: `renderIcon()` and `injectShadowRoots()` render icons on
+  the server with declarative shadow DOM (any JS runtime, no DOM needed), so
+  they paint with the HTML and show without JavaScript. On the client, icons
+  hydrate in place: the server DOM is kept, so nothing shifts and running
+  animations don't replay.
+- `ani-icons/export`: `toSVG()` and `toPNG()` turn a live icon into a static
+  file in its current state and look (plain SVG attributes, no CSS);
+  `toGIF()`, `toAPNG()`, `toWebP()` and `toFrames()` export its real motion as
+  looping animations, with a `reduced` option for the reduced-motion version.
+- `toLottie()`: Lottie JSON of each icon's motion for native apps (iOS,
+  Android, React Native, Flutter), with `rest` / `on` / `off` markers and a
+  reduced-motion option. Checked frame by frame against lottie-web, Skottie
+  and lottie-ios (iOS Simulator, both renderers).
+- `npm run export` (repo script): every icon as SVG, PNG, GIF, APNG, WebP,
+  Lottie, MP4, WebM and MOV (ProRes 4444 with alpha), with a manifest.
+- Size budget enforced on publish: shared base ≤ 1780 B, each icon ≤ 640 B
+  (copy ≤ 870 B), gzipped.
+
+### Fixed (before release)
+- Check, copy, download, search, eye and progress: a hidden stroke no longer
+  leaves a round-cap dot in Chromium (the checkmark showed a dot at rest).
+- `<ani-heart>` and `<ani-bell>`: the fill now fades in and out (~0.2s), as
+  documented, instead of switching instantly.

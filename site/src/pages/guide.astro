@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { loadIcons } from '../data/icons';
+import { loadGuide } from '../data/guide';
+
+const { icons } = await loadIcons();
+const { rendered, sections } = await loadGuide();
+const { Content } = rendered;
+---
+
+<Base title="Guide · ani-icons" description="Install, shared API, customizing, themes, framework usage and accessibility." current="guide">
+  <div class="layout">
+    <Sidebar icons={icons} guide={sections} />
+    <main id="main" class="main">
+      <p class="eyebrow">Guide</p>
+      <h1>Everything that applies to all {icons.length} icons</h1>
+      <article class="prose">
+        <Content />
+      </article>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .layout { display: flex; align-items: flex-start; }
+  .main { flex: 1; min-width: 0; max-width: 960px; padding: 48px 56px 96px; }
+  h1 { margin: 10px 0 28px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
+  .main :global(h2), .main :global(h3) { scroll-margin-top: 96px; }
+  @media (max-width: 760px) { .main { padding: 32px 16px 64px; } }
+</style>

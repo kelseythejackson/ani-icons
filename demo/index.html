@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ani-icons playground</title>
+<link rel="stylesheet" href="../themes/ink.css">
+<style>
+  :root { color-scheme: light dark; --bg:#fafaf9; --fg:#1c1917; --muted:#78716c; --card:#fff; --line:#e7e5e4; --accent:#2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --fg:#f5f5f4; --muted:#a8a29e; --card:#292524; --line:#44403c; --accent:#60a5fa; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); --ani-focus-color:var(--accent); }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p.lead { color: var(--muted); margin: 0 0 24px; }
+  .controls { display:flex; flex-wrap:wrap; gap:16px 24px; padding:16px; background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:20px; }
+  .controls label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .card h2 { font-size:15px; margin:0; } .card code { font-size:12px; color:var(--muted); }
+  .stage { height: 120px; display:grid; place-items:center; border-radius:8px; background:var(--bg); }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  button.btn { font:inherit; display:inline-flex; gap:8px; align-items:center; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:inherit; cursor:pointer; }
+  #log { font: 12px/1.6 ui-monospace, monospace; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; min-height:80px; margin-top:20px; white-space:pre-wrap; }
+  nav#panel { font-size:13px; color:var(--muted); } nav#panel[hidden] { display:none; }
+  .back-link { color:inherit; display:inline-flex; gap:6px; align-items:center; }
+  .back-link:hover ani-back, .back-link:focus-visible ani-back { --ani-nudge: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ani-icons</h1>
+  <p class="lead">Web Component icons: SVG + CSS, a 1.7 KB shared base plus at most 640 B per icon (copy: 870 B), with keyboard, ARIA, and reduced-motion support built in.</p>
+
+  <!-- Global controls drive the shared API on every icon below -->
+  <div class="controls" role="group" aria-label="Icon settings">
+    <label>Size <input id="size" type="range" min="16" max="96" value="48"></label>
+    <label>Color <input id="color" type="color" value="#2563eb"></label>
+    <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+    <label>Motion
+      <select id="motion"><option value="">Follow OS</option><option value="reduce">Force reduced</option><option value="full">Force full</option></select>
+    </label>
+    <label>Theme
+      <select id="theme"><option value="">Default</option><option value="ink">Ink</option></select>
+    </label>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Spinner <code>&lt;ani-spinner&gt;</code></h2>
+      <div class="stage"><ani-spinner id="spinner"></ani-spinner></div>
+      <div class="row">
+        <button class="btn" id="pause" aria-pressed="false">Pause</button>
+        <button class="btn" id="save"><span>Save</span></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Heart <code>&lt;ani-heart&gt;</code></h2>
+      <div class="stage"><ani-heart id="heart" style="--ani-active-color:#e11d48"></ani-heart></div>
+      <div class="row"><label><input type="checkbox" id="controlled"> Controlled (500ms fake API)</label></div>
+    </section>
+
+    <section class="card">
+      <h2>Menu <code>&lt;ani-menu&gt;</code></h2>
+      <div class="stage"><ani-menu id="menu" aria-controls="panel"></ani-menu></div>
+      <nav id="panel" hidden>Home · Docs · Pricing</nav>
+    </section>
+
+    <section class="card">
+      <h2>Bell <code>&lt;ani-bell&gt;</code></h2>
+      <div class="stage"><ani-bell id="bell" style="--ani-active-color:#f59e0b"></ani-bell></div>
+      <div class="row"><button class="btn" id="notify">Simulate notification</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Check <code>&lt;ani-check&gt;</code></h2>
+      <div class="stage"><ani-check id="check" label="Changes saved"></ani-check></div>
+      <div class="row"><button class="btn" id="submit">Save changes</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Play <code>&lt;ani-play&gt;</code></h2>
+      <div class="stage"><ani-play id="play" label="Play track" active-label="Pause track"></ani-play></div>
+      <div class="row"><progress id="track" max="100" value="0" aria-label="Track progress"></progress> <span id="time">0s / 10s</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Chevron <code>&lt;ani-chevron&gt;</code></h2>
+      <div class="stage"><ani-chevron id="chev" label="Shipping details"></ani-chevron></div>
+      <p id="chev-panel" class="row" hidden>Ships in 2–3 days from Portland.</p>
+      <!-- Common case: the text button is the control; the chevron is decorative -->
+      <button class="btn" id="faq-btn" aria-expanded="false" aria-controls="faq-panel">
+        How do refunds work?
+        <ani-chevron id="faq-chev" trigger="manual" label="" direction="right" size="16"></ani-chevron>
+      </button>
+      <p id="faq-panel" class="row" hidden>Back to your card within 5 days.</p>
+    </section>
+
+    <section class="card">
+      <h2>Copy <code>&lt;ani-copy&gt;</code></h2>
+      <div class="stage"><ani-copy id="copy" label="Copy install command" active-label="Install command copied"></ani-copy></div>
+      <div class="row"><code id="cmd">npm install ani-icons</code></div>
+    </section>
+
+    <section class="card">
+      <h2>Alert <code>&lt;ani-alert&gt;</code></h2>
+      <div class="stage"><ani-alert id="alert"></ani-alert></div>
+      <div class="row"><button class="btn" id="pay">Pay (always fails)</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Progress <code>&lt;ani-progress&gt;</code></h2>
+      <div class="stage"><ani-progress id="ring" label="Uploading report.pdf"></ani-progress></div>
+      <div class="row"><button class="btn" id="upload">Upload</button> <span id="pct">0%</span></div>
+    </section>
+
+    <section class="card">
+      <h2 id="trash-heading" tabindex="-1">Trash <code>&lt;ani-trash&gt;</code></h2>
+      <div class="stage"><ani-trash id="bin" label="Delete dragged item"></ani-trash></div>
+      <ul id="items" class="row" style="flex-direction:column;align-items:stretch;gap:6px;padding:0;margin:0;list-style:none">
+        <li draggable="true" data-name="draft.txt" style="display:flex;justify-content:space-between;align-items:center">draft.txt <ani-trash size="18" label="Delete draft.txt"></ani-trash></li>
+        <li draggable="true" data-name="notes.md" style="display:flex;justify-content:space-between;align-items:center">notes.md <ani-trash size="18" label="Delete notes.md"></ani-trash></li>
+      </ul>
+      <p id="trash-status" role="status" class="row"></p>
+    </section>
+
+    <section class="card">
+      <h2>Download <code>&lt;ani-download&gt;</code></h2>
+      <div class="stage"><ani-download id="dl" label="Download report.pdf"></ani-download></div>
+      <p id="dl-status" role="status" class="row"></p>
+    </section>
+
+    <section class="card">
+      <h2>Refresh <code>&lt;ani-refresh&gt;</code></h2>
+      <div class="stage"><ani-refresh id="refresh" label="Refresh inbox"></ani-refresh></div>
+      <p id="inbox-status" role="status" class="row">Inbox: 12 messages</p>
+    </section>
+
+    <section class="card">
+      <h2>Bookmark <code>&lt;ani-bookmark&gt;</code></h2>
+      <div class="stage"><ani-bookmark id="bookmark" label="Save article" style="--ani-active-color:#d97706"></ani-bookmark></div>
+      <p id="save-status" role="status" class="row"></p>
+    </section>
+
+    <section class="card">
+      <h2>Send <code>&lt;ani-send&gt;</code></h2>
+      <div class="stage"><ani-send id="send" label="Send message"></ani-send></div>
+      <form id="chat" class="row"><label for="msg">Message</label> <input id="msg" autocomplete="off" value="Hello!"></form>
+      <p id="chat-status" role="status" class="row"></p>
+    </section>
+
+    <section class="card">
+      <h2>Back <code>&lt;ani-back&gt;</code></h2>
+      <div class="stage"><ani-back id="back" label="Back to inbox"></ani-back></div>
+      <div class="row">
+        <a class="back-link" href="#inbox" id="back-link"><ani-back trigger="manual" label="" size="16"></ani-back> Inbox (link)</a>
+        <span dir="rtl" lang="ar"><ani-back id="back-rtl" label="رجوع" size="20"></ani-back> RTL</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Search <code>&lt;ani-search&gt;</code></h2>
+      <div class="stage"><ani-search id="search-toggle"></ani-search></div>
+      <form id="search-form" role="search" class="row" hidden>
+        <label for="q">Search articles</label> <input id="q" type="search">
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Eye <code>&lt;ani-eye&gt;</code></h2>
+      <div class="stage"><ani-eye id="eye-big" trigger="manual" label=""></ani-eye></div>
+      <form id="login" class="row">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" value="correct horse">
+        <ani-eye id="pw-toggle" size="20"></ani-eye>
+        <button class="btn">Sign in</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="log" aria-live="polite" aria-label="Event log"></div>
+</main>
+
+<script type="module">
+  // The demo loads source directly (no build). Apps import from 'ani-icons/<icon>'.
+  import '../src/index.js';
+
+  const $ = (id) => document.getElementById(id);
+  const icons = [...document.querySelectorAll('.stage > *')];
+  const log = (msg) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${msg}\n` + $('log').textContent; };
+
+  // Shared API: size / color / speed / motion
+  const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+  darkScheme.addEventListener('change', () => apply());
+  const apply = () => icons.forEach((el) => {
+    const ink = $('theme').value === 'ink';
+    document.querySelector('main').classList.toggle('ani-ink', ink);
+    // The demo's cards go dark with the OS theme: Ink needs its inverted tokens there
+    document.querySelector('main').classList.toggle('ani-ink-invert', ink && darkScheme.matches);
+    el.size = $('size').value;
+    el.color = ink ? null : $('color').value;   // a color attribute would override the theme's ink
+    el.speed = $('speed').value;
+    $('motion').value ? el.setAttribute('motion', $('motion').value) : el.removeAttribute('motion');
+  });
+  ['size', 'color', 'speed', 'motion', 'theme'].forEach((id) => $(id).addEventListener('input', apply));
+  apply();
+
+  // Spinner: pause toggle + a button with an inline, decorative spinner
+  $('pause').onclick = (e) => {
+    const p = !$('spinner').hasAttribute('paused');
+    $('spinner').toggleAttribute('paused', p);
+    e.currentTarget.setAttribute('aria-pressed', p);
+  };
+  $('save').onclick = async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    // label="" → decorative; the button text carries the state instead
+    btn.innerHTML = '<ani-spinner size="16" label=""></ani-spinner><span>Saving…</span>';
+    await new Promise((r) => setTimeout(r, 1500));
+    btn.innerHTML = '<span>Saved</span>';
+    btn.disabled = false;
+  };
+
+  // Heart: cancelable event → controlled mode
+  $('heart').addEventListener('ani-toggle', async (e) => {
+    log(`heart ani-toggle → active=${e.detail.active}`);
+    if (!$('controlled').checked) return;
+    e.preventDefault();
+    await new Promise((r) => setTimeout(r, 500));
+    e.target.active = e.detail.active;
+    log(`heart confirmed by "server"`);
+  });
+
+  // Menu: keep the controlled panel in sync with aria-expanded
+  $('menu').addEventListener('ani-toggle', (e) => {
+    $('panel').hidden = !e.detail.active;
+    log(`menu ani-toggle → expanded=${e.detail.active}`);
+  });
+
+  // Bell: user toggle, plus a programmatic re-ring (reset + style flush replays the animation)
+  $('bell').addEventListener('ani-toggle', (e) => log(`bell ani-toggle → active=${e.detail.active}`));
+  $('notify').onclick = () => {
+    const bell = $('bell');
+    bell.active = false;
+    void bell.offsetWidth;
+    bell.active = true;
+    log('bell rang (programmatic)');
+  };
+
+  // Check: fake save, then success. Resetting first lets the draw replay on each save.
+  $('submit').onclick = async (e) => {
+    const check = $('check');
+    const btn = e.currentTarget; // capture now: currentTarget is null after the await
+    btn.disabled = true;
+    check.active = false;
+    await new Promise((r) => setTimeout(r, 600));
+    check.active = true;
+    btn.disabled = false;
+    log('check → active (announced: "Changes saved")');
+  };
+
+  // Play: a fake 10s "track". Like a real <video>, the media owns the state:
+  // the click only asks it to play or pause, and the icon follows the media,
+  // including when the track ends on its own.
+  const track = { t: 0, timer: null };
+  const setPlaying = (on) => {
+    clearInterval(track.timer);
+    if (on) track.timer = setInterval(() => {
+      track.t = Math.min(100, track.t + 1);
+      $('track').value = track.t;
+      $('time').textContent = `${Math.round(track.t / 10)}s / 10s`;
+      if (track.t === 100) { setPlaying(false); track.t = 0; log('track ended → icon back to play'); }
+    }, 100);
+    $('play').active = on;
+  };
+  $('play').addEventListener('ani-toggle', (e) => {
+    e.preventDefault();
+    setPlaying(e.detail.active);
+    log(`play ani-toggle → ${e.detail.active ? 'playing' : 'paused'}`);
+  });
+
+  // Chevron, standalone: it's the control, so its own button carries aria-expanded
+  $('chev').addEventListener('ani-toggle', (e) => {
+    $('chev-panel').hidden = !e.detail.active;
+    log(`chevron ani-toggle → expanded=${e.detail.active}`);
+  });
+  // Chevron, decorative inside a text button: the outer button owns aria-expanded
+  $('faq-btn').addEventListener('click', (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', open);
+    $('faq-chev').active = open;
+    $('faq-panel').hidden = !open;
+  });
+
+  // Copy, controlled: show the check only once the clipboard write succeeds
+  $('copy').addEventListener('ani-toggle', async (e) => {
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText($('cmd').textContent);
+      $('copy').active = true;
+      log('copied → check shows, announced "Install command copied"');
+    } catch (err) {
+      log(`copy failed (${err.name}) → no check shown`);
+    }
+  });
+
+  // Alert: a request that always fails. Reset + flush so the shake replays on each failure.
+  let attempts = 0;
+  $('pay').onclick = async (e) => {
+    const btn = e.currentTarget, alert = $('alert');
+    btn.disabled = true;
+    alert.active = false;
+    await new Promise((r) => setTimeout(r, 500));
+    alert.label = `Payment failed (attempt ${++attempts}): card declined`;
+    void alert.offsetWidth;
+    alert.active = true;
+    btn.disabled = false;
+    log(`alert → announced assertively: "${alert.label}"`);
+  };
+
+  // Progress: a fake upload in uneven chunks, like real network progress
+  $('upload').onclick = (e) => {
+    const btn = e.currentTarget, ring = $('ring');
+    btn.disabled = true;
+    ring.value = 0;
+    const timer = setInterval(() => {
+      ring.value = Math.min(100, ring.value + 5 + Math.random() * 15);
+      $('pct').textContent = `${Math.round(ring.value)}%`;
+      if (ring.value >= 100) { clearInterval(timer); btn.disabled = false; log('upload complete'); }
+    }, 300);
+  };
+
+  // Trash: delete from the list (focus moves on, result announced), or drag an item onto the bin
+  const removeItem = (li) => {
+    const next = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector('ani-trash') ?? $('trash-heading');
+    li.remove();
+    $('trash-status').textContent = `${li.dataset.name} deleted`;
+    next.focus();
+    log(`trash → ${li.dataset.name} deleted`);
+  };
+  $('items').addEventListener('ani-toggle', (e) => removeItem(e.target.closest('li')));
+  $('items').addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', e.target.dataset.name));
+  $('bin').addEventListener('dragover', (e) => { e.preventDefault(); $('bin').active = true; });
+  $('bin').addEventListener('dragleave', () => ($('bin').active = false));
+  $('bin').addEventListener('drop', (e) => {
+    e.preventDefault();
+    $('bin').active = false;
+    const li = $('items').querySelector(`[data-name="${e.dataTransfer.getData('text/plain')}"]`);
+    if (li) removeItem(li);
+  });
+  $('bin').addEventListener('ani-toggle', () => log('bin clicked (drag an item onto it to delete)'));
+
+  // Download: a fake 2.5s download. Clicks while busy are ignored (not disabled, which would drop focus).
+  $('dl').addEventListener('ani-toggle', async () => {
+    const dl = $('dl');
+    if (dl.active) return log('download already running → click ignored');
+    dl.toggleAttribute('done', false);
+    dl.active = true;
+    $('dl-status').textContent = 'Downloading report.pdf…';
+    await new Promise((r) => setTimeout(r, 2500));
+    dl.active = false;
+    dl.toggleAttribute('done', true);
+    $('dl-status').textContent = 'report.pdf downloaded';
+    log('download → done');
+    setTimeout(() => dl.toggleAttribute('done', false), 2000);
+  });
+
+  // Refresh: a fake 1.5s fetch. Spins while active; clicks while busy are ignored (focus stays put).
+  let inbox = 12;
+  $('refresh').addEventListener('ani-toggle', async () => {
+    const r = $('refresh');
+    if (r.active) return log('refresh already running → click ignored');
+    r.active = true;
+    await new Promise((res) => setTimeout(res, 1500));
+    const fresh = Math.floor(Math.random() * 4);
+    inbox += fresh;
+    $('inbox-status').textContent = `Inbox updated, ${fresh} new (${inbox} messages)`;
+    r.active = false;
+    log(`refresh → ${fresh} new`);
+  });
+
+  // Bookmark: controlled, fills only after a fake 400ms save
+  $('bookmark').addEventListener('ani-toggle', async (e) => {
+    e.preventDefault();
+    await new Promise((res) => setTimeout(res, 400));
+    $('bookmark').active = e.detail.active;
+    $('save-status').textContent = e.detail.active ? 'Saved to Reading list' : 'Removed from Reading list';
+    log(`bookmark → ${e.detail.active ? 'saved' : 'removed'}`);
+  });
+
+  // Send: click or Enter in the field; at least one full flight; focus returns to the field
+  const sendMessage = async () => {
+    const send = $('send'), msg = $('msg');
+    if (send.active || !msg.value.trim()) return log('send ignored (busy or empty)');
+    send.active = true;
+    await new Promise((r) => setTimeout(r, 900));
+    $('chat-status').textContent = `Message sent: "${msg.value}"`;
+    msg.value = '';
+    send.active = false;
+    msg.focus();
+    log('send → sent');
+  };
+  $('send').addEventListener('ani-toggle', sendMessage);
+  $('chat').addEventListener('submit', (e) => { e.preventDefault(); sendMessage(); });
+
+  // Back: button form navigates in-app (here: just logs)
+  $('back').addEventListener('ani-toggle', () => log('back → would navigate to inbox'));
+
+  // Search: open the field and focus it; Escape closes and returns focus to the icon
+  $('search-toggle').addEventListener('ani-toggle', (e) => {
+    $('search-form').hidden = !e.detail.active;
+    if (e.detail.active) requestAnimationFrame(() => $('q').focus());
+    log(`search ani-toggle → ${e.detail.active ? 'open' : 'closed'}`);
+  });
+  $('search-form').addEventListener('submit', (e) => { e.preventDefault(); log(`search → "${$('q').value}"`); });
+  $('search-form').addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    $('search-toggle').active = false;
+    $('search-form').hidden = true;
+    $('search-toggle').focus();
+    log('search → closed with Escape');
+  });
+
+  // Eye: toggles the field's type; the big decorative copy mirrors it. Hidden again on submit.
+  $('pw-toggle').addEventListener('ani-toggle', (e) => {
+    $('pw').type = e.detail.active ? 'text' : 'password';
+    $('eye-big').active = e.detail.active;
+    log(`eye → password ${e.detail.active ? 'shown' : 'hidden'}`);
+  });
+  $('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('pw').type = 'password';
+    $('pw-toggle').active = false;
+    $('eye-big').active = false;
+    log('sign in → password hidden again before submit');
+  });
+</script>
+</body>
+</html>

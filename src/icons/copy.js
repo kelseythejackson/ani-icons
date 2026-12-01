@@ -1,0 +1,78 @@
+/**
+ * <ani-copy> — copy-to-clipboard button. The two sheets shrink away and a
+ * checkmark draws in, then it reverts on its own after `duration` ms.
+ *
+ * It's an action, not a toggle: every click fires `ani-toggle` with
+ * { active: true } (the app does the actual copy). `active` = "showing copied".
+ * The button keeps a constant label ("Copy"); a separate live region outside
+ * the button announces `active-label` ("Copied") each time it turns on.
+ * Attributes: size, color, speed, label, active-label, duration, active, trigger, disabled, motion.
+ */
+import { AnimatedIcon, define, reduced } from '../base.js';
+
+export class AniCopy extends AnimatedIcon {
+  static defaultLabel = 'Copy';
+  static defaultTrigger = 'click';
+  static momentary = true;
+  static stateAttr = null; // an action, not a toggle
+
+  static svg =
+    '<g class="s"><path part="shape" d="M5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/>' +
+    '<rect part="shape" x="8" y="8" width="13" height="13" rx="2"/></g>' +
+    '<path class="k" part="accent" d="M6 12.5l4 4 8-9" pathLength="100"/>';
+
+  static styles = `
+/* Going back to "copy": check undraws at once, sheets return after a beat */
+.s{transform-origin:center;transform-box:fill-box;transition:calc(.2s / var(--_speed)) calc(.1s / var(--_speed))}
+/* Hidden = offset 101 with a 102 gap: no zero-length dash touches the path, so no round-cap dot */
+.k{stroke-dasharray:100 102;stroke-dashoffset:101;transition:stroke-dashoffset calc(.2s / var(--_speed))}
+/* Copied: sheets shrink away, then the check draws in */
+:host([active]) .s{opacity:0;transform:scale(.6);transition-delay:0s}
+:host([active]) .k{stroke-dashoffset:0;transition:stroke-dashoffset calc(.25s / var(--_speed)) calc(.12s / var(--_speed))}
+${reduced((h) => `${h} .s,${h} .k{transition:none}`)}
+`;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.#update();
+  }
+
+  attributeChangedCallback(name, oldVal, val) {
+    super.attributeChangedCallback(name, oldVal, val);
+    this.#update();
+    if (name == 'active' && val != null) this.#arm();
+  }
+
+  // A repeat copy while the check is showing changes no attribute, so it's
+  // handled here: restart the timer, and clear then restore the live text so
+  // screen readers announce it again.
+  get active() { return super.active; }
+  set active(v) {
+    if (!v || !super.active) super.active = v;
+    else if (this._l?.textContent) {
+      this.#arm();
+      this._l.textContent = '';
+      setTimeout(() => this.#update(), 100);
+    } else this.#arm();
+  }
+
+  /** Revert after `duration` ms (restarting any running timer). */
+  #arm() {
+    clearTimeout(this._t);
+    this._t = setTimeout(() => (this.active = false), +this.getAttribute('duration') || 1500);
+  }
+
+  #update() {
+    const w = this._w;
+    if (!w) return;
+    // Live region as a sibling of the button (content inside a button is
+    // presentational, so a region there wouldn't be announced). Created before
+    // it has text, and re-attached if a trigger change re-rendered the shadow root.
+    const live = (this._l ||= Object.assign(document.createElement('span'), { className: 'sr', role: 'status' }));
+    if (!live.isConnected) this.shadowRoot.append(live);
+    const text = this.active && this.label ? this.getAttribute('active-label') || 'Copied' : '';
+    if (live.textContent != text) live.textContent = text;
+  }
+}
+
+define('ani-copy', AniCopy);

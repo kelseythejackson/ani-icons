@@ -1,0 +1,22 @@
+{
+  "name": "ani-icons-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix .. run build && astro dev",
+    "build": "npm --prefix .. run build && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "ani-icons": "file:..",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}
