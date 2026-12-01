@@ -34,6 +34,21 @@ jobs:
       - name: Browser tests (Chromium, Firefox, WebKit)
         run: npm test
 
+  typings:
+    name: Framework typings (React 18/19, Vue, Svelte, Angular)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/types/package-lock.json
+      - run: npm ci
+        working-directory: tests/types
+      - run: npm run typecheck
+
   site:
     name: Docs site
     runs-on: ubuntu-latest

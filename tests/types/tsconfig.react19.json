@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.base.json", "files": ["generated/dom.ts", "generated/react19.tsx"] }

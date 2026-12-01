@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "jsx": "preserve" },
+  "vueCompilerOptions": { "strictTemplates": true },
+  "files": ["generated/App.vue"]
+}

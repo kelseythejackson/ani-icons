@@ -574,9 +574,9 @@ Checklist for a new icon:
 3. Add it to `meta.json` (kind, category, keywords).
 4. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table above.
 5. Add it to the Ink theme's icon lists in `themes/ink.css` (plus the paper-fill list if it has a closed outline, and a tilt).
-6. Add its playground states and motion-strip entry to `site/src/data/icons.ts` (the site build fails without them), and its name to the lists in `tests/core.html`, `tests/export.html` and `tests/lottie.html`.
+6. Add its playground states and motion-strip entry to `site/src/data/icons.ts` (the site build fails without them), and its name to the lists in `tests/core.html`, `tests/export.html` and `tests/lottie.html`. (`npm run typecheck` catches a tag missing from the typings or the Angular selectors.)
 7. If it's an action with a busy state, add it to `ICONS` in `src/status.js`. If its hover motion has an outside switch, drive it with `--ani-nudge` (the playback and export modules detect it). If its motion is shown by something other than `active`, add it to `ON` in `src/motion.js`.
-8. Run `npm run build && npm run size && npm run check:meta && npm test`. Measure size only after step 1: once `src/index.js` imports an icon, the build moves its code into a shared chunk, which adds about 25 B.
+8. Run `npm run build && npm run size && npm run check:meta && npm test && npm run typecheck`. Measure size only after step 1: once `src/index.js` imports an icon, the build moves its code into a shared chunk, which adds about 25 B.
 
 Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, keyframes prefixed `ani-`. Durations are always `calc(<base> / var(--_speed))`. Every motion has a `reduced()` alternative.
 
@@ -589,6 +589,7 @@ npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
 npm run size     # fails if the shared base exceeds 1780 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
+npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
 npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see "Static and animated files")
 npm --prefix site run dev   # docs site at http://localhost:4321
 ```
@@ -604,7 +605,11 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 | `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
 
-Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`. GitHub Actions (`.github/workflows/ci.yml`) runs the build, size budgets, metadata check and all tests on every push to `main` and every pull request, and builds the docs site and the Angular wrapper.
+Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
+
+**Typings.** `npm run typecheck` writes a fixture per framework from `meta.json` (every icon, with the props people write, plus deliberate mistakes that must be rejected) and checks it with `tsc` against React 19 and React 18's types, `vue-tsc` with strict templates, and `svelte-check`. It also checks that the Angular directives list every icon. A new icon missing from any typing file fails it. The checkers live in their own package (`tests/types`), so the library's install stays small.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the build, size budgets, metadata check, all tests and the typings check on every push to `main` and every pull request, and builds the docs site and the Angular wrapper.
 
 `npm publish` runs the build, the size budget and the metadata check first (`prepublishOnly`), and refuses to publish if any fails. Record each release in [CHANGELOG.md](CHANGELOG.md).
 
