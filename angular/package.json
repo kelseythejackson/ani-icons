@@ -2,9 +2,28 @@
   "name": "ani-icons-angular",
   "version": "0.1.0",
   "description": "Angular directives that give the ani-icons Web Components typed inputs, outputs and two-way binding.",
+  "keywords": [
+    "angular",
+    "icons",
+    "animated-icons",
+    "svg",
+    "web-components",
+    "accessibility",
+    "ani-icons"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kelseythejackson/ani-icons.git",
+    "directory": "angular"
+  },
+  "homepage": "https://github.com/kelseythejackson/ani-icons/tree/main/angular#readme",
+  "bugs": {
+    "url": "https://github.com/kelseythejackson/ani-icons/issues"
+  },
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json"
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "prepublishOnly": "node -e \"console.error(\\\"Publish the built package, not the sources: npm run build && npm publish ./dist\\\"); process.exit(1)\""
   },
   "peerDependencies": {
     "@angular/core": ">=17.3.0",

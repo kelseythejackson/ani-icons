@@ -78,7 +78,7 @@ const match = meta.icons.find((i) => i.keywords.includes('delete')); // → { na
 
 ### Playback: hover, in-view, loop
 
-For marketing pages, onboarding and empty states, where the icon is decoration rather than a control. Import the add-on once (about 1.2 KB gzipped, on top of the base; pages that don't import it don't pay for it):
+For marketing pages, onboarding and empty states, where the icon is decoration rather than a control. Import the add-on once (about 1.3 KB gzipped, on top of the base; pages that don't import it don't pay for it):
 
 ```js
 import 'ani-icons/playback';
@@ -110,7 +110,7 @@ import 'ani-icons/playback';
 
 ### Async states: pending, success, error
 
-The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 1.9 KB gzipped, only on pages that use it):
+The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 2 KB gzipped, only on pages that use it):
 
 ```js
 import 'ani-icons/status';

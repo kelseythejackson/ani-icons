@@ -12,12 +12,21 @@
     "accessibility",
     "a11y",
     "micro-interactions",
+    "lottie",
     "react",
     "vue",
     "svelte",
     "angular"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kelseythejackson/ani-icons.git"
+  },
+  "homepage": "https://github.com/kelseythejackson/ani-icons#readme",
+  "bugs": {
+    "url": "https://github.com/kelseythejackson/ani-icons/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -297,7 +306,8 @@
       "types": "./types/svelte.d.ts"
     },
     "./themes/ink.css": "./themes/ink.css",
-    "./meta.json": "./meta.json"
+    "./meta.json": "./meta.json",
+    "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {

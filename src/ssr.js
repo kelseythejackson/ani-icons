@@ -140,12 +140,21 @@ export function injectShadowRoots(html) {
     .join('');
 }
 
+// One attribute with its leading space: name, name=value, name="value" or name='value'.
+// Quoted values may hold ">" (HTML allows it, and Astro emits it), so tags are matched
+// attribute by attribute rather than up to the first ">".
+const ATTR = String.raw`\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?`;
+const OPEN_TAG = new RegExp(String.raw`<(ani-[a-z]+)((?:${ATTR})*)\s*\/?>(?!\s*<template\s[^>]*shadowrootmode)`, 'g');
+const ATTR_TOKEN = new RegExp(ATTR, 'g');
+
 function inject(html) {
-  return html.replace(/<(ani-[a-z]+)(\s[^>]*)?>(?!\s*<template\s[^>]*shadowrootmode)/g, (m, tag, rawAttrs = '') => {
+  return html.replace(OPEN_TAG, (m, tag, rawAttrs) => {
     if (!data[tag]) return m;
     const attrs = parseAttrs(rawAttrs);
     const style = hostStyle(attrs);
-    const open = style ? `<${tag}${rawAttrs.replace(/\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i, '')} style="${esc(style)}">` : m;
+    // Drop the style attribute itself (never text inside another attribute's value), then add the merged one
+    const rest = rawAttrs.replace(ATTR_TOKEN, (tok) => (/^\s+style(?=\s*=|$)/i.test(tok) ? '' : tok));
+    const open = style ? `<${tag}${rest} style="${esc(style)}">` : m;
     return `${open}<template shadowrootmode="open" shadowrootdelegatesfocus>${shadow(tag, attrs)}</template>`;
   });
 }
