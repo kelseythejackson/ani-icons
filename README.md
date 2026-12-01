@@ -229,9 +229,9 @@ Options: `--out`, `--icons`, `--size`, `--scale`, `--theme default|ink|both`, `-
 - **Accessibility is yours on native:** a Lottie view is just a picture. Give it a label (`accessibilityLabel` / `contentDescription`) and, for toggles, the selected/checked state, as the web component's `<button aria-pressed>` does.
 - **What's in the file:** shape layers, transforms, opacity, trim paths (the line-drawing effects) and masks (the play and bookmark clips), which are supported by every Lottie player. Colors are baked in as exported; recolor in code with the player's value providers, or export again. The Ink theme's drop shadow becomes an offset copy of the shapes, which matches at rest; mid-fade frames of a translucent shape differ slightly from the browser's shadow.
 - **How it's checked:** every icon's Lottie file is rendered frame by frame and compared pixel by pixel with the live icon:
-  - **Skia's Skottie:** within 1.1% of painted pixels on every frame (exactly on 14 of 18 icons).
-  - **lottie-web:** within 5% (its anti-aliased edges sit a fraction of a pixel differently).
-  - **lottie-ios 4.6** in the iOS 26 Simulator, with both renderers (Core Animation, the default on device, and Main Thread), 5 frames per icon plus the Ink theme: 21 of 22 files within 1%. The exception is one mid-bounce frame of the bookmark, drawn one pixel (⅓ pt) higher than the browser.
+  - **Skia's Skottie:** within 1.5% of painted pixels on every frame (`npm test` enforces this).
+  - **lottie-web:** within 6.5% (its anti-aliased edges sit a fraction of a pixel differently; icons with many short strokes, like the theme icon's rays, show it most).
+  - **lottie-ios 4.6.1** in the iOS 26.2 Simulator (iPhone 17 Pro), with both renderers (Core Animation, the default on device, and Main Thread): all 60 icons plus 4 in the Ink theme, up to 5 frames each through rest, on and off, every one within 1% of the live icon (worst: 0.95%, the Ink Wi-Fi icon). `npm run check:ios` reruns it (macOS with Xcode only, so not in CI; run it before a release).
   - **lottie-android** hasn't been run.
 - **Written for lottie-ios's quirks:** masked shapes carry their transform in their points (lottie-ios doesn't move a mask with an animated layer transform), and a fully trimmed stroke is also made transparent (its Core Animation renderer draws the round caps of a zero-length trim).
 ## Customizing
@@ -590,6 +590,7 @@ npm run size     # fails if the shared base exceeds 1780 B or any icon's own cod
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
+npm run check:ios   # every icon's Lottie file in lottie-ios, in the iOS Simulator, against the live icon (macOS + Xcode; see below)
 npm run dev      # …then open http://localhost:5190/demo/review.html: every icon side by side (sizes, states, mid-motion, Ink) with footprint, centering, weight and timing flagged; review it before each release
 npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see "Static and animated files")
 npm --prefix site run dev   # docs site at http://localhost:4321
@@ -607,6 +608,8 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
 
 Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
+
+**iOS.** `npm run check:ios` (after `npm run build`) exports every icon's Lottie file, builds `tests/ios/LottieCheck` (a small UIKit app on lottie-ios, version pinned in its `Package.resolved`), runs it in the iOS Simulator in both renderers, and compares each frame with the live icon. It fails if any file differs on more than 1% of painted pixels (`--limit`); pick another simulator with `--device "iPhone 16e"`. It needs macOS with Xcode selected (`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`), takes about two minutes, and writes screenshots to `tests/ios/out/`. It isn't in CI, so run it before each release.
 
 **Typings.** `npm run typecheck` writes a fixture per framework from `meta.json` (every icon, with the props people write, plus deliberate mistakes that must be rejected) and checks it with `tsc` against React 19 and React 18's types, `vue-tsc` with strict templates, and `svelte-check`. It also checks that the Angular directives list every icon. A new icon missing from any typing file fails it. The checkers live in their own package (`tests/types`), so the library's install stays small.
 

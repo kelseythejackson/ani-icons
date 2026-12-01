@@ -365,7 +365,8 @@
     "check:meta": "node scripts/check-meta.mjs",
     "export": "node scripts/export-assets.mjs",
     "test": "node tests/run.mjs",
-    "typecheck": "node tests/types/run.mjs"
+    "typecheck": "node tests/types/run.mjs",
+    "check:ios": "node tests/ios/run.mjs"
   },
   "devDependencies": {
     "canvaskit-wasm": "^0.42.0",
