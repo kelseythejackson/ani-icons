@@ -16,7 +16,7 @@ function init(root: HTMLElement) {
   const states: State[] = statesGroup ? JSON.parse(statesGroup.dataset.states!) : [];
 
   /** Only attributes the user can change are echoed, in a stable order. */
-  const SHOWN = ['trigger', 'size', 'speed', 'motion', 'direction', 'value', 'active', 'done', 'paused'];
+  const SHOWN = ['trigger', 'size', 'speed', 'motion', 'direction', 'value', 'status', 'active', 'done', 'paused'];
   const DEFAULTS: Record<string, string> = { size: '24', speed: '1', trigger: root.dataset.defaultTrigger ?? '' };
   const PLAYBACK = ['hover', 'in-view', 'loop'];
   const isPlayback = () => PLAYBACK.includes(el.getAttribute('trigger') ?? '');
@@ -25,8 +25,8 @@ function init(root: HTMLElement) {
     const attrs = SHOWN.flatMap((name) => {
       const v = el.getAttribute(name);
       if (v === null || DEFAULTS[name] === v) return [];
-      // In playback modes the trigger owns the visual state: don't echo it
-      if (isPlayback() && (name === 'active' || name === 'done')) return [];
+      // In playback modes, or while a status is set, the add-on owns the visual state: don't echo it
+      if ((isPlayback() || el.hasAttribute('status')) && (name === 'active' || name === 'done')) return [];
       return [v === '' ? name : `${name}="${v}"`];
     });
     const color = el.style.getPropertyValue('--ani-active-color');
@@ -96,6 +96,18 @@ function init(root: HTMLElement) {
   const siteTheme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.addEventListener('site-theme', () => { if (!pickedBg) setBg(siteTheme()); });
   setBg(siteTheme());
+
+  // Simulate a request with ani-icons/status: pending for 1.2 s, then success or failure, then rest
+  root.querySelectorAll<HTMLButtonElement>('[data-simulate]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-simulate]');
+      buttons.forEach((b) => (b.disabled = true));
+      const fail = btn.dataset.simulate === 'error';
+      const request = new Promise((resolve, reject) => setTimeout(() => (fail ? reject(new Error('simulated')) : resolve('ok')), 1200));
+      try { await (el as HTMLElement & { track(p: Promise<unknown>): Promise<unknown> }).track(request); } catch { /* shown by the icon */ }
+      setTimeout(() => buttons.forEach((b) => (b.disabled = false)), 2000);
+    }),
+  );
 
   // Trigger: click / manual / hover / in-view / loop (the last three via ani-icons/playback)
   const triggers = root.querySelector<HTMLElement>('[data-triggers]');

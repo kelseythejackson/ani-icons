@@ -25,7 +25,7 @@ const Tag = icon.tag;
 
 const hint = {
   toggle: 'Click the icon, or pick a state.',
-  action: 'Hover, focus or press the icon. The states force what your code would set.',
+  action: 'Hover, focus or press the icon, or simulate a request: pending, then success or failure.',
   status: 'Status icons aren’t clickable: your code sets their state.',
 }[icon.kind];
 // Playback modes (ani-icons/playback). Spinner and progress show live state, so they don't offer them.
@@ -96,6 +96,12 @@ const swatches = [
               <div class="seg" role="group" aria-label="State" data-states={JSON.stringify(icon.states)}>
                 {icon.states.map((s, i) => <button type="button" aria-pressed="false" data-state={i}>{s.label}</button>)}
               </div>
+              {icon.async && (
+                <div class="simulate">
+                  <button type="button" data-simulate="success">Simulate success</button>
+                  <button type="button" data-simulate="error">Simulate failure</button>
+                </div>
+              )}
             </fieldset>
           )}
           {icon.valueSlider && (
@@ -224,6 +230,10 @@ const swatches = [
   fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   legend, .range span { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 900; letter-spacing: .06em; color: var(--faint); }
   .controls .seg { flex-wrap: wrap; }
+  .simulate { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .simulate button { padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--navy); font: 700 12.5px/1.2 var(--font); cursor: pointer; }
+  .simulate button:hover { border-color: var(--blue); }
+  .simulate button:disabled { opacity: .45; cursor: not-allowed; }
   .range { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
   .range span { grid-column: 1 / -1; }
   .range input { width: 100%; accent-color: var(--blue); }

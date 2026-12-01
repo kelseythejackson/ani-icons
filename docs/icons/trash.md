@@ -21,6 +21,8 @@ import 'ani-icons/trash';
 | Default label | "Delete" |
 | Reduced motion | The lid switches between open and shut without easing |
 
+**Async states.** With `ani-icons/status`, `pending` holds the lid open, then a check draws in on success or it shakes on error ("Deleting…", "Deleted", "Couldn't delete"). See [Async states](../../README.md#async-states-pending-success-error).
+
 ## Props
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). For this icon, `active` means **lid held open**, and only your code sets it, for example while a dragged item is over the bin or while a confirmation is showing. Clicking never changes it. The trash has no icon-specific attributes.

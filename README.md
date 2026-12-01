@@ -108,6 +108,35 @@ import 'ani-icons/playback';
 - **Speed:** `speed` scales the hold and the pause between loops as well as the motion.
 
 
+### Async states: pending, success, error
+
+The action icons (copy, download, refresh, send, trash) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 1.9 KB gzipped, only on pages that use it):
+
+```js
+import 'ani-icons/status';
+
+sendIcon.addEventListener('ani-toggle', async () => {
+  const res = await sendIcon.track(fetch('/api/messages', { method: 'POST', body })); // the response, as usual
+});
+```
+
+```html
+<!-- or drive it yourself, e.g. from framework state -->
+<ani-download status="pending"></ani-download>
+```
+
+| State | Looks like | Announced (default) |
+| --- | --- | --- |
+| `pending` | The icon's own busy motion: download drops, refresh spins, send flies, trash holds its lid open. Repeat clicks are ignored | "Sending…", "Downloading…" (politely) |
+| `success` | A check: download's and copy's own, or one that draws in while the glyph shrinks away (refresh, send, trash) | "Sent", "Downloaded" (copy says "Copied" itself) |
+| `error` | A short shake in `--ani-error-color` (default `#d92d20`) | "Couldn't send" (assertively) |
+
+- **`el.track(work, opts)`** takes a promise or a function. It sets `pending`, then `success` or `error`, and returns to rest after `reset` ms (default 2000; `false` keeps the final state). It returns the same promise, so errors still reach your code. A newer call takes over from an older one.
+- **`status` attribute / property** sets a state directly. Remove it to return to rest.
+- **Announcement text:** per call (`track(p, { success: 'Message sent', error: 'Not sent: you\'re offline' })`) or with `pending-label`, `success-label` and `error-label` attributes. Decorative icons (`label=""`) stay silent.
+- **Styling:** `--ani-success-color` (the shared check; default the icon's color) and `--ani-error-color`, and `::part(status)` for the shared check. Reduced motion: the glyph swaps instantly and errors don't shake.
+- Other icons ignore `status`: a toggle's state is `active`.
+
 ### Server rendering (SSR) and no-JS fallback
 
 `ani-icons/ssr` renders icons on the server with [declarative shadow DOM](https://developer.mozilla.org/docs/Web/HTML/Element/template#shadowrootmode), so they paint with the HTML: no pop-in, no layout shift, and they show (in their resting or active state) even if JavaScript never loads. It runs in any JS runtime (Node, Deno, Bun, edge workers) and needs no DOM.
@@ -518,12 +547,13 @@ npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM an
 npm --prefix site run dev   # docs site at http://localhost:4321
 ```
 
-**Tests.** `npm test` runs five self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
+**Tests.** `npm test` runs six self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
 
 | Page | Covers |
 | --- | --- |
 | `tests/core.html` | all 18 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
 | `tests/playback.html` | hover (incl. `target` and keyboard focus), in-view, loop, `play()`, reduced motion, mode switching |
+| `tests/status.html` | `track()` and the `status` attribute on every action icon: busy motion, checks, errors, announcements, ignored clicks, superseded calls |
 | `tests/ssr.html` | server markup matches the client for every icon; renders with JavaScript off; hydrates in place (no shift, no replay) |
 | `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
@@ -538,6 +568,7 @@ Install the browsers once with `npx playwright-core install chromium firefox web
 src/
   base.js            AnimatedIcon base class, reduced(), define()
   playback.js        optional add-on: hover / in-view / loop triggers and play() ('ani-icons/playback')
+  status.js          optional add-on: pending / success / error and track() for action icons ('ani-icons/status')
   ssr.js             server renderer, no DOM needed ('ani-icons/ssr'; icon data generated at build)
   export.js          static and animated files from a live icon ('ani-icons/export'; bundles gifenc, see THIRD_PARTY_NOTICES.md)
   motion.js          internal: what "the motion" is per icon (shared by playback and export)
@@ -549,6 +580,7 @@ types/vue.d.ts       opt-in template typings for Vue ('ani-icons/vue')
 themes/ink.css       optional Ink theme (CSS only, opt in with class="ani-ink")
 types/svelte.d.ts    opt-in element typings for Svelte ('ani-icons/svelte')
 types/playback.d.ts  adds play() to the icon types when you import 'ani-icons/playback'
+types/status.d.ts    adds status and track() when you import 'ani-icons/status'
 types/ssr.d.ts       renderIcon / injectShadowRoots
 types/export.d.ts    toSVG / toPNG
 meta.json            kind, category and search keywords for every icon

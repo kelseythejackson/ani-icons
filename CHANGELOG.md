@@ -34,6 +34,10 @@ First public release.
   optional `target` ancestor selector), `trigger="in-view"`, `trigger="loop"`,
   and `el.play()` on every icon. These modes are presentational (an image,
   never a control or live region) and respect reduced motion.
+- `ani-icons/status` (optional, ~1.9 KB gzipped): `pending` / `success` /
+  `error` for the action icons (copy, download, refresh, send, trash), via
+  `el.track(promise)` or the `status` attribute. Busy motion, a check or a
+  shake, announcements, and repeat clicks ignored while pending.
 - `ani-icons/ssr`: `renderIcon()` and `injectShadowRoots()` render icons on
   the server with declarative shadow DOM (any JS runtime, no DOM needed), so
   they paint with the HTML and show without JavaScript. On the client, icons

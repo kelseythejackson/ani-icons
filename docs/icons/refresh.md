@@ -21,6 +21,8 @@ import 'ani-icons/refresh';
 | Default label | "Refresh" |
 | Reduced motion | No turns. While `active`, the icon gently pulses in opacity instead of spinning |
 
+**Async states.** With `ani-icons/status`, `pending` spins, then a check draws in on success or it shakes on error ("Refreshing…", "Up to date", "Couldn't refresh"). See [Async states](../../README.md#async-states-pending-success-error).
+
 ## Props
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). For this icon, `active` means **syncing**, and only your code sets it. The refresh icon has no icon-specific attributes.

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>status</title>
+<style>body{margin:0;font:14px system-ui;color:#1c2554} #stage{display:flex;gap:12px;padding:8px}</style></head>
+<body><div id="stage"></div>
+<script type="module">
+// ani-icons/status: pending → success / error via track() or the status attribute, for the action icons.
+import '../dist/index.js';
+import '../dist/playback.js';
+import '../dist/status.js';
+await customElements.whenDefined('ani-trash');
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stage = document.getElementById('stage');
+const add = (html) => { stage.insertAdjacentHTML('beforeend', html); return stage.lastElementChild; };
+const live = (el) => el.shadowRoot.querySelector('.ani-live');
+const finish = (el) => el.shadowRoot.getAnimations().forEach((a) => a.effect.getComputedTiming().iterations !== Infinity && a.finish());
+const deferred = () => { let resolve, reject; const p = new Promise((a, b) => { resolve = a; reject = b; }); return { p, resolve, reject }; };
+
+// ---- send: track() resolving ----
+const send = add('<ani-send label="Send message"></ani-send>'); await wait(20);
+const d1 = deferred();
+const t1 = send.track(d1.p, { reset: 300 });
+await wait(80);
+const w = send._w;
+check('pending: status, busy motion (active), aria-busy', send.status === 'pending' && send.active && w.getAttribute('aria-busy') === 'true' && w.dataset.s === 'pending', { status: send.status, active: send.active, busy: w.getAttribute('aria-busy') });
+check('pending: announced politely ("Sending…")', live(send)?.textContent === 'Sending…' && live(send).getAttribute('aria-live') === 'polite', live(send)?.textContent);
+let toggles = 0; send.addEventListener('ani-toggle', () => toggles++);
+w.click();
+check('pending: clicks are ignored (no second send)', toggles === 0, toggles);
+d1.resolve(42);
+const v1 = await t1; await wait(80);
+check('track() returns the promise result', v1 === 42, v1);
+finish(send);
+const ok = send.shadowRoot.querySelector('.ani-ok path');
+check('success: busy motion stops, shared check drawn, glyph hidden', send.status === 'success' && !send.active && !w.hasAttribute('aria-busy') && getComputedStyle(ok).strokeDashoffset.startsWith('0') && getComputedStyle(w.querySelector('svg:not(.ani-ok)')).opacity === '0', { status: send.status, dash: getComputedStyle(ok).strokeDashoffset });
+check('success: announced ("Sent")', live(send).textContent === 'Sent', live(send).textContent);
+await wait(400);
+check('reset: back to rest after the reset delay', send.status === null && !send.hasAttribute('status') && !w.dataset.s, send.status);
+w.click(); await wait(20);
+check('at rest: clicks work again', toggles === 1, toggles);
+
+// ---- send: track() rejecting ----
+const err = deferred();
+const t2 = send.track(err.p, { reset: 300, error: 'Message not sent' });
+err.reject(new Error('offline'));
+let rejected = null; try { await t2; } catch (e) { rejected = e.message; }
+await wait(80);
+const glyph = send._w.querySelector('svg:not(.ani-ok)');
+check('track() passes the rejection through', rejected === 'offline', rejected);
+check('error: error color + shake animation', send.status === 'error' && getComputedStyle(glyph).color === 'rgb(217, 45, 32)' && glyph.getAnimations().some((a) => a.animationName === 'ani-err'), { status: send.status, color: getComputedStyle(glyph).color });
+check('error: announced assertively, with the per-call text', live(send).textContent === 'Message not sent' && live(send).getAttribute('aria-live') === 'assertive', live(send).textContent);
+check('a synchronous throw counts as an error', await send.track(() => { throw new Error('x'); }, { reset: false }).then(() => false, () => true), 'rejected');
+await wait(30);
+send.status = null; await wait(20);
+
+// ---- download: native check (done), no shared overlay ----
+const dl = add('<ani-download></ani-download>'); await wait(20);
+const d3 = deferred(); const t3 = dl.track(d3.p, { reset: 200 }); await wait(30);
+const pend = dl.active && !dl.hasAttribute('done');
+d3.resolve(); await t3; await wait(30);
+check('download: pending = drop (active), success = its own done check', pend && dl.hasAttribute('done') && !dl.active && !dl.shadowRoot.querySelector('.ani-ok'), { pend, done: dl.hasAttribute('done') });
+await wait(300);
+check('download: reset removes done', !dl.hasAttribute('done'), dl.hasAttribute('done'));
+
+// ---- copy: its own check and its own "Copied" announcement ----
+const cp = add('<ani-copy duration="600000"></ani-copy>'); await wait(20);
+await cp.track(Promise.resolve(), { reset: false }); await wait(120);
+const copyLive = [...cp.shadowRoot.querySelectorAll('[role=status]')].map((n) => n.textContent);
+check('copy: success uses its own check and announces "Copied" once', cp.active && copyLive.filter((t) => t === 'Copied').length === 1 && !copyLive.includes('Sent'), copyLive);
+await cp.track(Promise.reject(new Error('denied')), { reset: false }).catch(() => {}); await wait(120);
+check('copy: error announced ("Couldn\'t copy")', live(cp)?.textContent === "Couldn't copy" && !cp.active, live(cp)?.textContent);
+
+// ---- attribute route, label attributes ----
+const rf = add('<ani-refresh success-label="All caught up"></ani-refresh>'); await wait(20);
+rf.setAttribute('status', 'pending'); await wait(30);
+const spinning = rf.active && rf.shadowRoot.getAnimations().some((a) => /spin|pulse/.test(a.animationName));
+rf.setAttribute('status', 'success'); await wait(120);
+check('status attribute drives it too (refresh spins, then shows the check)', spinning && !rf.active && rf.shadowRoot.querySelector('.ani-ok'), { spinning });
+check('success-label attribute overrides the text', live(rf).textContent === 'All caught up', live(rf).textContent);
+rf.removeAttribute('status'); await wait(30);
+check('removing the attribute returns to rest (glyph pops back)', !rf._w.dataset.s && rf._w.classList.contains('ani-back'), rf._w.className);
+
+// ---- a newer track() takes over ----
+const tr = add('<ani-trash></ani-trash>'); await wait(20);
+const slow = deferred(), fast = deferred();
+tr.track(slow.p, { reset: false }); tr.track(fast.p, { reset: false });
+fast.resolve(); await wait(30); slow.reject(new Error('late')); await wait(30);
+check('an older track() never overrides a newer one', tr.status === 'success', tr.status);
+
+// ---- reduced motion, decorative, non-action icons, re-render ----
+const rm = add('<ani-send motion="reduce"></ani-send>'); await wait(20);
+rm.status = 'error'; await wait(30);
+check('reduced motion: error has no shake (color only)', !rm._w.querySelector('svg:not(.ani-ok)').getAnimations().some((a) => a.animationName === 'ani-err') && getComputedStyle(rm._w.querySelector('svg:not(.ani-ok)')).color === 'rgb(217, 45, 32)', 'checked');
+const deco = add('<ani-send trigger="manual" label=""></ani-send>'); await wait(20);
+deco.status = 'success'; await wait(120);
+check('decorative icons (label="") stay silent', !live(deco)?.textContent, live(deco)?.textContent ?? 'no region');
+const heart = add('<ani-heart></ani-heart>'); await wait(20);
+heart.setAttribute('status', 'pending'); await wait(30);
+check('non-action icons ignore status', !heart.active && !heart._w.dataset.s, heart.active);
+const rr = add('<ani-send></ani-send>'); await wait(20);
+rr.status = 'success'; await wait(30); rr.trigger = 'manual'; await wait(30);
+check('a re-render (trigger change) keeps the state and the check', rr._w.tagName === 'SPAN' && rr._w.dataset.s === 'success' && rr._w.querySelector('.ani-ok'), rr._w.tagName);
+
+// ---- playback and status hooks both work ----
+const both = add('<ani-send trigger="hover"></ani-send>'); await wait(20);
+both.dispatchEvent(new PointerEvent('pointerenter')); const hovered = both.active; both.dispatchEvent(new PointerEvent('pointerleave'));
+both.status = 'error'; await wait(30);
+check('playback and status hooks both run (chained)', hovered && both._w.dataset.s === 'error', { hovered });
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>

@@ -107,6 +107,10 @@
       "types": "./types/playback.d.ts",
       "default": "./dist/playback.js"
     },
+    "./status": {
+      "types": "./types/status.d.ts",
+      "default": "./dist/status.js"
+    },
     "./ssr": {
       "types": "./types/ssr.d.ts",
       "default": "./dist/ssr.js"
@@ -164,7 +168,9 @@
     "./src/icons/*.js",
     "./themes/*.css",
     "./dist/playback.js",
-    "./src/playback.js"
+    "./src/playback.js",
+    "./dist/status.js",
+    "./src/status.js"
   ],
   "files": [
     "dist",

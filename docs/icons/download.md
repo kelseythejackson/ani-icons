@@ -21,6 +21,8 @@ import 'ani-icons/download';
 | Default label | "Download" |
 | Reduced motion | While `active`, the arrow gently pulses in opacity instead of moving. No easing elsewhere |
 
+**Async states.** With `ani-icons/status`, `pending` is the drop loop and `success` is `done` ("Downloading…", "Downloaded", "Download failed"). See [Async states](../../README.md#async-states-pending-success-error).
+
 ## Props
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). For this icon, `active` means **downloading**, and only your code sets it. Icon-specific additions:

@@ -19,10 +19,10 @@ function graph(file, seen = new Set()) {
 }
 
 /**
- * @returns {{ base: number, icons: Record<string, number>, total: number, playback: number }}
+ * @returns {{ base: number, icons: Record<string, number>, total: number, playback: number, status: number }}
  *   base: the shared base chunk; icons: each icon's own code (keyed by file
  *   name without .js); total: what a page using every icon downloads;
- *   playback: the optional ani-icons/playback add-on's own code.
+ *   playback / status: the optional add-ons' own code.
  */
 export function measure(dist = resolve(ROOT, 'dist')) {
   // The base chunk is whatever dist/base.js (the "ani-icons/base" entry) re-exports.
@@ -37,5 +37,6 @@ export function measure(dist = resolve(ROOT, 'dist')) {
   }
   // Optional add-on (ani-icons/playback): its own code, the base counted once as for icons
   const playback = gz([...graph(resolve(dist, 'playback.js'))].filter((p) => !baseSet.has(p)));
-  return { base: gz(baseFiles), icons, total: gz([...allFiles]), playback };
+  const status = gz([...graph(resolve(dist, 'status.js'))].filter((p) => !baseSet.has(p)));
+  return { base: gz(baseFiles), icons, total: gz([...allFiles]), playback, status };
 }

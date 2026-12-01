@@ -21,6 +21,8 @@ import 'ani-icons/send';
 | Default label | "Send" |
 | Reduced motion | While `active`, the plane gently pulses in opacity instead of flying |
 
+**Async states.** With `ani-icons/status`, `status="pending"` flies the plane, then a check draws in on success or it shakes on error ("Sending…", "Sent", "Couldn't send"). See [Async states](../../README.md#async-states-pending-success-error).
+
 ## Props
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). For this icon, `active` means **sending**, and only your code sets it. The send icon has no icon-specific attributes.
