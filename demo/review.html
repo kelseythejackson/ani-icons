@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon review sheet</title>
+<link rel="stylesheet" href="../themes/ink.css">
+<style>
+  /* Every icon side by side before a release: sizes, states, mid-motion, both themes, plus
+     measurements that flag outliers (footprint, centering, weight, timing, rest = on).
+     Serve the repo (npm run dev) and open http://localhost:5190/demo/review.html after npm run build. */
+  :root { --ink: #1c2554; --muted: #6b7280; --line: #e5e7eb; --bg: #fff; --flag: #b42318; --flag-bg: #fef3f2; --accent: #2563eb; }
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  .controls { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  table { border-collapse: collapse; width: max-content; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: center; vertical-align: middle; }
+  thead th { position: sticky; top: 0; background: var(--bg); z-index: 1; font-weight: 600; font-size: 11px; color: var(--muted); }
+  th.name, td.name { text-align: left; position: sticky; left: 0; background: var(--bg); }
+  td.name b { display: block; font-size: 13px; }
+  td.name span { color: var(--muted); font-size: 11px; }
+  .ink-col { background: #fafaf7; }
+  .ink-col.ani-ink { color: #141414; }
+  td.m { font: 12px ui-monospace, monospace; color: var(--muted); text-align: right; }
+  td.m.flag { color: var(--flag); background: var(--flag-bg); font-weight: 600; }
+  td.flags { text-align: left; color: var(--flag); font-size: 12px; max-width: 260px; }
+  td.flags.ok, td.m.flag.ok { color: var(--muted); background: none; font-weight: 400; }
+  .grid24 { outline: 1px dashed #d1d5db; outline-offset: 0; }
+  tr.hide { display: none; }
+  #summary { padding: 10px 20px; border-bottom: 1px solid var(--line); }
+  #summary b { color: var(--flag); }
+  .wrap { overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Icon review sheet</h1>
+  <p>Every icon at 16, 24 and 48 px, at rest, on and mid-motion, in the default and Ink themes. Dashed boxes show the 24-unit grid. "On" cells use reduced motion, so busy loops (send, spinner…) show their gentle opacity pulse. Measured columns are flagged when far from the set's median; outliers reviewed and kept on purpose are listed as accepted, in grey.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="only-flagged"> Only flagged icons</label>
+    <label><input type="checkbox" id="grid" checked> Show grid boxes</label>
+  </div>
+</header>
+<div id="summary">Measuring…</div>
+<div class="wrap">
+<table>
+  <thead><tr>
+    <th class="name">Icon</th>
+    <th>16 rest</th><th>24 rest</th><th>48 rest</th><th>24 on</th><th>48 on</th><th>48 mid-motion</th>
+    <th class="ink-col">Ink 24 rest</th><th class="ink-col">Ink 48 on</th>
+    <th title="Painted width × height on the 24-unit grid, strokes included">Footprint</th>
+    <th title="Distance of the painted box's center from (12, 12), in grid units">Off-center</th>
+    <th title="Share of the 24×24 square that is painted">Weight</th>
+    <th title="ms until the on motion settles (one cycle for loops)">Motion</th>
+    <th title="Share of painted pixels that differ between rest and on">Rest≠on</th>
+    <th>Flags</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+</div>
+<script type="module">
+import '../dist/index.js';
+import { toSVG } from '../dist/export.js';
+import { set, animations, flush, ON } from '../src/motion.js';
+
+const meta = await (await fetch('../meta.json')).json();
+const icons = meta.icons;
+const rows = document.getElementById('rows');
+const nudges = (n) => customElements.get('ani-' + n).styles.includes('--ani-nudge');
+// Icons whose motion shows on something other than `active`, or that are hidden at rest
+const onAttrs = (n) => (ON['ANI-' + n.toUpperCase()] == 'done' ? { done: '' } : n == 'progress' ? { value: '70' } : nudges(n) ? { style: '--ani-nudge:1' } : { active: '' });
+const restAttrs = (n) => (n == 'progress' ? { value: '30' } : {});
+const icon = (n, size, attrs = {}, extra = '') =>
+  `<ani-${n} size="${size}" trigger="manual" label="" motion="reduce"${Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('')} class="grid24" style="--ani-active-color:var(--accent);${attrs.style ?? ''}"${extra}></ani-${n}>`;
+
+for (const { name: n, kind, category } of icons) {
+  const tr = document.createElement('tr');
+  tr.dataset.name = n;
+  tr.innerHTML = `
+    <td class="name"><b>${n}</b><span>${kind} · ${category}</span></td>
+    <td>${icon(n, 16, restAttrs(n))}</td><td>${icon(n, 24, restAttrs(n))}</td><td>${icon(n, 48, restAttrs(n))}</td>
+    <td>${icon(n, 24, onAttrs(n))}</td><td>${icon(n, 48, onAttrs(n))}</td>
+    <td class="mid">${icon(n, 48, restAttrs(n)).replace('motion="reduce"', 'motion="full"')}</td>
+    <td class="ink-col ani-ink">${icon(n, 24, restAttrs(n))}</td><td class="ink-col ani-ink">${icon(n, 48, onAttrs(n))}</td>
+    <td class="m fp"></td><td class="m oc"></td><td class="m wt"></td><td class="m mo"></td><td class="m df"></td><td class="flags"></td>`;
+  rows.append(tr);
+}
+await Promise.all(icons.map((i) => customElements.whenDefined('ani-' + i.name)));
+await new Promise((r) => setTimeout(r, 300));
+
+// ---- Mid-motion: start the on motion, then freeze every animation at 40% of its own length ----
+const startMotion = async (el, n) => {
+  flush(el);
+  set(el, true);
+  if (n == 'progress') el.setAttribute('value', '70');
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const anims = animations(el);
+  for (const a of anims) {
+    const t = a.effect.getComputedTiming();
+    a.pause();
+    a.currentTime = (t.delay || 0) + t.duration * 0.4;
+  }
+  return anims;
+};
+
+// ---- Measurements, from the exported SVG (settled state, hidden strokes excluded) ----
+const PX = 96, U = PX / 24;
+const raster = async (el) => {
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(toSVG(el, { size: PX }));
+  await img.decode();
+  const c = new OffscreenCanvas(PX, PX), x = c.getContext('2d');
+  x.drawImage(img, 0, 0, PX, PX);
+  return x.getImageData(0, 0, PX, PX).data;
+};
+const box = (d) => {
+  let x0 = PX, y0 = PX, x1 = -1, y1 = -1, n = 0;
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) if (d[(y * PX + x) * 4 + 3] > 96) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { w: (x1 - x0 + 1) / U, h: (y1 - y0 + 1) / U, cx: (x0 + x1 + 1) / 2 / U, cy: (y0 + y1 + 1) / 2 / U, area: n / (PX * PX) };
+};
+const stage = document.createElement('div');
+stage.style.cssText = 'position:fixed;left:-9999px;top:0';
+document.body.append(stage);
+const results = {};
+for (const { name: n } of icons) {
+  const make = (attrs) => { const e = document.createElement('ani-' + n); e.setAttribute('size', PX); e.setAttribute('trigger', 'manual'); for (const [k, v] of Object.entries(attrs)) k == 'style' ? e.style.cssText = v : e.setAttribute(k, v); stage.replaceChildren(e); return e; };
+  // Status icons hidden at rest (check, alert) are measured shown
+  const shownAtRest = ['check', 'alert'].includes(n);
+  // Progress is measured full, so its box is the whole ring
+  const rest = make(shownAtRest ? { active: '' } : n == 'progress' ? { value: '100' } : restAttrs(n));
+  await new Promise((r) => setTimeout(r, 20));
+  const r = await raster(rest);
+  const on = make({ ...onAttrs(n), style: `--ani-active-color:#2563eb;${onAttrs(n).style ?? ''}` });
+  await new Promise((r) => setTimeout(r, 20));
+  const o = await raster(on);
+  let painted = 0, diff = 0;
+  // Shape or color: on states that only change color (repeat, globe) still count as different
+  for (let i = 0; i < r.length; i += 4) {
+    if (r[i + 3] > 96 || o[i + 3] > 96) painted++;
+    if (Math.abs(r[i + 3] - o[i + 3]) > 96 || (r[i + 3] > 96 && o[i + 3] > 96 && Math.abs(r[i] - o[i]) + Math.abs(r[i + 1] - o[i + 1]) + Math.abs(r[i + 2] - o[i + 2]) > 96)) diff++;
+  }
+  // Motion length: start it on a live copy and read the animations it starts
+  const live = make(restAttrs(n));
+  live.setAttribute('motion', 'full');
+  await new Promise((r) => setTimeout(r, 20));
+  flush(live); set(live, true);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  let ms = 0, loop = false;
+  for (const a of animations(live)) { const t = a.effect.getComputedTiming(); if (t.iterations == Infinity) loop = true; ms = Math.max(ms, (t.delay || 0) + t.duration * (t.iterations == Infinity ? 1 : t.iterations)); }
+  results[n] = { ...box(r), diff: painted ? diff / painted : 0, ms: Math.round(ms), loop, shownAtRest };
+}
+stage.remove();
+
+// Outliers reviewed and kept on purpose (2026-12 review). Their flags show in grey with the reason.
+const ACCEPTED = {
+  back: 'open glyph, drawn smaller by convention', chevron: 'open glyph', close: 'open glyph', plus: 'open glyph',
+  play: 'solid glyph, matches skip', skip: 'matches play', more: 'three dots', edit: 'room below for the writing line',
+  lock: 'open shackle at rest', theme: 'sun rays', share: 'three nodes at the corners', settings: 'gear', globe: 'globe lines',
+};
+
+// ---- Flags: far from the set's median ----
+const vals = Object.values(results);
+const median = (k) => { const s = vals.map((v) => v[k]).sort((a, b) => a - b); return s[s.length >> 1]; };
+const size = (v) => Math.max(v.w, v.h);
+const sizes = vals.map(size).sort((a, b) => a - b), medSize = sizes[sizes.length >> 1];
+const medArea = median('area');
+let flagged = 0;
+for (const tr of rows.children) {
+  const n = tr.dataset.name, v = results[n], flags = [];
+  const off = Math.hypot(v.cx - 12, v.cy - 12);
+  const fp = tr.querySelector('.fp'), oc = tr.querySelector('.oc'), wt = tr.querySelector('.wt'), mo = tr.querySelector('.mo'), df = tr.querySelector('.df');
+  fp.textContent = `${v.w.toFixed(1)}×${v.h.toFixed(1)}`;
+  oc.textContent = off.toFixed(2);
+  wt.textContent = (v.area * 100).toFixed(0) + '%';
+  mo.textContent = v.ms ? `${v.ms}${v.loop ? ' loop' : ''}` : '—';
+  df.textContent = (v.diff * 100).toFixed(0) + '%';
+  if (size(v) < medSize - 2.5) { flags.push(`small (${size(v).toFixed(1)} vs ${medSize.toFixed(1)})`); fp.classList.add('flag'); }
+  if (size(v) > medSize + 2) { flags.push(`large (${size(v).toFixed(1)} vs ${medSize.toFixed(1)})`); fp.classList.add('flag'); }
+  if (off > 1) { flags.push(`off-center by ${off.toFixed(1)}`); oc.classList.add('flag'); }
+  if (v.area > medArea * 1.6) { flags.push('heavy'); wt.classList.add('flag'); }
+  if (v.area < medArea * 0.55) { flags.push('light'); wt.classList.add('flag'); }
+  if (!v.loop && v.ms > 900) { flags.push(`slow motion (${v.ms} ms)`); mo.classList.add('flag'); }
+  if (!v.ms) { flags.push('no motion found'); mo.classList.add('flag'); }
+  // Busy loops (send, spinner…) settle to their rest look by design; check/alert are measured shown
+  if (v.diff < 0.03 && !nudges(n) && !v.loop && !v.shownAtRest) { flags.push('rest and on look alike'); df.classList.add('flag'); }
+  const cell = tr.querySelector('.flags');
+  cell.textContent = flags.join(' · ') + (flags.length && ACCEPTED[n] ? ` (accepted: ${ACCEPTED[n]})` : '');
+  const open = flags.length && !ACCEPTED[n];
+  if (flags.length && ACCEPTED[n]) { cell.classList.add('ok'); tr.querySelectorAll('td.m.flag').forEach((td) => td.classList.add('ok')); }
+  tr.dataset.flagged = open ? '1' : '';
+  if (open) flagged++;
+}
+document.getElementById('summary').innerHTML = `${icons.length} icons · median footprint ${medSize.toFixed(1)} units · median weight ${(medArea * 100).toFixed(0)}% · <b>${flagged} flagged</b> (${Object.keys(ACCEPTED).length} accepted outliers not counted)`;
+window.__review = results;
+
+// Freeze mid-motion cells last (after measuring, which reuses the shared stylesheets)
+for (const td of document.querySelectorAll('td.mid')) {
+  const el = td.firstElementChild;
+  await startMotion(el, el.localName.slice(4));
+}
+
+document.getElementById('only-flagged').addEventListener('change', (e) => {
+  for (const tr of rows.children) tr.classList.toggle('hide', e.target.checked && !tr.dataset.flagged);
+});
+document.getElementById('grid').addEventListener('change', (e) => {
+  for (const el of document.querySelectorAll('.grid24')) el.style.outline = e.target.checked ? '' : 'none';
+});
+document.title = 'Icon review sheet';
+window.__ready = true;
+</script>
+</body>
+</html>

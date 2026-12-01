@@ -18,11 +18,11 @@ export class AniSparkle extends AnimatedIcon {
   static action = true;
 
   static svg =
-    '<path class="s" part="shape" d="M10 4c.6 4.2 2.4 6.4 6.5 7-4.1.6-5.9 2.8-6.5 7-.6-4.2-2.4-6.4-6.5-7 4.1-.6 5.9-2.8 6.5-7Z"/>' +
-    '<path class="m" part="detail" d="M18 3v4M16 5h4"/><path class="m" part="detail" d="M19 16v2M18 17h2"/>';
+    '<path class="s" part="shape" d="M10 5.5c.6 4.2 2.4 6.4 6.5 7-4.1.6-5.9 2.8-6.5 7-.6-4.2-2.4-6.4-6.5-7 4.1-.6 5.9-2.8 6.5-7Z"/>' +
+    '<path class="m" part="detail" d="M18 4.5v4M16 6.5h4"/><path class="m" part="detail" d="M19 17.5v2M18 18.5h2"/>';
 
   static styles = `
-.s{transform-origin:10px 11px;transition:transform calc(.3s / var(--_speed)) cubic-bezier(.3,1.5,.5,1)}
+.s{transform-origin:10px 12.5px;transition:transform calc(.3s / var(--_speed)) cubic-bezier(.3,1.5,.5,1)}
 button:focus-visible .s{transform:rotate(15deg) scale(1.08)}
 @media (hover:hover){button:hover .s{transform:rotate(15deg) scale(1.08)}}
 /* Generating (names via a variable so reduced motion can swap in a gentle pulse) */

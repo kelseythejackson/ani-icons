@@ -15,12 +15,12 @@ export class AniBell extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<g class="b"><path class="body" part="shape" d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16Z"/>' +
-    '<path class="c" part="detail" d="M10 20.5a2 2 0 0 0 4 0"/></g>';
+    '<g class="b"><path class="body" part="shape" d="M18 15v-5a6 6 0 0 0-12 0v5l-2 2h16Z"/>' +
+    '<path class="c" part="detail" d="M10 19.5a2 2 0 0 0 4 0"/></g>';
 
   static styles = `
 /* Pivot at the bell's crown (12,4) in viewBox units */
-.b,.c{transform-box:view-box;transform-origin:12px 4px}
+.b,.c{transform-box:view-box;transform-origin:12px 3px}
 .body,.c{transition:calc(.2s / var(--_speed))}
 /* transparent, not the base fill:none: none → color can't interpolate, so the fill would snap */
 .body{fill:transparent}
