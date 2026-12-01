@@ -11,7 +11,7 @@
  * Pattern follows the Vue docs' "Web Components and TypeScript" guide.
  */
 import type { EmitFn, HTMLAttributes, PublicProps } from 'vue';
-import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger } from './index';
+import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger, AniUpload, AniShare, AniUndo, AniPin, AniLock, AniFilter, AniTheme, AniStar, AniPlus, AniVolume, AniSettings, AniEdit, AniExternal, AniLogout, AniCart, AniFullscreen, AniMore, AniMic, AniFolder, AniThumbs, AniCode, AniComment, AniLink, AniAttach, AniClose, AniInfo, AniSort, AniLocation, AniCalendar, AniCamera, AniMail, AniSidebar, AniFlag, AniRepeat, AniWifi, AniSparkle, AniHome, AniGlobe, AniClock, AniSkip, AniShield, AniRocket } from './index';
 
 /**
  * Booleans: once the element is defined, Vue sets the `active` property, so
@@ -89,6 +89,48 @@ declare module 'vue' {
     'ani-bookmark': DefineCustomElement<AniBookmark, AniToggleIconVueProps, AniToggleIconEvents>;
     'ani-send': DefineCustomElement<AniSend, AniToggleIconVueProps, AniToggleIconEvents>;
     'ani-back': DefineCustomElement<AniBack, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-upload': DefineCustomElement<AniUpload, AniToggleIconVueProps & { done?: BoolProp }, AniToggleIconEvents>;
+    'ani-share': DefineCustomElement<AniShare, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-undo': DefineCustomElement<AniUndo, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-pin': DefineCustomElement<AniPin, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-lock': DefineCustomElement<AniLock, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-filter': DefineCustomElement<AniFilter, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-theme': DefineCustomElement<AniTheme, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-star': DefineCustomElement<AniStar, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-plus': DefineCustomElement<AniPlus, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-volume': DefineCustomElement<AniVolume, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-settings': DefineCustomElement<AniSettings, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-edit': DefineCustomElement<AniEdit, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-external': DefineCustomElement<AniExternal, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-logout': DefineCustomElement<AniLogout, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-cart': DefineCustomElement<AniCart, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-fullscreen': DefineCustomElement<AniFullscreen, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-more': DefineCustomElement<AniMore, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-mic': DefineCustomElement<AniMic, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-folder': DefineCustomElement<AniFolder, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-thumbs': DefineCustomElement<AniThumbs, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-code': DefineCustomElement<AniCode, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-comment': DefineCustomElement<AniComment, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-link': DefineCustomElement<AniLink, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-attach': DefineCustomElement<AniAttach, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-close': DefineCustomElement<AniClose, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-info': DefineCustomElement<AniInfo, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-sort': DefineCustomElement<AniSort, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-location': DefineCustomElement<AniLocation, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-calendar': DefineCustomElement<AniCalendar, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-camera': DefineCustomElement<AniCamera, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-mail': DefineCustomElement<AniMail, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-sidebar': DefineCustomElement<AniSidebar, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-flag': DefineCustomElement<AniFlag, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-repeat': DefineCustomElement<AniRepeat, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-wifi': DefineCustomElement<AniWifi, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-sparkle': DefineCustomElement<AniSparkle, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-home': DefineCustomElement<AniHome, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-globe': DefineCustomElement<AniGlobe, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-clock': DefineCustomElement<AniClock, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-skip': DefineCustomElement<AniSkip, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-shield': DefineCustomElement<AniShield, AniToggleIconVueProps, AniToggleIconEvents>;
+    'ani-rocket': DefineCustomElement<AniRocket, AniToggleIconVueProps, AniToggleIconEvents>;
     'ani-search': DefineCustomElement<AniSearch, AniToggleIconVueProps, AniToggleIconEvents>;
     'ani-eye': DefineCustomElement<AniEye, AniToggleIconVueProps, AniToggleIconEvents>;
     // camelCase: vue-tsc normalizes the template's active-label to activeLabel (Vue still sets the attribute)

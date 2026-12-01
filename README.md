@@ -1,6 +1,6 @@
 # ani-icons
 
-Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 1.8 KB gzipped**) is downloaded once, then each icon adds **at most 640 B**. The one exception is `<ani-copy>` (under 0.85 KB), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All eighteen icons together come to about 5.7 KB.
+Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 1.8 KB gzipped**) is downloaded once, then each icon adds **at most 640 B**. The one exception is `<ani-copy>` (under 0.85 KB), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 11.5 KB.
 
 ```html
 <script type="module">import 'ani-icons/heart';</script>
@@ -110,7 +110,7 @@ import 'ani-icons/playback';
 
 ### Async states: pending, success, error
 
-The action icons (copy, download, refresh, send, trash) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 1.9 KB gzipped, only on pages that use it):
+The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 1.9 KB gzipped, only on pages that use it):
 
 ```js
 import 'ani-icons/status';
@@ -128,7 +128,7 @@ sendIcon.addEventListener('ani-toggle', async () => {
 | State | Looks like | Announced (default) |
 | --- | --- | --- |
 | `pending` | The icon's own busy motion: download drops, refresh spins, send flies, trash holds its lid open. Repeat clicks are ignored | "Sending…", "Downloading…" (politely) |
-| `success` | A check: download's and copy's own, or one that draws in while the glyph shrinks away (refresh, send, trash) | "Sent", "Downloaded" (copy says "Copied" itself) |
+| `success` | A check: download's, upload's and copy's own, or one that draws in while the glyph shrinks away (cart, comment, link, location, refresh, rocket, send, share, sparkle, trash) | "Sent", "Downloaded" (copy says "Copied" itself) |
 | `error` | A short shake in `--ani-error-color` (default `#d92d20`) | "Couldn't send" (assertively) |
 
 - **`el.track(work, opts)`** takes a promise or a function. It sets `pending`, then `success` or `error`, and returns to rest after `reset` ms (default 2000; `false` keeps the final state). It returns the same promise, so errors still reach your code. A newer call takes over from an older one.
@@ -352,16 +352,58 @@ Notes:
 | `<ani-search>` | click | `<button aria-expanded>`, label "Search" | Magnifier morphs into × ([docs](docs/icons/search.md)) |
 | `<ani-eye>` | click | `<button aria-pressed>`, label "Show password" | Slashed eye while hidden; opens and the slash retracts when shown ([docs](docs/icons/eye.md)) |
 | `<ani-bell>` | click | `<button aria-pressed>`, label "Notifications" | Rings and fills when on; `--ani-active-color` ([docs](docs/icons/bell.md)) |
+| `<ani-upload>` | click | `<button>`, label "Upload", no pressed state | Arrow rises out of the tray while `active`; check when `done` ([docs](docs/icons/upload.md)) |
+| `<ani-share>` | click | `<button>`, label "Share", no pressed state | Links draw out and the nodes pop while `active` ([docs](docs/icons/share.md)) |
+| `<ani-undo>` | click | `<button>`, label "Undo", no pressed state | Swings back on hover/press; flips in RTL; `--ani-nudge` for use inside your own button ([docs](docs/icons/undo.md)) |
+| `<ani-pin>` | click | `<button aria-pressed>`, label "Pin" | Drops in, presses down and fills; `--ani-active-color` ([docs](docs/icons/pin.md)) |
+| `<ani-lock>` | click | `<button aria-pressed>`, label "Lock" | Shackle drops shut with a bounce; lifts when unlocked ([docs](docs/icons/lock.md)) |
+| `<ani-filter>` | click | `<button aria-pressed>`, label "Filter" | Funnel fills with a small squeeze ([docs](docs/icons/filter.md)) |
+| `<ani-theme>` | click | `<button aria-pressed>`, label "Dark theme" | Sun turns away as a moon turns in; `active` = dark ([docs](docs/icons/theme.md)) |
+| `<ani-star>` | click | `<button aria-pressed>`, label "Favorite" | Fills, twirls one point round and pops ([docs](docs/icons/star.md)) |
+| `<ani-plus>` | click | `<button aria-expanded>`, label "Add" | + spins 135° into × ([docs](docs/icons/plus.md)) |
+| `<ani-volume>` | click | `<button aria-pressed>`, label "Mute" | Waves retract and an × draws in when muted ([docs](docs/icons/volume.md)) |
+| `<ani-settings>` | click | `<button>`, label "Settings", no pressed state | Turns one tooth on hover; spins slowly while `active` ([docs](docs/icons/settings.md)) |
+| `<ani-edit>` | click | `<button>`, label "Edit", no pressed state | Pencil lifts and a stroke draws on hover; `--ani-nudge` for use inside your own button ([docs](docs/icons/edit.md)) |
+| `<ani-external>` | click | `<button>`, label "Open in new tab", no pressed state | Arrow lifts out of the box on hover; `--ani-nudge` for use inside links ([docs](docs/icons/external.md)) |
+| `<ani-logout>` | click | `<button>`, label "Sign out", no pressed state | Arrow slides out through the door on hover; flips in RTL ([docs](docs/icons/logout.md)) |
+| `<ani-cart>` | click | `<button>`, label "Add to cart", no pressed state | Item drops in and the cart bumps while `active` ([docs](docs/icons/cart.md)) |
+| `<ani-fullscreen>` | click | `<button aria-pressed>`, label "Full screen" | Corners turn inward when on ([docs](docs/icons/fullscreen.md)) |
+| `<ani-more>` | click | `<button aria-expanded>`, label "More options" | ⋯ turns to ⋮ as the dots pop ([docs](docs/icons/more.md)) |
+| `<ani-mic>` | click | `<button aria-pressed>`, label "Mute microphone" | A slash draws through when muted ([docs](docs/icons/mic.md)) |
+| `<ani-folder>` | click | `<button aria-expanded>`, label "Folder" | Front panel tips forward and fills when open ([docs](docs/icons/folder.md)) |
+| `<ani-thumbs>` | click | `<button aria-pressed>`, label "Helpful" | Tilts up with a bounce and fills ([docs](docs/icons/thumbs.md)) |
+| `<ani-code>` | click | `<button aria-pressed>`, label "Show code" | Brackets spread and the slash redraws ([docs](docs/icons/code.md)) |
+| `<ani-comment>` | click | `<button>`, label "Comment", no pressed state | Dots bounce like a typing indicator while `active` ([docs](docs/icons/comment.md)) |
+| `<ani-link>` | click | `<button>`, label "Copy link", no pressed state | Halves pull apart and snap together while `active` ([docs](docs/icons/link.md)) |
+| `<ani-attach>` | click | `<button>`, label "Attach file", no pressed state | Paperclip swings on hover; `--ani-nudge` for use inside your own button ([docs](docs/icons/attach.md)) |
+| `<ani-close>` | click | `<button>`, label "Close", no pressed state | × turns a quarter turn on hover, pinches on press ([docs](docs/icons/close.md)) |
+| `<ani-info>` | click | `<button aria-expanded>`, label "More info" | The "i" hops and the circle tints when open ([docs](docs/icons/info.md)) |
+| `<ani-sort>` | click | `<button aria-pressed>`, label "Descending" | Bars swap lengths and the arrow dips; `active` = descending ([docs](docs/icons/sort.md)) |
+| `<ani-location>` | click | `<button>`, label "Use my location", no pressed state | Pin bounces with a pulse ring while `active` ([docs](docs/icons/location.md)) |
+| `<ani-calendar>` | click | `<button aria-expanded>`, label "Choose date" | Rings hop and a picked day pops in when open ([docs](docs/icons/calendar.md)) |
+| `<ani-camera>` | click | `<button>`, label "Take photo", no pressed state | Lens zooms on hover; the shutter snaps on press ([docs](docs/icons/camera.md)) |
+| `<ani-mail>` | click | `<button>`, label "Email", no pressed state | Flap flips open on hover; `--ani-nudge` for use inside links ([docs](docs/icons/mail.md)) |
+| `<ani-sidebar>` | click | `<button aria-expanded>`, label "Sidebar" | Divider slides out and the panel tints; mirrors in RTL ([docs](docs/icons/sidebar.md)) |
+| `<ani-flag>` | click | `<button aria-pressed>`, label "Flag" | Waves and fills when flagged ([docs](docs/icons/flag.md)) |
+| `<ani-repeat>` | click | `<button aria-pressed>`, label "Repeat" | Arrows turn half a turn; color shows the state ([docs](docs/icons/repeat.md)) |
+| `<ani-wifi>` | manual | `role="img"`, label "Wi-Fi" | Arcs light up inside out while `active` (connecting) ([docs](docs/icons/wifi.md)) |
+| `<ani-sparkle>` | click | `<button>`, label "Generate", no pressed state | Twinkles while `active` (generating) ([docs](docs/icons/sparkle.md)) |
+| `<ani-home>` | click | `<button>`, label "Home", no pressed state | Door swings open on hover; `--ani-nudge` for nav links ([docs](docs/icons/home.md)) |
+| `<ani-globe>` | click | `<button aria-expanded>`, label "Language" | Meridian sweeps round when opened ([docs](docs/icons/globe.md)) |
+| `<ani-clock>` | manual | `role="img"`, label "Scheduled" | Minute hand sweeps while `active` (waiting) ([docs](docs/icons/clock.md)) |
+| `<ani-skip>` | click | `<button>`, label "Next", no pressed state | Triangle nudges toward the bar on hover ([docs](docs/icons/skip.md)) |
+| `<ani-shield>` | click | `<button aria-pressed>`, label "Protection" | Check draws in and the shield pulses when on ([docs](docs/icons/shield.md)) |
+| `<ani-rocket>` | click | `<button>`, label "Deploy", no pressed state | Flame lights and it shakes while `active` (deploying) ([docs](docs/icons/rocket.md)) |
 
 Each icon links to its own page in `docs/icons/`. Use `docs/ICON_TEMPLATE.md` when adding one.
 
 ## Accessibility
 
 - **Interactive icons are real `<button>`s** inside the shadow root: native Enter and Space, focus, and `disabled`. `delegatesFocus` means `el.focus()` works.
-- **State** is exposed with `aria-pressed` (heart, bell, bookmark, eye) or `aria-expanded` (menu, chevron, search). Labels stay constant, so screen readers announce "Menu, collapsed/expanded". Play/pause is the exception: like most media players, it swaps its label between "Play" and "Pause" instead. Copy, trash, download, refresh, send and back are plain action buttons with no state.
+- **State** is exposed with `aria-pressed` (heart, bell, bookmark, eye, pin, lock, filter, theme, star, volume, fullscreen, mic, thumbs, code, sort, flag, repeat, shield) or `aria-expanded` (menu, chevron, search, plus, more, folder, info, calendar, sidebar, globe). Labels stay constant, so screen readers announce "Menu, collapsed/expanded". Play/pause is the exception: like most media players, it swaps its label between "Play" and "Pause" instead. Copy, trash, download, upload, refresh, send, share, settings, edit, cart, comment, link, attach, location, camera, close, mail, sparkle, rocket, home, skip, external, logout, back and undo are plain action buttons with no state.
 - **Focus ring** uses `:focus-visible` (keyboard only), and you can theme it.
 - **Non-interactive icons** get `role="img"` and a label, or `aria-hidden` when `label=""`. The spinner and checkmark are polite live regions (`role="status"`); the alert is assertive (`role="alert"`). The progress ring is a `role="progressbar"`.
-- **Reduced motion:** under `prefers-reduced-motion: reduce`, the spinner stops rotating and softly fades instead, the heart and bell fill without pulsing or swinging, the checkmark appears fully drawn, play/pause swaps instantly, the chevron switches direction without rotating, copy swaps to the check instantly, the alert appears without shaking, the progress ring jumps between values, the trash lid opens and shuts without easing, a downloading arrow pulses in place instead of dropping, refresh pulses instead of spinning, the bookmark fills instantly, a sending plane pulses instead of flying, the back arrow shifts without overshoot, search swaps to × instantly, the eye swaps between slashed and open instantly, and the menu swaps instantly. Force it per instance with `motion="reduce"`, or opt out with `motion="full"`.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, the spinner stops rotating and softly fades instead, the heart and bell fill without pulsing or swinging, the checkmark appears fully drawn, play/pause swaps instantly, the chevron switches direction without rotating, copy swaps to the check instantly, the alert appears without shaking, the progress ring jumps between values, the trash lid opens and shuts without easing, a downloading arrow pulses in place instead of dropping, refresh pulses instead of spinning, the bookmark fills instantly, a sending plane pulses instead of flying, the back arrow shifts without overshoot, an uploading arrow and a sharing icon pulse in place, the undo arrow turns without overshoot, the pin and filter fill instantly, the lock's shackle moves instantly, the theme icon cross-fades between sun and moon, the star fills without twirling, plus swaps to × instantly, the volume icon swaps between waves and × instantly, a working gear pulses instead of spinning, the edit stroke appears without easing, the external and logout arrows move without overshoot, an adding cart pulses instead of catching an item, the full screen corners and the ⋯ / ⋮ swap instantly, the mic's slash appears instantly, the folder opens and the thumbs up fills instantly, the code brackets move without the slash redrawing, posting comments and copying links pulse instead of moving, the paperclip turns without overshoot, the close × and the camera lens move without easing, the info "i" doesn't hop, the sort bars and the picked calendar day change instantly, a locating pin dims instead of bouncing, the mail flap opens without easing, the sidebar and flag switch instantly, repeat changes only its color, the Wi-Fi arcs pulse together, a generating sparkle pulses instead of twinkling, the home door and the skip triangle move without easing, the globe doesn't turn, the clock's minute hand pulses instead of turning, the shield's check appears instantly, a deploying rocket pulses instead of shaking, search swaps to × instantly, the eye swaps between slashed and open instantly, and the menu swaps instantly. Force it per instance with `motion="reduce"`, or opt out with `motion="full"`.
 - **Forced colors** (Windows High Contrast): strokes switch to `CanvasText`.
 
 ## Framework usage
@@ -528,9 +570,13 @@ define('ani-star', AniStar);
 
 Checklist for a new icon:
 1. Add `src/icons/<name>.js` and export it from `src/index.js`.
-2. Add a `./<name>` entry to `package.json#exports`, and the class and tag to `types/index.d.ts`.
-3. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table above.
-4. Run `npm run build && npm run size`.
+2. Add a `./<name>` entry to `package.json#exports`; the class and tag to `types/index.d.ts`; the tag to `types/react.d.ts`, `types/vue.d.ts` and `types/svelte.d.ts`; and the tag to the Angular directive's selector in `angular/src/lib/icons.ts`.
+3. Add it to `meta.json` (kind, category, keywords).
+4. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table above.
+5. Add it to the Ink theme's icon lists in `themes/ink.css` (plus the paper-fill list if it has a closed outline, and a tilt).
+6. Add its playground states and motion-strip entry to `site/src/data/icons.ts` (the site build fails without them), and its name to the lists in `tests/core.html`, `tests/export.html` and `tests/lottie.html`.
+7. If it's an action with a busy state, add it to `ICONS` in `src/status.js`. If its hover motion has an outside switch, drive it with `--ani-nudge` (the playback and export modules detect it). If its motion is shown by something other than `active`, add it to `ON` in `src/motion.js`.
+8. Run `npm run build && npm run size && npm run check:meta && npm test`. Measure size only after step 1: once `src/index.js` imports an icon, the build moves its code into a shared chunk, which adds about 25 B.
 
 Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, keyframes prefixed `ani-`. Durations are always `calc(<base> / var(--_speed))`. Every motion has a `reduced()` alternative.
 
@@ -551,7 +597,7 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 
 | Page | Covers |
 | --- | --- |
-| `tests/core.html` | all 18 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
+| `tests/core.html` | all 60 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
 | `tests/playback.html` | hover (incl. `target` and keyboard focus), in-view, loop, `play()`, reduced motion, mode switching |
 | `tests/status.html` | `track()` and the `status` attribute on every action icon: busy motion, checks, errors, announcements, ignored clicks, superseded calls |
 | `tests/ssr.html` | server markup matches the client for every icon; renders with JavaScript off; hydrates in place (no shift, no replay) |

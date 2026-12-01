@@ -62,9 +62,9 @@ You can also import the directives one by one: `AniToggleIconDirective`, `AniPla
 | `label` | `string \| null` | `null` (icon default) | Accessible name. `''` makes a non-interactive icon decorative |
 | `motion` | `'reduce' \| 'full' \| null` | `null` (follow OS) | Override reduced motion for this instance |
 
-### `<ani-heart>`, `<ani-menu>`, `<ani-bell>`, `<ani-check>`, `<ani-alert>`, `<ani-trash>`, `<ani-refresh>`, `<ani-bookmark>`, `<ani-send>`, `<ani-back>`, `<ani-search>`, `<ani-eye>`: `AniToggleIconDirective`
+### `<ani-heart>`, `<ani-menu>`, `<ani-bell>`, `<ani-check>`, `<ani-alert>`, `<ani-trash>`, `<ani-refresh>`, `<ani-bookmark>`, `<ani-send>`, `<ani-back>`, `<ani-search>`, `<ani-eye>`, `<ani-share>`, `<ani-undo>`, `<ani-pin>`, `<ani-lock>`, `<ani-filter>`, `<ani-theme>`, `<ani-star>`, `<ani-plus>`, `<ani-volume>`, `<ani-settings>`, `<ani-edit>`, `<ani-external>`, `<ani-logout>`, `<ani-cart>`, `<ani-fullscreen>`, `<ani-more>`, `<ani-mic>`, `<ani-folder>`, `<ani-thumbs>`, `<ani-code>`, `<ani-comment>`, `<ani-link>`, `<ani-attach>`, `<ani-close>`, `<ani-info>`, `<ani-sort>`, `<ani-location>`, `<ani-calendar>`, `<ani-camera>`, `<ani-mail>`, `<ani-sidebar>`, `<ani-flag>`, `<ani-repeat>`, `<ani-wifi>`, `<ani-sparkle>`, `<ani-home>`, `<ani-globe>`, `<ani-clock>`, `<ani-skip>`, `<ani-shield>`, `<ani-rocket>`: `AniToggleIconDirective`
 
-For `<ani-trash>`, `<ani-refresh>` and `<ani-send>`, `(aniToggle)` fires on every click (delete, refresh or send there) and clicks don't change `active`. On the trash it holds the lid open (`[active]="dragOver()"`); on refresh it means syncing and on send it means sending (`[active]="busy()"`). `<ani-back>` just emits `(aniToggle)`: navigate there.
+For `<ani-trash>`, `<ani-refresh>`, `<ani-send>`, `<ani-share>`, `<ani-settings>`, `<ani-cart>`, `<ani-comment>`, `<ani-link>`, `<ani-location>`, `<ani-sparkle>` and `<ani-rocket>`, `(aniToggle)` fires on every click (delete, refresh or send there) and clicks don't change `active`. On the trash it holds the lid open (`[active]="dragOver()"`); on refresh it means syncing and on send it means sending (`[active]="busy()"`). `<ani-back>`, `<ani-undo>`, `<ani-edit>`, `<ani-external>`, `<ani-logout>`, `<ani-attach>`, `<ani-close>`, `<ani-camera>`, `<ani-mail>`, `<ani-home>` and `<ani-skip>` just emit `(aniToggle)`: act there.
 
 | Input / output | Type | Description |
 | --- | --- | --- |
@@ -129,9 +129,9 @@ All-icon inputs, plus:
 <ani-progress [value]="uploaded()" label="Uploading report.pdf"></ani-progress>
 ```
 
-### `<ani-download>`: `AniDownloadDirective`
+### `<ani-download>`, `<ani-upload>`: `AniDownloadDirective`
 
-Everything from `AniToggleIconDirective`, where `active` means downloading, plus the following. `(aniToggle)` fires on every click (start the download there), and clicks don't change `active` or `done`.
+Everything from `AniToggleIconDirective`, where `active` means downloading (or uploading), plus the following. `(aniToggle)` fires on every click (start the download there), and clicks don't change `active` or `done`.
 
 | Input | Type | Description |
 | --- | --- | --- |

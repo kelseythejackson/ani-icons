@@ -99,6 +99,174 @@
       "types": "./types/index.d.ts",
       "default": "./dist/icons/eye.js"
     },
+    "./upload": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/upload.js"
+    },
+    "./share": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/share.js"
+    },
+    "./undo": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/undo.js"
+    },
+    "./pin": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/pin.js"
+    },
+    "./lock": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/lock.js"
+    },
+    "./filter": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/filter.js"
+    },
+    "./theme": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/theme.js"
+    },
+    "./star": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/star.js"
+    },
+    "./plus": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/plus.js"
+    },
+    "./volume": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/volume.js"
+    },
+    "./settings": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/settings.js"
+    },
+    "./edit": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/edit.js"
+    },
+    "./external": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/external.js"
+    },
+    "./logout": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/logout.js"
+    },
+    "./cart": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/cart.js"
+    },
+    "./fullscreen": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/fullscreen.js"
+    },
+    "./more": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/more.js"
+    },
+    "./mic": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/mic.js"
+    },
+    "./folder": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/folder.js"
+    },
+    "./thumbs": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/thumbs.js"
+    },
+    "./code": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/code.js"
+    },
+    "./comment": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/comment.js"
+    },
+    "./link": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/link.js"
+    },
+    "./attach": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/attach.js"
+    },
+    "./close": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/close.js"
+    },
+    "./info": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/info.js"
+    },
+    "./sort": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/sort.js"
+    },
+    "./location": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/location.js"
+    },
+    "./calendar": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/calendar.js"
+    },
+    "./camera": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/camera.js"
+    },
+    "./mail": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/mail.js"
+    },
+    "./sidebar": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/sidebar.js"
+    },
+    "./flag": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/flag.js"
+    },
+    "./repeat": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/repeat.js"
+    },
+    "./wifi": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/wifi.js"
+    },
+    "./sparkle": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/sparkle.js"
+    },
+    "./home": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/home.js"
+    },
+    "./globe": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/globe.js"
+    },
+    "./clock": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/clock.js"
+    },
+    "./skip": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/skip.js"
+    },
+    "./shield": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/shield.js"
+    },
+    "./rocket": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/icons/rocket.js"
+    },
     "./base": {
       "types": "./types/index.d.ts",
       "default": "./dist/base.js"

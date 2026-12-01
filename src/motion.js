@@ -3,8 +3,10 @@
  * for each icon, and how long a motion that just started will take.
  */
 
-// The state that shows the motion, for icons where that isn't `active`
-export const ON = { 'ANI-DOWNLOAD': 'done', 'ANI-BACK': '--ani-nudge', 'ANI-PROGRESS': 'value' };
+// The state that shows the motion, for icons where that isn't `active`. Icons whose styles
+// read --ani-nudge (back, undo, edit, external, logout: hover motions with an outside switch)
+// are found by that, so they needn't be listed.
+export const ON = { 'ANI-DOWNLOAD': 'done', 'ANI-UPLOAD': 'done', 'ANI-PROGRESS': 'value' };
 // Hidden at rest: in-view reveals them, and exported animations start on their shown state
 export const REVEAL = ['ANI-CHECK', 'ANI-ALERT'];
 // Live state rather than a motion to replay (playback ignores them)
@@ -12,7 +14,7 @@ export const LIVE = ['ANI-SPINNER', 'ANI-PROGRESS'];
 
 /** Switch the icon's visual state on or off. */
 export function set(el, on) {
-  const k = ON[el.tagName] || 'active';
+  const k = ON[el.tagName] || (el.constructor.styles.includes('--ani-nudge') ? '--ani-nudge' : 'active');
   if (k == 'value') el.setAttribute(k, on ? '100' : '0');
   else if (k[0] == '-') on ? el.style.setProperty(k, '1') : el.style.removeProperty(k);
   else el.toggleAttribute(k, !!on);

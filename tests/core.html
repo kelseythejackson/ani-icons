@@ -24,8 +24,8 @@
 <script type="module">
   // Platform features, rendering, styling API, accessibility and the Ink theme, in each engine.
   import '../dist/index.js';
-  const names = ['spinner','heart','menu','bell','check','play','chevron','copy','alert','progress','trash','download','refresh','bookmark','send','back','search','eye'];
-  const onSet = new Set(['heart','menu','bell','check','play','chevron','alert','bookmark','search','eye','copy']);
+  const names = ['spinner','heart','menu','bell','check','play','chevron','copy','alert','progress','trash','download','refresh','bookmark','send','back','search','eye','upload','share','undo','pin','lock','filter','theme','star','plus','volume','settings','edit','external','logout','cart','fullscreen','more','mic','folder','thumbs','code','comment','link','attach','close','info','sort','location','calendar','camera','mail','sidebar','flag','repeat','wifi','sparkle','home','globe','clock','skip','shield','rocket'];
+  const onSet = new Set(['heart','menu','bell','check','play','chevron','alert','bookmark','search','eye','copy','pin','lock','filter','theme','star','plus','volume','settings','fullscreen','more','mic','cart','folder','thumbs','code','comment','link','info','sort','location','calendar','sidebar','flag','repeat','wifi','sparkle','globe','clock','shield','rocket']);
   const fill = (id, on) => document.getElementById(id).innerHTML = names.map((n) =>
     `<ani-${n} trigger="manual" label=""${n === 'progress' ? ` value="${on ? 70 : 30}"` : ''}${on && onSet.has(n) ? ' active' : ''}${on && n === 'download' ? ' done' : ''}${n === 'copy' ? ' duration="600000"' : ''}></ani-${n}>`).join('');
   fill('rest', false); fill('on', true);
@@ -50,7 +50,12 @@
   document.querySelectorAll('ani-spinner').forEach((s) => s.setAttribute('paused', ''));
 
   // ---- Platform features ----
-  check('custom elements: all 18 defined', () => { const got = names.filter((n) => customElements.get('ani-' + n)).length; return { ok: got === 18, got }; });
+  // The base class styles its wrapper as .w ({all:unset}…): an icon class named w would inherit that
+  check('no icon reuses the wrapper class (w)', () => { const bad = names.filter((n) => /class="(?:[^"]* )?w[ "]/.test(customElements.get('ani-' + n).svg)); return { ok: !bad.length, got: bad.join(', ') || 'none' }; });
+  // A stroke wider than its circle (r < 1 with the 2-unit stroke) draws solid on screen but with a hole when
+  // rendered as an image (the PNG/GIF/video exports): dots must be filled circles
+  check('no dot drawn as a tiny stroked circle (r < 1)', () => { const bad = names.filter((n) => /<circle[^>]* r="0?\.\d+"/.test(customElements.get('ani-' + n).svg)); return { ok: !bad.length, got: bad.join(', ') || 'none' }; });
+  check(`custom elements: all ${names.length} defined`, () => { const got = names.filter((n) => customElements.get('ani-' + n)).length; return { ok: got === names.length, got }; });
   check('constructable stylesheets adopted', () => { const got = document.querySelector('#rest ani-heart').shadowRoot.adoptedStyleSheets.length; return { ok: got === 1, got }; });
 
   // ---- Menu: separate translate/rotate properties, two-step timing ----

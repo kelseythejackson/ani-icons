@@ -42,7 +42,18 @@ const STATIC = {
   check: [['', { active: '' }]], // hidden at rest
   alert: [['', { active: '' }]],
   download: [['', {}], ['-done', { done: '' }]],
+  upload: [['', {}], ['-done', { done: '' }]],
   back: [['', {}]],
+  undo: [['', {}]],
+  edit: [['', {}]],
+  external: [['', {}]],
+  logout: [['', {}]],
+  attach: [['', {}]],
+  close: [['', {}]],
+  camera: [['', {}]],
+  mail: [['', {}]],
+  home: [['', {}]],
+  skip: [['', {}]],
   spinner: [['', {}]],
   progress: [['', { value: '65' }]],
 };

@@ -10,7 +10,7 @@
  * listen for `ani-toggle` with a ref (see README → Framework usage).
  */
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
-import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger } from './index';
+import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger, AniUpload, AniShare, AniUndo, AniPin, AniLock, AniFilter, AniTheme, AniStar, AniPlus, AniVolume, AniSettings, AniEdit, AniExternal, AniLogout, AniCart, AniFullscreen, AniMore, AniMic, AniFolder, AniThumbs, AniCode, AniComment, AniLink, AniAttach, AniClose, AniInfo, AniSort, AniLocation, AniCalendar, AniCamera, AniMail, AniSidebar, AniFlag, AniRepeat, AniWifi, AniSparkle, AniHome, AniGlobe, AniClock, AniSkip, AniShield, AniRocket } from './index';
 
 /** React 19 takes real booleans; React 18 needs '' (present) or undefined (absent). */
 type BoolAttr = boolean | '';
@@ -75,6 +75,48 @@ declare module 'react' {
       'ani-send': AniToggleIconProps<AniSend>;
       /** Every click fires `ani-toggle`: navigate there. Flips in RTL. */
       'ani-back': AniToggleIconProps<AniBack>;
+      'ani-upload': AniToggleIconProps<AniUpload> & { done?: BoolAttr };
+      'ani-share': AniToggleIconProps<AniShare>;
+      'ani-undo': AniToggleIconProps<AniUndo>;
+      'ani-pin': AniToggleIconProps<AniPin>;
+      'ani-lock': AniToggleIconProps<AniLock>;
+      'ani-filter': AniToggleIconProps<AniFilter>;
+      'ani-theme': AniToggleIconProps<AniTheme>;
+      'ani-star': AniToggleIconProps<AniStar>;
+      'ani-plus': AniToggleIconProps<AniPlus>;
+      'ani-volume': AniToggleIconProps<AniVolume>;
+      'ani-settings': AniToggleIconProps<AniSettings>;
+      'ani-edit': AniToggleIconProps<AniEdit>;
+      'ani-external': AniToggleIconProps<AniExternal>;
+      'ani-logout': AniToggleIconProps<AniLogout>;
+      'ani-cart': AniToggleIconProps<AniCart>;
+      'ani-fullscreen': AniToggleIconProps<AniFullscreen>;
+      'ani-more': AniToggleIconProps<AniMore>;
+      'ani-mic': AniToggleIconProps<AniMic>;
+      'ani-folder': AniToggleIconProps<AniFolder>;
+      'ani-thumbs': AniToggleIconProps<AniThumbs>;
+      'ani-code': AniToggleIconProps<AniCode>;
+      'ani-comment': AniToggleIconProps<AniComment>;
+      'ani-link': AniToggleIconProps<AniLink>;
+      'ani-attach': AniToggleIconProps<AniAttach>;
+      'ani-close': AniToggleIconProps<AniClose>;
+      'ani-info': AniToggleIconProps<AniInfo>;
+      'ani-sort': AniToggleIconProps<AniSort>;
+      'ani-location': AniToggleIconProps<AniLocation>;
+      'ani-calendar': AniToggleIconProps<AniCalendar>;
+      'ani-camera': AniToggleIconProps<AniCamera>;
+      'ani-mail': AniToggleIconProps<AniMail>;
+      'ani-sidebar': AniToggleIconProps<AniSidebar>;
+      'ani-flag': AniToggleIconProps<AniFlag>;
+      'ani-repeat': AniToggleIconProps<AniRepeat>;
+      'ani-wifi': AniToggleIconProps<AniWifi>;
+      'ani-sparkle': AniToggleIconProps<AniSparkle>;
+      'ani-home': AniToggleIconProps<AniHome>;
+      'ani-globe': AniToggleIconProps<AniGlobe>;
+      'ani-clock': AniToggleIconProps<AniClock>;
+      'ani-skip': AniToggleIconProps<AniSkip>;
+      'ani-shield': AniToggleIconProps<AniShield>;
+      'ani-rocket': AniToggleIconProps<AniRocket>;
       /** `active` = search open (aria-expanded). */
       'ani-search': AniToggleIconProps<AniSearch>;
       /** `active` = password visible (aria-pressed). */
