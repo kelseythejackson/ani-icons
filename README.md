@@ -590,6 +590,7 @@ npm run size     # fails if the shared base exceeds 1780 B or any icon's own cod
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
+npm run dev      # …then open http://localhost:5190/demo/review.html: every icon side by side (sizes, states, mid-motion, Ink) with footprint, centering, weight and timing flagged; review it before each release
 npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see "Static and animated files")
 npm --prefix site run dev   # docs site at http://localhost:4321
 ```

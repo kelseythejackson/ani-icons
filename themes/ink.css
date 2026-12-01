@@ -57,10 +57,10 @@
 :where(.ani-ink, .ani-ink *):where(ani-copy, ani-bookmark, ani-pin, ani-attach, ani-rocket, ani-shield) { --_ink-tilt: 6deg; }
 :where(.ani-ink, .ani-ink *):where(ani-bell) { --_ink-tilt: 7deg; }
 
-/* The paperclip's loops sit close together: a full-size shadow fills the gaps between them,
-   so it gets a slightly thinner line and half the offset */
-:where(.ani-ink, .ani-ink *):where(ani-attach) { --ani-stroke: 1.6; }
-:where(.ani-ink, .ani-ink *):where(ani-attach)::part(svg) {
+/* Close parallel lines (the paperclip's loops, the Wi-Fi arcs): a full-size shadow fills the
+   gaps between them, so these get a slightly thinner line and half the offset */
+:where(.ani-ink, .ani-ink *):where(ani-attach, ani-wifi) { --ani-stroke: 1.6; }
+:where(.ani-ink, .ani-ink *):where(ani-attach, ani-wifi)::part(svg) {
   filter: drop-shadow(calc(var(--ani-size, 24px) * .03) calc(var(--ani-size, 24px) * .035) 0 var(--ani-ink));
 }
 

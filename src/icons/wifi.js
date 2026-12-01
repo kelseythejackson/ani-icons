@@ -13,10 +13,10 @@ export class AniWifi extends AnimatedIcon {
 
   static svg =
     // A filled dot (a stroke wider than the circle leaves a hole when drawn as an image: exports)
-    '<circle part="shape" cx="12" cy="19" r="1.25"/>' +
-    '<path class="a" part="shape" d="M8.5 15.5a5 5 0 0 1 7 0"/>' +
-    '<path class="a" part="shape" d="M5 12a10 10 0 0 1 14 0"/>' +
-    '<path class="a" part="shape" d="M1.5 8.5a15 15 0 0 1 21 0"/>';
+    '<circle part="shape" cx="12" cy="19.5" r="1.25"/>' +
+    '<path class="a" part="shape" d="M8.5 16a5 5 0 0 1 7 0"/>' +
+    '<path class="a" part="shape" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/>' +
+    '<path class="a" part="shape" d="M2.5 9a14 14 0 0 1 19 0"/>';
 
   static styles = `
 circle{fill:currentColor;stroke:none}
