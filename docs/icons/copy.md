@@ -21,6 +21,8 @@ import 'ani-icons/copy';
 | Default label | "Copy" (button), "Copied" (announcement) |
 | Reduced motion | Swaps between sheets and check instantly |
 
+**Async states.** With `ani-icons/status`, `copy.track(navigator.clipboard.writeText(text))` shows the check only once the copy succeeded, and shakes with "Couldn't copy" if it failed. See [Async states](../../README.md#async-states-pending-success-error).
+
 ## Props
 
 Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). For this icon, `active` means **showing "copied"**. Every click sets it on, and it never toggles off on a second click. Icon-specific additions:

@@ -2,6 +2,8 @@
 import 'ani-icons';
 // hover / in-view / loop triggers and play(), used by the homepage and the playground
 import 'ani-icons/playback';
+// pending / success / error for the action icons, used by the playground
+import 'ani-icons/status';
 
 // ---- Search: filters the grid on the homepage, otherwise goes there with ?q= ----
 const input = document.querySelector<HTMLInputElement>('[data-search]');

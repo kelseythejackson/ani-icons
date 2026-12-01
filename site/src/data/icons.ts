@@ -18,9 +18,13 @@ interface Meta {
   options?: { attr: string; values: string[] }[];
   /** Progress gets a value slider instead of presets. */
   valueSlider?: boolean;
+  /** Action icon with async states (ani-icons/status): the playground can simulate a request. */
+  async?: boolean;
 }
 
 const onOff = (off: string, on: string): State[] => [{ label: off, attrs: { active: null } }, { label: on, attrs: { active: '' } }];
+/** Action icons: the async states from ani-icons/status. */
+const statusStates: State[] = ['Rest', 'Pending', 'Success', 'Error'].map((label, i) => ({ label, attrs: { status: i ? label.toLowerCase() : null } }));
 
 const META: Record<string, Meta> = {
   heart: { states: onOff('Rest', 'Liked') },
@@ -31,11 +35,11 @@ const META: Record<string, Meta> = {
   chevron: { states: onOff('Collapsed', 'Expanded'), options: [{ attr: 'direction', values: ['down', 'right'] }] },
   search: { states: onOff('Closed', 'Open') },
   eye: { states: onOff('Hidden', 'Shown') },
-  copy: { states: onOff('Rest', 'Copied') },
-  trash: { states: onOff('Rest', 'Lid open') },
-  download: { states: [{ label: 'Rest', attrs: { active: null, done: null } }, { label: 'Downloading', attrs: { active: '', done: null } }, { label: 'Done', attrs: { active: null, done: '' } }] },
-  refresh: { states: onOff('Rest', 'Spinning') },
-  send: { states: onOff('Rest', 'Sending') },
+  copy: { states: statusStates, async: true },
+  trash: { states: statusStates, async: true },
+  download: { states: statusStates, async: true },
+  refresh: { states: statusStates, async: true },
+  send: { states: statusStates, async: true },
   back: {},
   spinner: { states: [{ label: 'Spinning', attrs: { paused: null } }, { label: 'Paused', attrs: { paused: '' } }] },
   check: { states: onOff('Hidden', 'Success'), show: { active: '' } },

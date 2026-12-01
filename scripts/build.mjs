@@ -7,7 +7,7 @@ import { writeSsrData } from './ssr-data.mjs';
 rmSync('dist', { recursive: true, force: true });
 
 await build({
-  entryPoints: ['src/index.js', 'src/base.js', 'src/playback.js', 'src/export.js', 'src/icons/*.js'],
+  entryPoints: ['src/index.js', 'src/base.js', 'src/playback.js', 'src/status.js', 'src/export.js', 'src/icons/*.js'],
   outdir: 'dist',
   outbase: 'src',
   bundle: true,
@@ -24,7 +24,7 @@ await build({
       b.onLoad({ filter: /src[\\/].*\.js$/ }, async ({ path }) => {
         const { readFile } = await import('node:fs/promises');
         let src = await readFile(path, 'utf8');
-        src = src.replace(/(static styles = `|const BASE_CSS = `)([\s\S]*?)`;/g, (_, head, css) =>
+        src = src.replace(/(static styles = `|const [A-Z_]+_CSS = `)([\s\S]*?)`;/g, (_, head, css) =>
           head + css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '')
           // Never strip the space after `}`: it may close `${host}` before a descendant selector.
           .replace(/\s*([{;,])\s*/g, '$1').replace(/\s+}/g, '}') + '`;');

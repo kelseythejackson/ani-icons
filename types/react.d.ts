@@ -24,6 +24,12 @@ type Base<E extends HTMLElement> = DetailedHTMLProps<HTMLAttributes<E>, E> & {
   label?: string;
   /** Override the OS reduced-motion setting for this instance. */
   motion?: 'reduce' | 'full';
+  /** Action icons (copy, download, refresh, send, trash): async state. Requires ani-icons/status. */
+  status?: 'pending' | 'success' | 'error';
+  /** Announcement overrides for the async states. Requires ani-icons/status. */
+  'pending-label'?: string;
+  'success-label'?: string;
+  'error-label'?: string;
 };
 
 /** Props for the toggle icons (heart, menu, bell). */

@@ -93,7 +93,7 @@ function watch(el, loop) {
 }
 
 // Called by the base class on connect, disconnect and every trigger change.
-AnimatedIcon.h = (el) => {
+function hook(el) {
   teardown.get(el)?.();
   teardown.delete(el);
   running.delete(el); // a run from the old mode finishes on its own; play() now starts fresh
@@ -104,10 +104,14 @@ AnimatedIcon.h = (el) => {
     const undo = mode == 'hover' ? hover(el) : watch(el, mode == 'loop');
     teardown.set(el, () => { undo(); set(el, 0); });
   }
-};
+}
+// Chained, so other add-ons (ani-icons/status) keep theirs
+const prev = AnimatedIcon.h;
+AnimatedIcon.h = (el) => { prev?.(el); hook(el); };
 
 /** Play the motion once. Resolves when the icon is back at rest. No-op on click-mode controls. */
 AnimatedIcon.prototype.play = function () { return play(this); };
 
 // Icons already on the page before this module loaded
-for (const el of document.querySelectorAll('*')) if (el instanceof AnimatedIcon) AnimatedIcon.h(el);
+// Icons already on the page before this module loaded (only this module's hook)
+for (const el of document.querySelectorAll('*')) if (el instanceof AnimatedIcon) hook(el);
