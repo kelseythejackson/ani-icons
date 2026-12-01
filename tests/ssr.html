@@ -5,7 +5,7 @@
 <script type="module">
 // ani-icons/ssr: markup parity with the client, no-JS rendering, and in-place hydration.
 import '../dist/index.js';
-import { renderIcon, tags } from '../dist/ssr.js';
+import { renderIcon, tags, injectShadowRoots } from '../dist/ssr.js';
 const ORIGIN = location.origin;
 const results = [];
 const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
@@ -78,6 +78,20 @@ check('hydration: copy has exactly one live region', hhosts[3].shadowRoot.queryS
 check('hydration: check live region text kept', hhosts[4].shadowRoot.querySelector('.sr').textContent === 'Saved' && hhosts[4].shadowRoot.querySelectorAll('.sr').length === 1, hhosts[4].shadowRoot.querySelector('.sr').textContent);
 hhosts[5].value = 80; await wait(20);
 check('hydration: progress updates after hydrating', hhosts[5]._w.getAttribute('aria-valuenow') === '80', hhosts[5]._w.getAttribute('aria-valuenow'));
+
+// injectShadowRoots: quoted attribute values may hold ">", quotes and "style=" (Astro emits raw ">"
+// in attribute values); the tag must stay whole and only the real style attribute be replaced
+{
+  const value = '<ani-heart label="Like" style="color: red">';
+  const src = `<p><ani-copy size="40" data-code="${value.replace(/"/g, '&quot;')}" style="opacity: .5" label="Copy"></ani-copy></p>`;
+  const out = injectShadowRoots(src);
+  const doc = new DOMParser().parseFromString(out, 'text/html');
+  const el = doc.querySelector('ani-copy');
+  const ok = doc.querySelectorAll('ani-copy').length === 1 && doc.querySelectorAll('template').length === 1
+    && el?.getAttribute('data-code') === value && el?.getAttribute('label') === 'Copy'
+    && el?.getAttribute('style') === 'opacity: .5; --ani-size: 40px;';
+  check('injectShadowRoots: ">", quotes and "style=" inside an attribute value', ok, out.slice(0, 300));
+}
 
 window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
 document.title = 'done';

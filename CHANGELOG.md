@@ -11,7 +11,7 @@ behave differently.
 
 ## [Unreleased]
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-01
 
 First public release.
 
@@ -32,15 +32,21 @@ First public release.
   `aria-expanded`, live-region announcements for status icons, and a designed
   reduced-motion alternative for every icon.
 - Styling API: `--ani-*` custom properties and `::part(svg | wrapper | shape |
-  detail | accent)`.
+  detail | accent)`. Hover-only icons (back, undo, edit, external, logout,
+  attach, close, camera, mail, home, skip) also take `--ani-nudge: 1`, to play
+  their hover motion from your own link or button.
 - Ink theme (`ani-icons/themes/ink.css`), CSS only.
-- TypeScript typings for plain DOM, React (18 and 19), Vue and Svelte.
+- TypeScript typings for plain DOM, React (18 and 19), Vue and Svelte, checked
+  against each framework's own type checker.
+- `ani-icons-angular` (separate package): Angular directives with typed
+  inputs, outputs and two-way binding (`[(active)]`) for every icon, for
+  Angular 17.3 and later.
 - `meta.json`: tag, kind, category and search keywords for every icon.
-- `ani-icons/playback` (optional, ~1.2 KB gzipped): `trigger="hover"` (with an
+- `ani-icons/playback` (optional, ~1.3 KB gzipped): `trigger="hover"` (with an
   optional `target` ancestor selector), `trigger="in-view"`, `trigger="loop"`,
   and `el.play()` on every icon. These modes are presentational (an image,
   never a control or live region) and respect reduced motion.
-- `ani-icons/status` (optional, ~1.9 KB gzipped): `pending` / `success` /
+- `ani-icons/status` (optional, ~2 KB gzipped): `pending` / `success` /
   `error` for the action icons (cart, comment, copy, download, link, location,
   refresh, rocket, send, share, sparkle, trash, upload), via
   `el.track(promise)` or the `status` attribute. Busy motion, a check or a
@@ -68,3 +74,6 @@ First public release.
   leaves a round-cap dot in Chromium (the checkmark showed a dot at rest).
 - `<ani-heart>` and `<ani-bell>`: the fill now fades in and out (~0.2s), as
   documented, instead of switching instantly.
+
+[Unreleased]: https://github.com/kelseythejackson/ani-icons/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/kelseythejackson/ani-icons/releases/tag/v0.1.0

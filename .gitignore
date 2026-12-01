@@ -4,3 +4,5 @@ dist/
 exports/
 tests/types/generated/
 .impeccable/
+tests/ios/out/
+tests/ios/LottieCheck/*.json
