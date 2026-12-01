@@ -25,7 +25,7 @@ type Base<E extends HTMLElement> = HTMLAttributes<E> & {
   label?: string | null;
   /** Override the OS reduced-motion setting for this instance. */
   motion?: 'reduce' | 'full' | null;
-  /** Action icons (copy, download, refresh, send, trash): async state. Requires ani-icons/status. */
+  /** Async state, for the action icons that have one (see ani-icons/status → ICONS: cart, copy, download, send, …). Requires ani-icons/status. */
   status?: 'pending' | 'success' | 'error' | null;
   /** Announcement overrides for the async states. Requires ani-icons/status. */
   'pending-label'?: string | null;
