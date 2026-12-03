@@ -15,8 +15,9 @@ export class AniAlert extends AnimatedIcon {
   static announceWhenActive = true;
 
   static svg =
-    '<path class="tri" part="shape" d="M12 3.5 2.5 20h19Z"/>' +
-    '<path class="ex" part="detail" d="M12 9.5v4.5M12 17.2v.01"/>';
+    '<path class="tri L" d="M12 3.75 3 19.75h18Z"/><path class="tri" part="shape" d="M12 3.75 3 19.75h18Z"/>' +
+    // Bold accent: the "!" (a line and a solid dot)
+    '<path class="ex A" part="accent" d="M12 10.25v2.5"/><circle class="ex F" part="accent" cx="12" cy="16.1" r="1.3"/>';
 
   static styles = `
 /* Hidden at rest, like <ani-check>: it appears when something fails */

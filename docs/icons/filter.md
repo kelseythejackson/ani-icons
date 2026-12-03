@@ -17,7 +17,7 @@ import 'ani-icons/filter';
 | Default trigger | `click` |
 | Animates when | `active` turns on: fills (~0.2s) and squeezes in from the rim (~0.4s). Turning off: the fill fades out. Press: shrinks slightly |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (funnel, which fills). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (funnel, which fills), `accent` (inner triangle). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Filter" |
 | Reduced motion | Fills and empties instantly, no squeeze |
 

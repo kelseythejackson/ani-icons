@@ -161,7 +161,11 @@ export declare class AniProgress extends AnimatedIcon {
 export declare const define: (tag: string, ctor: CustomElementConstructor) => void;
 export declare const reduced: (rules: (host: string) => string) => string;
 
-export type AniToggleEvent = CustomEvent<{ active: boolean }>;
+/**
+ * The `ani-toggle` event. Pass the icon's type to get a typed `currentTarget` where the listener
+ * is on the icon itself (framework event props do this): `AniToggleEvent<AniSend>`.
+ */
+export type AniToggleEvent<T extends EventTarget | null = EventTarget | null> = CustomEvent<{ active: boolean }> & { readonly currentTarget: T };
 
 declare global {
   interface HTMLElementTagNameMap {

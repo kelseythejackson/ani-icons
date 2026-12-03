@@ -9,7 +9,7 @@
   .row { display: flex; flex-wrap: wrap; gap: 16px; padding: 4px 20px 14px; width: 880px; }
   .row > * { --ani-size: 44px; }
   /* outside ::part() styling under test */
-  #p-bell::part(detail) { stroke: rgb(255, 0, 0); }
+  #p-clock::part(detail) { stroke: rgb(255, 0, 0); }
   #p-bm[active]::part(accent) { fill: rgb(255, 215, 0); }
   #custom::part(shape) { fill: rgb(255, 200, 0); }
 </style>
@@ -58,6 +58,17 @@
   check(`custom elements: all ${names.length} defined`, () => { const got = names.filter((n) => customElements.get('ani-' + n)).length; return { ok: got === names.length, got }; });
   check('constructable stylesheets adopted', () => { const got = document.querySelector('#rest ani-heart').shadowRoot.adoptedStyleSheets.length; return { ok: got === 1, got }; });
 
+  // Inline --ani-* variables set by hand survive the icon's own updates. Attributes still win, and
+  // removing one clears the variable it set (it replaced the inline value)
+  const inl = make('<ani-heart style="--ani-size: 40px; --ani-color: rgb(1, 2, 3)"></ani-heart>'); await wait(30);
+  inl.active = true; inl.active = false; await wait(30);
+  check('inline --ani-size and --ani-color survive updates', () => { const w = inl.getBoundingClientRect().width, c = cs(inl).color; return { ok: near(w, 40) && c === 'rgb(1, 2, 3)', got: `${w}px ${c}` }; });
+  inl.setAttribute('size', '20'); await wait(30);
+  const wAttr = inl.getBoundingClientRect().width;
+  inl.removeAttribute('size'); await wait(30);
+  check('size attribute wins over inline --ani-size; removing it clears it', () => { const w = inl.getBoundingClientRect().width; return { ok: near(wAttr, 20) && !near(w, 20) && cs(inl).color === 'rgb(1, 2, 3)', got: `${wAttr}px → ${w}px` }; });
+  inl.remove();
+
   // ---- Menu: separate translate/rotate properties, two-step timing ----
   check('menu active: translate + rotate end state', () => { const t = cs(document.querySelector('#on ani-menu'), '.t'); return { ok: /6px/.test(t.translate) && /45deg/.test(t.rotate), got: `${t.translate} | ${t.rotate}` }; });
   const menu = make('<ani-menu></ani-menu>'); await wait(30);
@@ -67,15 +78,26 @@
   check('menu two-step @88ms: sliding, not rotating', () => { const s = sample(88); return { ok: s.y > 1 && s.y < 5 && Math.abs(s.r) < 0.5, got: s }; });
   check('menu two-step @263ms: slid, rotating', () => { const s = sample(263); return { ok: near(s.y, 6) && s.r > 10 && s.r < 40, got: s }; });
 
-  // ---- Play: clip-path polygon morph ----
-  check('play active: clip-path polygon (pause bars)', () => { const got = cs(document.querySelector('#on ani-play'), '.l').clipPath; return { ok: /polygon/.test(got) && /67%/.test(got), got }; });
+  // ---- Play: the triangle shrinks away as the pause bars grow in ----
+  check('play active: pause bars in, triangle out', () => { const p = document.querySelector('#on ani-play'); p.shadowRoot.getAnimations().forEach((a) => a.finish()); const got = [cs(p, '.z').opacity, cs(p, '.p').opacity]; return { ok: got[0] === '1' && got[1] === '0', got }; });
+
+  // ---- Bold accent: --ani-accent-color colors the accent, and defaults to the line color ----
+  const acc = make('<ani-check style="color: rgb(0, 0, 255); --ani-accent-color: rgb(47, 75, 255)" active></ani-check>'); const accd = make('<ani-back style="color: rgb(0, 0, 255)"></ani-back>'); await wait(30);
+  check('--ani-accent-color: accent stroke', () => { const got = cs(acc, '.A').stroke; return { ok: got === 'rgb(47, 75, 255)', got }; });
+  check('--ani-accent-color unset: accent matches the line', () => { const got = cs(accd, '.H').fill; return { ok: got === 'rgb(0, 0, 255)', got }; });
+  const acco = make('<ani-eye style="--ani-accent-color: rgb(47, 75, 255); --ani-active-color: rgb(230, 180, 0)" active></ani-eye>'); await wait(30);
+  check('--ani-active-color colors the accent while on (over --ani-accent-color)', () => { const got = cs(acco, '.F').fill; return { ok: got === 'rgb(230, 180, 0)', got }; });
+  acco.removeAttribute('active'); await wait(30);
+  check('...and the accent color returns at rest', () => { const got = cs(acco, '.F').fill; return { ok: got === 'rgb(47, 75, 255)', got }; });
 
   // ---- Back: :host(:dir(rtl)) ----
   const rtl = make('<div dir="rtl"><ani-back></ani-back></div>').firstElementChild; await wait(30);
-  check('back in dir=rtl: svg flipped', () => { const got = cs(rtl, 'svg').transform; return { ok: /matrix\(-1/.test(got), got }; });
+  // The drawing flips inside the <svg> (.R), not the <svg> itself, so a style's filter (Ink's shadow) keeps its direction
+  check('back in dir=rtl: drawing flipped', () => { const got = cs(rtl, '.R').transform; return { ok: /matrix\(-1/.test(got), got }; });
+  check('back in dir=rtl: <svg> not transformed', () => { const got = cs(rtl, 'svg').transform; return { ok: got === 'none', got }; });
 
   // ---- Outside ::part() styling ----
-  const pb = make('<ani-bell id="p-bell"></ani-bell>'); const pbm = make('<ani-bookmark id="p-bm" active></ani-bookmark>'); await wait(40); settle(lab);
+  const pb = make('<ani-clock id="p-clock"></ani-clock>'); const pbm = make('<ani-bookmark id="p-bm" active></ani-bookmark>'); await wait(40); settle(lab);
   check('::part(detail) stroke from outside', () => { const got = cs(pb, '[part=detail]').stroke; return { ok: got === 'rgb(255, 0, 0)', got }; });
   check('[active]::part(accent) fill from outside', () => { const got = cs(pbm, '[part=accent]').fill; return { ok: got === 'rgb(255, 215, 0)', got }; });
 
@@ -115,7 +137,7 @@
   check('ink: :where() tokens → ink color', () => { const got = cs(document.querySelector('#ink ani-heart')).color; return { ok: got === 'rgb(20, 20, 20)', got }; });
   check('ink: host tilt (rotate)', () => { const got = cs(document.querySelector('#ink ani-bell')).rotate; return { ok: got === '7deg', got }; });
   check('ink: ::part(svg) drop-shadow filter, scaled', () => { const got = cs(document.querySelector('#ink ani-heart'), 'svg').filter; return { ok: /drop-shadow/.test(got) && /2\.4\d*px/.test(got), got }; });
-  check('ink: paper fill on shape', () => { const got = cs(document.querySelector('#ink ani-search'), '[part=shape]').fill; return { ok: got === 'rgb(255, 255, 255)', got }; });
+  check('ink: paper in the fill layer under the outline', () => { const got = cs(document.querySelector('#ink ani-lock'), '.L').fill; return { ok: got === 'rgb(255, 255, 255)' && cs(document.querySelector('#ink ani-lock'), '[part=shape]').fill === 'none', got }; });
   check('ink: liked heart fills with ink', () => { const got = cs(document.querySelector('#ink ani-heart'), '[part=shape]').fill; return { ok: got === 'rgb(20, 20, 20)', got }; });
   check('ink invert: tokens swapped', () => { const got = cs(document.querySelector('#inv ani-heart')).color; return { ok: got === 'rgb(242, 242, 238)', got }; });
 
@@ -138,7 +160,7 @@
   for (const tag of ['ani-heart', 'ani-bell']) {
     check(`${tag}: fill fades in and out`, () => { const d = fadeRun(tag, { attrs: { motion: 'full' } }); return { ok: alpha(d.rest) === 0 && d.fadeIn && d.fadeOut && alpha(d.mid) > 0.1 && alpha(d.mid) < 1 && alpha(d.end) === 1, got: d }; });
     check(`${tag}: reduced motion fill is instant`, () => { const d = fadeRun(tag, { attrs: { motion: 'reduce' } }); return { ok: !d.fadeIn && !d.fadeOut && alpha(d.end) === 1, got: d }; });
-    check(`${tag}: ink paper → ink fades`, () => { const d = fadeRun(tag, { parent: document.getElementById('inkwrap'), attrs: { motion: 'full' } }); return { ok: d.rest === 'rgb(255, 255, 255)' && d.fadeIn && d.end === 'rgb(20, 20, 20)', got: d }; });
+    check(`${tag}: ink fades in over the paper, as in Line`, () => { const d = fadeRun(tag, { parent: document.getElementById('inkwrap'), attrs: { motion: 'full' } }); return { ok: alpha(d.rest) === 0 && d.fadeIn && d.fadeOut && d.end === 'rgb(20, 20, 20)', got: d }; });
   }
   check('custom ::part(shape) fill still wins over the fade', () => { const d = fadeRun('ani-heart', { attrs: { motion: 'full', id: 'custom' } }); return { ok: d.rest === 'rgb(255, 200, 0)' && d.end === 'rgb(255, 200, 0)', got: d }; });
 

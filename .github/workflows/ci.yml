@@ -44,9 +44,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: tests/types/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            tests/types/package-lock.json
+            angular/package-lock.json
+      # The repo's esbuild bundles the docs site's snippet generator; Angular's compiler checks its snippets
+      - run: npm ci
       - run: npm ci
         working-directory: tests/types
+      - run: npm ci
+        working-directory: angular
       - run: npm run typecheck
 
   site:

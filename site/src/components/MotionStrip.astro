@@ -32,14 +32,14 @@ const { motion } = icon;
   .motion__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
   h2 { font-size: 26px; }
   .motion__head p { font-size: 15px; font-weight: 700; color: var(--muted); }
-  .motion__label { color: var(--navy); font-weight: 800; }
+  .motion__label { color: var(--navy); font-weight: 700; }
   [data-total]:not(:empty)::before { content: ' · '; }
 
   .frames { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
   .frames :global(li) { display: grid; justify-items: center; gap: 8px; }
   .frames :global(.frame) {
     display: grid; place-items: center; width: 100%; aspect-ratio: 1; max-height: 112px;
-    border-radius: 18px; background: var(--bg-2); border: 1px solid var(--line); color: var(--navy);
+    border-radius: 18px; background: var(--bg-2); border: 1.5px solid var(--line); color: var(--navy);
     container-type: inline-size;
   }
   /* Half the frame, capped at 56px, so overshoot frames (e.g. a 1.2× pulse) still fit */
@@ -50,7 +50,7 @@ const { motion } = icon;
   .tracks { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
   .tracks :global(li) { display: grid; gap: 4px; }
   .tracks :global(.track__label) { padding: 0 10%; font-size: 12.5px; font-weight: 700; color: var(--muted); }
-  .tracks :global(.track__label b) { color: var(--navy); font-weight: 800; }
+  .tracks :global(.track__label b) { color: var(--navy); font-weight: 700; }
   .tracks :global(.track__lane) { margin: 0 10%; position: relative; height: 10px; border-radius: 5px; background-color: var(--bg); background-image: linear-gradient(var(--line-2), var(--line-2)), linear-gradient(var(--line-2), var(--line-2)), linear-gradient(var(--line-2), var(--line-2)), linear-gradient(var(--line-2), var(--line-2)), linear-gradient(var(--line-2), var(--line-2)); background-size: 1px 100%; background-repeat: no-repeat; background-position: 0 0, 25% 0, 50% 0, 75% 0, 100% 0; }
   .tracks :global(.track__bar) { position: absolute; top: 2px; bottom: 2px; min-width: 3px; border-radius: 3px; background: var(--blue); }
   .tracks :global(.track__bar--loop) { background: repeating-linear-gradient(90deg, var(--blue) 0 6px, color-mix(in srgb, var(--blue) 50%, transparent) 6px 9px); }

@@ -18,12 +18,14 @@ export class AniLogout extends AnimatedIcon {
   static action = true;
 
   static svg =
-    '<path part="shape" d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/>' +
-    '<path class="ar" part="detail" d="M15 8l4 4-4 4M19 12H9"/>';
+    // .R: everything that turns or flips, so a style's filter on the <svg> (Ink's shadow) stays put
+    '<g class="R"><path part="shape" d="M9.08 19.78H6.17a1.94 1.94 0 0 1-1.94-1.94V6.17a1.94 1.94 0 0 1 1.94-1.94h2.92"/>' +
+    '<g class="ar"><path part="detail" d="M16.86 12H9.57"/><path class="H" part="accent" d="M14.92 8.11 18.8 12l-3.88 3.89Z"/></g></g>';
 
   static styles = `
+.R{transform-origin:12px 12px}
 /* Right-to-left: the door is on the right and the arrow leaves leftward (the slide flips with it) */
-:host(:dir(rtl)) svg{transform:scaleX(-1)}
+:host(:dir(rtl)) .R{transform:scaleX(-1)}
 /* Hover and focus set the same switch --ani-nudge sets from outside */
 button:focus-visible{--ani-nudge:1}
 @media (hover:hover){button:hover{--ani-nudge:1}}

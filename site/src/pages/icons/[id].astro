@@ -3,8 +3,10 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import MotionStrip from '../../components/MotionStrip.astro';
+import LookSwitch from '../../components/LookSwitch.astro';
 import { loadIcons, fmtBytes, type Icon } from '../../data/icons';
 import { loadDocs } from '../../data/guide';
+import CodeTabs from '../../components/CodeTabs.astro';
 import { href } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -23,23 +25,17 @@ const { Content, headings } = await render(icon.entry);
 const toc = [{ slug: 'playground', text: 'Playground' }, { slug: 'motion', text: 'Motion' }, ...headings.filter((h) => h.depth === 2)];
 const Tag = icon.tag;
 
-const hint = {
-  toggle: 'Click the icon, or pick a state.',
-  action: 'Hover, focus or press the icon, or simulate a request: pending, then success or failure.',
-  status: 'Status icons aren’t clickable: your code sets their state.',
-}[icon.kind];
+const hint = icon.valueSlider
+  ? 'Your code sets the value. Jump between presets to see the ring ease, or drag the slider.'
+  : {
+      toggle: 'Click the icon, or pick a state.',
+      action: 'Hover, focus or press the icon, or simulate a request: pending, then success or failure.',
+      indicator: 'Indicators aren’t clickable: your code sets their state.',
+    }[icon.kind];
 // Playback modes (ani-icons/playback). Spinner and progress show live state, so they don't offer them.
 const playable = icon.id !== 'spinner' && icon.id !== 'progress';
 const triggers = [...new Set([icon.trigger, 'manual', 'hover', 'in-view', 'loop'])];
 const triggerLabel: Record<string, string> = { click: 'Click', manual: 'Manual', hover: 'Hover', 'in-view': 'In view', loop: 'Loop' };
-const swatches = [
-  { label: 'Default (currentColor)', value: '' },
-  { label: 'Coral', value: '#ff5a6a' },
-  { label: 'Crimson', value: '#e11d48' },
-  { label: 'Amber', value: '#e8a200' },
-  { label: 'Blue', value: '#3d7bf5' },
-  { label: 'Mint', value: '#1f9e6c' },
-];
 ---
 
 <Base title={`${icon.title} · ani-icons`} description={icon.intro.replace(/<[^>]+>/g, '')} current="icons">
@@ -50,7 +46,7 @@ const swatches = [
       <nav class="crumb" aria-label="Breadcrumb"><a href={href('icons/')}>Icons</a><span aria-hidden="true">/</span><span aria-current="page">{icon.title}</span></nav>
 
       <header class="head">
-        <div class="badge"><Tag trigger="manual" label="" size="40" active={icon.kind === 'toggle' ? '' : undefined} {...icon.show}></Tag></div>
+        <div class="badge" data-look-target><Tag trigger="manual" label="" size="40" active={icon.kind === 'toggle' ? '' : undefined} {...icon.show} {...icon.still}></Tag></div>
         <div>
           <h1>{icon.title}</h1>
           <p class="meta">
@@ -64,14 +60,26 @@ const swatches = [
       <p class="intro" set:html={icon.intro} />
 
       <section class="play card" id="playground" aria-label="Playground" data-playground data-tag={icon.tag} data-default-trigger={icon.trigger} data-hint={hint}>
-        <div class="stage" data-stage>
+        <div class="stage" data-stage data-look-target>
           <div class="seg stage__bg" role="group" aria-label="Background">
             <button type="button" aria-pressed="true" data-bg="light">Light</button>
             <button type="button" aria-pressed="false" data-bg="dark">Dark</button>
-            <button type="button" aria-pressed="false" data-bg="ink">Ink</button>
+            <button type="button" aria-pressed="false" data-bg="paper">Paper</button>
           </div>
           <div class="stage__host" data-host>
             <Tag size="96" {...icon.show}></Tag>
+          </div>
+          <div class="stage__sliders">
+            <label class="range">
+              <span>size</span>
+              <input type="range" min="16" max="160" step="4" value="96" data-attr="size" />
+              <output>96px</output>
+            </label>
+            <label class="range">
+              <span>speed</span>
+              <input type="range" min="0.25" max="3" step="0.25" value="1" data-attr="speed" />
+              <output>1×</output>
+            </label>
           </div>
           <p class="stage__hint" data-hint-text>{hint}</p>
           {playable && (
@@ -82,18 +90,20 @@ const swatches = [
         </div>
 
         <div class="controls">
-          {playable && (
+          <fieldset>
+            <legend>style</legend>
+            <LookSwitch only="looks" />
+          </fieldset>
+          {icon.accent && (
             <fieldset>
-              <legend>trigger</legend>
-              <div class="seg" role="group" aria-label="Trigger" data-triggers>
-                {triggers.map((t) => <button type="button" aria-pressed={t === icon.trigger ? 'true' : 'false'} data-trigger={t}>{triggerLabel[t]}</button>)}
-              </div>
+              <legend>accent color</legend>
+              <LookSwitch only="accents" />
             </fieldset>
           )}
           {icon.states && (
             <fieldset>
-              <legend>State</legend>
-              <div class="seg" role="group" aria-label="State" data-states={JSON.stringify(icon.states)}>
+              <legend>{icon.statesLabel ?? 'State'}</legend>
+              <div class="seg" role="group" aria-label={icon.statesLabel ?? 'State'} data-states={JSON.stringify(icon.states)}>
                 {icon.states.map((s, i) => <button type="button" aria-pressed="false" data-state={i}>{s.label}</button>)}
               </div>
               {icon.async && (
@@ -119,27 +129,14 @@ const swatches = [
               </div>
             </fieldset>
           ))}
-          <label class="range">
-            <span>size</span>
-            <input type="range" min="16" max="160" step="4" value="96" data-attr="size" />
-            <output>96px</output>
-          </label>
-          <label class="range">
-            <span>speed</span>
-            <input type="range" min="0.25" max="3" step="0.25" value="1" data-attr="speed" />
-            <output>1×</output>
-          </label>
-          {icon.activeColor && <fieldset>
-            <legend>--ani-active-color</legend>
-            <div class="swatches">
-              {swatches.map((s, i) => (
-                <label class="swatch" style={`--c: ${s.value || 'var(--navy)'}`}>
-                  <input type="radio" name="active-color" value={s.value} checked={i === 0} data-color />
-                  <span class="visually-hidden">{s.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>}
+          {playable && (
+            <fieldset>
+              <legend>trigger</legend>
+              <div class="seg" role="group" aria-label="Trigger" data-triggers>
+                {triggers.map((t) => <button type="button" aria-pressed={t === icon.trigger ? 'true' : 'false'} data-trigger={t}>{triggerLabel[t]}</button>)}
+              </div>
+            </fieldset>
+          )}
           <fieldset>
             <legend>motion</legend>
             <div class="seg" role="group" aria-label="Motion">
@@ -151,8 +148,7 @@ const swatches = [
         </div>
 
         <div class="play__code">
-          <pre class="code"><code data-code></code></pre>
-          <ani-copy size="20" label="Copy code" data-copy-code></ani-copy>
+          <CodeTabs live label="Playground code" />
         </div>
         <div class="play__export">
           <span>Download this state</span>
@@ -167,7 +163,7 @@ const swatches = [
         </div>
       </section>
 
-      <MotionStrip icon={icon} />
+      <div data-look-target><MotionStrip icon={icon} /></div>
 
       <article class="prose doc">
         <Content />
@@ -182,9 +178,9 @@ const swatches = [
     <aside class="toc" aria-label="On this page">
       <p>On this page</p>
       <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
-      <a class="ink-card" href={href('docs/themes/')}>
-        <span class="ani-ink"><Tag trigger="manual" label="" size="36" {...icon.show}></Tag></span>
-        <span>Prefer a hand-drawn look? Wrap it in <code>.ani-ink</code>.</span>
+      <a class="ink-card" href={href('docs/styles/')}>
+        <span class="ani-ink"><Tag trigger="manual" label="" size="36" {...icon.show} {...icon.still}></Tag></span>
+        <span>The same icon in the Ink style: wrap it in <code>.ani-ink</code>.</span>
       </a>
     </aside>
   </div>
@@ -202,54 +198,55 @@ const swatches = [
   .crumb { display: flex; gap: 8px; font-size: 14px; font-weight: 700; color: var(--faint); }
   .crumb a { text-decoration: none; }
   .crumb a:hover { color: var(--blue); }
-  .crumb [aria-current] { color: var(--navy); font-weight: 800; }
+  .crumb [aria-current] { color: var(--navy); font-weight: 700; }
 
-  .head { display: flex; align-items: center; gap: 20px; }
-  .badge { display: grid; place-items: center; width: 72px; height: 72px; flex-shrink: 0; border-radius: 22px; background: var(--rose-soft); --ani-active-color: var(--coral); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+  /* Ink look on the dark stage: light ink on dark paper, whatever the site theme */
+  .stage[data-bg='dark'] { --ani-ink: #f2f2ee; --ani-paper: #1b1b1b; }
+  .badge { display: grid; place-items: center; width: 76px; height: 76px; flex-shrink: 0; border-radius: var(--r-md); background: var(--gum); color: var(--on-color); --ani-active-color: var(--on-color); rotate: -4deg;
+    /* The tile is the same color in both site themes, so Ink keeps its light-theme ink and paper here */
+    --ani-ink: var(--on-color); --ani-paper: #fbfbf8; }
   h1 { font-size: 48px; letter-spacing: -0.03em; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
   .intro { max-width: 720px; font-size: 18px; line-height: 1.6; color: var(--muted); }
 
   /* Playground */
   .play { margin-top: 20px; overflow: hidden; border-radius: 24px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; scroll-margin-top: 96px; }
-  .stage { position: relative; display: grid; place-items: center; min-height: 360px; padding: 64px 24px 56px; background: var(--bg-2); color: var(--navy); transition: background .2s, color .2s; }
+  .stage { position: relative; display: grid; grid-template-rows: 1fr auto; place-items: center; gap: 24px; min-height: 360px; padding: 64px 24px 60px; background: var(--bg-2); color: var(--navy); transition: background .2s, color .2s; }
   /* Forced previews also force color-scheme, so the controls on them use matching tokens */
   .stage[data-bg='dark'] { color-scheme: dark; background: var(--code-bg); color: #f2f2ee; }
-  .stage[data-bg='light'] { color-scheme: light; background: #f8faff; color: #1c2554; }
-  .stage[data-bg='ink'] { background: var(--paper); color: var(--paper-ink); }
+  .stage[data-bg='light'] { color-scheme: light; background: #f1f4ff; color: #1b1446; }
+  .stage[data-bg='paper'] { background: var(--paper); color: var(--paper-ink); }
   .stage__bg { position: absolute; top: 14px; left: 16px; }
+  /* Size and speed sit under the icon they change; labels take the stage's ink so they read on every background */
+  .stage__sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: min(100%, 460px); }
+  .stage__sliders .range span { color: inherit; opacity: .65; }
   .stage__hint { position: absolute; bottom: 16px; left: 24px; right: 150px; text-align: left; font-size: 13px; font-weight: 700; color: var(--faint); }
   .stage__play {
     position: absolute; right: 16px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 14px 7px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
-    color: var(--navy); font: 800 13px/1 var(--font); cursor: pointer;
+    color: var(--navy); font: 700 13px/1 var(--font); cursor: pointer;
   }
   .stage__play:disabled { opacity: .45; cursor: not-allowed; }
   .seg button:disabled { opacity: .45; cursor: not-allowed; }
-  .controls { display: grid; gap: 18px; align-content: start; padding: 24px 28px; border-left: 1px solid var(--line); }
+  .controls { display: grid; gap: 18px; align-content: start; padding: 24px 28px; border-left: 1.5px solid var(--line); }
   fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-  legend, .range span { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 900; letter-spacing: .06em; color: var(--faint); }
-  .controls .seg { flex-wrap: wrap; }
+  legend, .range span { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--faint); }
+  /* A wrapped group is a rounded panel, not a stretched pill: its corners follow the buttons' (radius + the 4px padding) */
+  .controls .seg, .controls :global(.seg) { flex-wrap: wrap; border-radius: 22px; }
   .simulate { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .simulate button { padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); color: var(--navy); font: 700 12.5px/1.2 var(--font); cursor: pointer; }
+  .simulate button { padding: 5px 10px; border: 1.5px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--navy); font: 700 12.5px/1.2 var(--font); cursor: pointer; }
   .simulate button:hover { border-color: var(--blue); }
   .simulate button:disabled { opacity: .45; cursor: not-allowed; }
   .range { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
   .range span { grid-column: 1 / -1; }
   .range input { width: 100%; accent-color: var(--blue); }
   output { min-width: 44px; text-align: right; font: 500 13px var(--mono); }
-  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-  .swatch { position: relative; width: 26px; height: 26px; border-radius: 50%; background: var(--c); cursor: pointer; }
-  .swatch:first-child { background: conic-gradient(var(--navy) 0 50%, var(--surface) 0); border: 1px solid var(--line-2); }
-  .swatch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  .swatch:has(:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c); }
-  .swatch:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 5px; }
-  .play__code { grid-column: 1 / -1; position: relative; }
-  .play__code pre { border-radius: 0; padding-right: 64px; white-space: pre-wrap; word-break: break-all; }
-  .play__code ani-copy { position: absolute; top: 14px; right: 18px; color: var(--faint); --ani-active-color: var(--mint); }
+  .play__code { grid-column: 1 / -1; position: relative; min-width: 0; }
+  .play__code :global(.cfw) { border-radius: 0; border: 0; }
 
-  .play__export { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--muted); }
-  .play__export button { padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--navy); font: 800 13px/1 var(--font); cursor: pointer; }
+  .play__export { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 14px 20px; border-top: 1.5px solid var(--line); font-size: 13px; font-weight: 700; color: var(--muted); }
+  .play__export button { padding: 6px 12px; border: 1.5px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--navy); font: 700 13px/1 var(--font); cursor: pointer; }
   .play__export button:hover { border-color: var(--blue); }
   .play__export small { font-weight: 700; color: var(--faint); }
   .play__export-sep { margin-left: 8px; }
@@ -262,12 +259,12 @@ const swatches = [
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
   .pager a { display: grid; gap: 2px; padding: 18px 22px; border-radius: 18px; text-decoration: none; }
   .pager a:hover { border-color: var(--line-2); }
-  .pager span { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
-  .pager strong { font-size: 18px; font-weight: 900; }
+  .pager span { font-size: 12px; font-weight: 700; color: var(--faint); }
+  .pager strong { font-size: 18px; font-weight: 700; }
   .pager .next { text-align: right; }
 
   .toc { position: sticky; top: 72px; width: 220px; flex-shrink: 0; padding: 44px 32px 0 0; }
-  .toc > p { margin-bottom: 10px; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .toc > p { margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--faint); }
   .toc ul { margin: 0; padding: 0; list-style: none; }
   .toc li a { display: block; padding: 5px 0 5px 12px; border-left: 2px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none; }
   .toc li a:hover, .toc li a[aria-current] { border-color: var(--blue); color: var(--navy); }
@@ -280,7 +277,8 @@ const swatches = [
     .main { padding: 28px 16px 64px; }
     h1 { font-size: 38px; }
     .play { grid-template-columns: 1fr; }
-    .controls { border-left: 0; border-top: 1px solid var(--line); padding: 20px; }
+    .stage__sliders { grid-template-columns: 1fr; }
+    .controls { border-left: 0; border-top: 1.5px solid var(--line); padding: 20px; }
     .pager { grid-template-columns: 1fr; }
   }
 </style>

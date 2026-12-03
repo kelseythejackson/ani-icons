@@ -1,6 +1,6 @@
 # `<ani-play>`
 
-A play button that morphs into pause. The triangle's two halves reshape into the two pause bars, so it's clear the same button now does the opposite.
+A play button that turns into pause. The triangle shrinks and fades away as the two pause bars grow in, so it's clear the same button now does the opposite. Each glyph is an outline with an accent fill.
 
 ```js
 import 'ani-icons/play';
@@ -15,9 +15,9 @@ import 'ani-icons/play';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | `active` changes: triangle to bars when `active` (playing) is added, and back when it's removed (~0.3s each way) |
+| Animates when | `active` changes: the triangle scales down and fades out as the bars scale up and fade in when `active` (playing) is added, and back when it's removed (~0.3s each way) |
 | Rendered as | `<button>` whose label names the current action: `label` while paused, `active-label` while playing. No `aria-pressed` |
-| Parts | `shape` (both halves). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (triangle and pause bars, each an outline over a fill in `--ani-accent-color`). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Play" (paused), "Pause" (playing) |
 | Reduced motion | Swaps between triangle and bars instantly |
 
@@ -29,7 +29,7 @@ Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disa
 | --- | --- | --- | --- |
 | `active-label` | string | `"Pause"` | Label while playing, naming the pause action. Attribute only, there's no JS property: use `el.setAttribute('active-label', …)` |
 
-The shapes are filled, so `--ani-stroke` has no effect.
+Each glyph is outlined over a fill in `--ani-accent-color` (the line color if unset); `--ani-stroke` sets the outline weight.
 
 ## Events
 

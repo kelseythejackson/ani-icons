@@ -17,7 +17,7 @@ import 'ani-icons/eye';
 | Default trigger | `click` |
 | Animates when | `active` is added (password shown): eye opens from a squint (~0.3s) and the slash retracts. `active` removed (hidden): the slash strokes back through (~0.25s) |
 | Rendered as | `<button aria-pressed="true\|false">`. Pressed means the password is visible |
-| Parts | `shape` (outline), `detail` (pupil), `accent` (slash). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (outline), `accent` (pupil and slash). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Show password" |
 | Reduced motion | Swaps between slashed and open eye instantly |
 

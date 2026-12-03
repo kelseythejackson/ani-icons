@@ -16,17 +16,18 @@ export class AniMail extends AnimatedIcon {
   static momentary = true;
   static action = true;
 
+  // The solid flap sits under the rect and the fold line; it lifts away when open
   static svg =
-    '<rect part="shape" x="3" y="5.5" width="18" height="13" rx="2"/>' +
-    // The fold inside, and the flap on top of it: identical at rest, the flap lifts away when open
-    '<path part="detail" d="M3.5 6.5 12 13l8.5-6.5"/><path class="fl" part="detail" d="M3.5 6.5 12 13l8.5-6.5"/>';
+    '<rect class="L" x="3.25" y="5.5" width="17.5" height="13" rx="2.75"/><path class="fl F" part="accent" d="M5.5 7.25h13L12 12.25Z"/>' +
+    '<rect part="shape" x="3.25" y="5.5" width="17.5" height="13" rx="2.75"/>' +
+    '<path part="detail" d="M4.25 7 12 12.75 19.75 7"/>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */
 button:focus-visible{--ani-nudge:1}
 @media (hover:hover){button:hover{--ani-nudge:1}}
-/* Open: the flap flips up over the top edge (passing through flat), uncovering the fold */
-.fl{transform-origin:12px 6.5px;transform:scaleY(calc(1 - var(--ani-nudge,0) * 1.6));
+/* Open: the solid flap (under the fold line) flips up over the top edge, passing through flat */
+.fl{transform-origin:12px 7.25px;transform:scaleY(calc(1 - var(--ani-nudge,0) * 1.6));
   transition:transform calc(.35s / var(--_speed)) ease-in-out}
 ${reduced((h) => `${h} .fl{transition:none}`)}
 `;

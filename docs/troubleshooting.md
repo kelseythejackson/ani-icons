@@ -55,7 +55,7 @@ Common problems and their fixes, roughly in the order people hit them.
 
 - **Outside CSS can't reach inside the icon.** Use the `--ani-*` custom properties or `::part(shape | detail | accent)`. See [Customizing](../README.md#customizing).
 - **The motion broke after styling a part.** A `::part()` rule overrides the icon's own styles. Only set colors, strokes, opacity and static filters there, never `transform`, `transition`, `animation` or the dash properties.
-- **Ink icons vanish on a dark background.** Plain Ink is black ink. Add `ani-ink-invert` next to `ani-ink` on dark surfaces. See [Themes](../README.md#themes).
+- **Ink icons vanish on a dark background.** Plain Ink is black ink. Add `ani-ink-invert` next to `ani-ink` on dark surfaces. See [Styles](../README.md#styles).
 
 ## `aria-controls` doesn't connect to the panel
 

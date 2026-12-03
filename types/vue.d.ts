@@ -29,8 +29,8 @@ interface BaseProps {
   label?: string;
   /** Override the OS reduced-motion setting for this instance. */
   motion?: 'reduce' | 'full';
-  /** Async state, for the action icons that have one (see ani-icons/status → ICONS: cart, copy, download, send, …). Requires ani-icons/status. */
-  status?: 'pending' | 'success' | 'error';
+  /** Async state, for the action icons that have one (see ani-icons/status → ICONS: cart, copy, download, send, …). Requires ani-icons/status. `null` removes it (back to rest). */
+  status?: 'pending' | 'success' | 'error' | null;
   /** Announcement overrides for the async states. Requires ani-icons/status. */
   'pending-label'?: string;
   'success-label'?: string;

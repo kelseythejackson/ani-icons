@@ -15,15 +15,18 @@ export class AniChevron extends AnimatedIcon {
   static defaultTrigger = 'click';
   static stateAttr = 'aria-expanded';
 
-  static svg = '<path part="shape" d="M6 9l6 6 6-6"/>';
+  static svg =
+    // .R: everything that turns or flips, so a style's filter on the <svg> (Ink's shadow) stays put
+    '<g class="R"><path part="shape" d="M6.25 9.25 12 15l5.75-5.75"/></g>';
 
   static styles = `
+.R{transform-origin:12px 12px}
 /* Slight overshoot so the flip reads as deliberate */
-svg{transition:transform calc(.3s / var(--_speed)) cubic-bezier(.34,1.4,.64,1)}
-:host([active]) svg{transform:rotate(180deg)}
-:host([direction=right]) svg{transform:rotate(-90deg)}
-:host([direction=right][active]) svg{transform:none}
-${reduced((h) => `${h} svg{transition:none}`)}
+.R{transition:transform calc(.3s / var(--_speed)) cubic-bezier(.34,1.4,.64,1)}
+:host([active]) .R{transform:rotate(180deg)}
+:host([direction=right]) .R{transform:rotate(-90deg)}
+:host([direction=right][active]) .R{transform:none}
+${reduced((h) => `${h} .R{transition:none}`)}
 `;
 }
 

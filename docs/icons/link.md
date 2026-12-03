@@ -17,7 +17,7 @@ import 'ani-icons/link';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: the halves move 1 unit apart. `active`: apart and snap together, on a 0.9s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (both halves). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (upper link), `accent` (lower link). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Copy link" |
 | Reduced motion | While `active`, the icon gently pulses in opacity. The hover shift has no easing |
 

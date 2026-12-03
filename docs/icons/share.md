@@ -17,7 +17,7 @@ import 'ani-icons/share';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: the outer nodes shift outward. `active`: links draw out and the outer nodes pop, on a 1s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (the three nodes), `detail` (the links). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (source node), `detail` (links), `accent` (the two outer nodes). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Share" |
 | Reduced motion | While `active`, the icon gently pulses in opacity. The hover shift has no easing |
 

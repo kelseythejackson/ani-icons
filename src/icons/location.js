@@ -18,8 +18,8 @@ export class AniLocation extends AnimatedIcon {
 
   static svg =
     '<ellipse class="rg" part="accent" cx="12" cy="21" rx="5" ry="1.5"/>' +
-    '<g class="p"><path part="shape" d="M12 20s-6.5-5.5-6.5-10.5a6.5 6.5 0 0 1 13 0c0 5-6.5 10.5-6.5 10.5Z"/>' +
-    '<circle part="detail" cx="12" cy="9.5" r="2.5"/></g>';
+    '<g class="p"><path class="L" d="M12 20.25s-6.75-5.5-6.75-10.75a6.75 6.75 0 0 1 13.5 0c0 5.25-6.75 10.75-6.75 10.75Z"/><path part="shape" d="M12 20.25s-6.75-5.5-6.75-10.75a6.75 6.75 0 0 1 13.5 0c0 5.25-6.75 10.75-6.75 10.75Z"/>' +
+    '<circle class="F" part="accent" cx="12" cy="9.5" r="2.75"/></g>';
 
   static styles = `
 .p{transition:transform calc(.2s / var(--_speed))}
@@ -32,11 +32,7 @@ button:focus-visible .p{transform:translateY(-1.5px)}
 :host([active]) .rg{animation:var(--_an,ani-ring) calc(1s / var(--_speed)) infinite}
 @keyframes ani-bounce{30%{transform:translateY(-3px)}55%,to{transform:none}}
 @keyframes ani-ring{55%{opacity:.8;transform:scale(.3)}to{opacity:0;transform:scale(1.2)}}
-${reduced((h) => `
-  ${h} .p{transition:none}
-  ${h}{--_an:ani-fade}
-`)}
-@keyframes ani-fade{50%{opacity:.35}}
+${reduced((h) => `${h} .p{transition:none}`)}
 `;
 }
 

@@ -17,7 +17,7 @@ import 'ani-icons/lock';
 | Default trigger | `click` |
 | Animates when | `active` turns on: the shackle drops 3 units into the body with an overshoot (~0.25s), then the lock dips (~0.35s). Turning off: the shackle lifts (~0.25s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (body), `detail` (shackle and keyhole). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (body), `detail` (keyhole), `accent` (shackle). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Lock" |
 | Reduced motion | The shackle moves instantly, no bounce |
 

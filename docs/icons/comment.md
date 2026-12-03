@@ -17,7 +17,7 @@ import 'ani-icons/comment';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: the bubble lifts 1 unit. `active`: the dots bounce in turn, on a 1s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (bubble), `detail` (dots). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (bubble), `accent` (dots). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Comment" |
 | Reduced motion | While `active`, the icon gently pulses in opacity; the dots don't bounce |
 

@@ -1,0 +1,44 @@
+---
+// Customizing → Parts: what's safe to set on a part, and what breaks the motion. The "don't"
+// bell really has the bad rule applied, so pressing Ring shows the broken swing.
+import { Code } from 'astro:components';
+---
+
+<div class="pair" data-play-group>
+  <figure class="panel">
+    <span class="verdict verdict--do">Do</span>
+    <figcaption><strong>Colors, strokes, opacity, static filters</strong> <code>fill</code>, <code>stroke</code>, <code>stroke-width</code>, <code>opacity</code>, <code>color</code> and <code>filter</code> are safe: the motion still plays.</figcaption>
+    <Code lang="css" theme="github-dark-default" code={`ani-bell::part(shape) {\n  stroke-width: 1.5;\n}\nani-bell::part(accent) {\n  fill: #94a3b8;\n}`} />
+    <div class="stage"><ani-bell class="good" trigger="manual" label=""></ani-bell></div>
+  </figure>
+  <figure class="panel">
+    <span class="verdict verdict--dont">Don’t</span>
+    <figcaption><strong>Transforms, transitions, animations, dashes</strong> A <code>::part()</code> rule overrides the icon’s own styles, so these break its motion, and can bring motion back for people who turned it off.</figcaption>
+    <Code lang="css" theme="github-dark-default" code={`ani-bell::part(shape) {\n  transform: rotate(-12deg);\n  transition: all .3s;\n}`} />
+    <div class="stage"><ani-bell class="bad" trigger="manual" label=""></ani-bell><span class="note">The body stays tilted and won’t swing with the clapper.</span></div>
+  </figure>
+  <button type="button" class="ex-play ring" data-play>Ring both bells</button>
+</div>
+
+
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .panel {
+    display: grid; gap: 12px; grid-template-rows: auto auto auto 1fr; margin: 0; padding: 20px;
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+  }
+  figcaption { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  figcaption strong { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 700; color: var(--navy); }
+  .verdict { justify-self: start; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .verdict--do { background: var(--mint-soft); color: var(--mint-ink); }
+  .verdict--do::before { content: '✓  '; }
+  .verdict--dont { background: var(--rose-soft); color: light-dark(#c42536, #ff8a96); }
+  .verdict--dont::before { content: '✕  '; }
+  .stage { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 96px; padding: 16px; border-radius: 16px; background: var(--bg); color: var(--navy); --ani-size: 52px; }
+  .good::part(shape) { stroke-width: 1.5; }
+  .good::part(accent) { fill: light-dark(#94a3b8, #6b7799); }
+  /* The rule the panel warns against, applied for real */
+  .bad::part(shape) { transform: rotate(-12deg); transition: all .3s; }
+  .note { max-width: 24ch; font-size: 13px; font-weight: 700; color: light-dark(#c42536, #ff8a96); }
+  .ring { grid-column: 1 / -1; justify-self: start; }
+</style>

@@ -17,7 +17,7 @@ import 'ani-icons/skip';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the triangle moves 1.5 units toward the bar (~0.3s, slight overshoot). Press: further, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (triangle), `detail` (bar). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (triangle), `detail` (bar), `accent` (triangle fill). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Next" |
 | Direction | Points right in every language: media controls aren't mirrored in right-to-left layouts |
 | Reduced motion | The triangle moves without easing or overshoot |

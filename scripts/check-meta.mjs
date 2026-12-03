@@ -1,8 +1,13 @@
 // Checks meta.json against the icons that actually exist (src/icons/*.js) and
-// their docs (docs/icons/*.md), so the published metadata can't drift.
+// their docs (docs/icons/*.md), so the published metadata can't drift. Also checks the style
+// contract that keeps Line and Ink interchangeable (like the faces of a font):
+//  - fill: true exactly where the icon's drawing has a fill layer (.L)
+//  - themes/ink.css covers every icon
+// And that the README's CDN snippet pins the version in package.json.
 import { readFileSync, readdirSync } from 'node:fs';
 
-const KINDS = new Set(['toggle', 'action', 'status']);
+const KINDS = new Set(['toggle', 'action', 'indicator']);
+const ink = readFileSync('themes/ink.css', 'utf8');
 const meta = JSON.parse(readFileSync('meta.json', 'utf8'));
 const sources = readdirSync('src/icons').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
 const docs = new Set(readdirSync('docs/icons').filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)));
@@ -19,10 +24,22 @@ for (const i of meta.icons) {
   if (!i.category) problems.push(`${i.name}: missing category`);
   if (!Array.isArray(i.keywords) || i.keywords.length < 3) problems.push(`${i.name}: needs at least 3 keywords`);
   if (i.keywords?.some((k) => k !== k.toLowerCase())) problems.push(`${i.name}: keywords should be lowercase`);
+  if (!sources.includes(i.name)) continue;
+  const src = readFileSync(`src/icons/${i.name}.js`, 'utf8');
+  const svg = src.slice(src.indexOf('static svg'), src.indexOf('static styles'));
+  const layered = /class="(?:[^"]* )?L(?: [^"]*)?"/.test(svg);
+  if (!!i.fill !== layered) problems.push(`${i.name}: fill is ${!!i.fill} but the drawing ${layered ? 'has' : 'has no'} fill layer (.L)`);
+  if (!new RegExp(`\\b${i.tag}\\b`).test(ink)) problems.push(`${i.name}: missing from themes/ink.css`);
+}
+
+// The CDN snippet is copied as-is, so a stale pin would load an older release than the README describes
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+for (const [, v] of readFileSync('README.md', 'utf8').matchAll(/ani-icons@([\w.-]+)/g)) {
+  if (v !== version) problems.push(`README.md: CDN snippet pins ani-icons@${v}, but package.json is ${version}`);
 }
 
 if (problems.length) {
   console.error(`✗ meta.json:\n  - ${problems.join('\n  - ')}`);
   process.exit(1);
 }
-console.log(`✓ meta.json covers all ${names.length} icons`);
+console.log(`✓ meta.json covers all ${names.length} icons, and the style contract holds`);

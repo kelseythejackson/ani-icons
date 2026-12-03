@@ -18,7 +18,7 @@ const BASE_CSS = `
 :host{
   display:inline-flex;vertical-align:middle;flex:none;
   width:var(--ani-size,24px);height:var(--ani-size,24px);
-  color:var(--ani-color,currentColor);
+  color:var(--ani-color,var(--_face-color,currentColor));
   --_speed:var(--ani-speed,1);
 }
 :host([hidden]){display:none}
@@ -29,12 +29,31 @@ button.w{cursor:pointer;border-radius:var(--ani-focus-radius,4px);-webkit-tap-hi
 button:focus-visible{outline:2px solid var(--ani-focus-color,Highlight);outline-offset:2px}
 button:disabled{cursor:not-allowed;opacity:.4}
 svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;
-  stroke-width:var(--ani-stroke,2);stroke-linecap:round;stroke-linejoin:round}
-/* Every icon's "on" state takes --ani-active-color. Set on the svg (not :host) so an outer
+  stroke-width:var(--ani-stroke,var(--_face-stroke,2.5));stroke-linecap:round;stroke-linejoin:round;
+  --_a:var(--ani-accent-color,currentColor)}
+/* Bold accent: each icon's one accent element (.A line, .F solid, .H solid arrowhead).
+   Matches the line unless --ani-accent-color is set */
+.A,.H{stroke:var(--_a)}
+.F,.H{fill:var(--_a)}
+.F{stroke:none}
+/* .D: a pathLength="100" stroke hidden as one dash offset out of view (the 102 gap means no
+   zero-length dash touches the path, so no round-cap dot); icons draw it in with offset 0 */
+.D{stroke-dasharray:100 102;stroke-dashoffset:101}
+/* .L: the fill layer, a copy of the main outline under everything else in its group (it shares the
+   outline's classes, so it moves and hides with it). Empty unless a style fills it (paper in Ink).
+   !important: it beats the icon's own fill rules on those classes */
+.L{fill:var(--_face-fill,none)!important;fill-opacity:1!important;stroke:none!important}
+/* Reduced motion: looping icons name their animation via var(--_an, …), so this swaps in a
+   gentle pulse for all of them (spinner defines its own ani-fade) */
+@keyframes ani-fade{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){:host(:not([motion=full])){--_an:ani-fade}}
+:host([motion=reduce]){--_an:ani-fade}
+/* Every icon's "on" state takes --ani-active-color, accent included (so an accent set with
+   --ani-accent-color doesn't stay behind in the old color). Set on the svg (not :host) so an outer
    color on the element can't override it; inherit = no change when the variable is unset */
-:host([active]) svg{color:var(--ani-active-color,inherit)}
+:host([active]) svg{color:var(--ani-active-color,inherit);--_a:var(--ani-active-color,var(--ani-accent-color,currentColor))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (forced-colors:active){svg{color:CanvasText}}
+@media (forced-colors:active){svg,:host([active]) svg{color:CanvasText;--_a:currentColor}.L{visibility:hidden}}
 `;
 
 /**
@@ -97,6 +116,8 @@ export class AnimatedIcon extends HTMLElement {
 
   attributeChangedCallback(name, oldVal, val) {
     if (!this._w || oldVal == val) return;
+    // A removed size / color / speed takes its variable with it (a no-op for other attributes)
+    val || this.style.removeProperty('--ani-' + name);
     if (name == 'trigger') this.#render(), AnimatedIcon.h?.(this); // switches button <-> span
     else this.#sync();
   }
@@ -133,9 +154,11 @@ export class AnimatedIcon extends HTMLElement {
     const s = this.style;
     // Attributes win over inherited CSS variables; removing one restores the stylesheet value.
     // A bare number for size means px; any CSS length ("2rem", "1em") passes through.
+    // Only set here: removal happens in attributeChangedCallback, so a variable set by hand
+    // (style="--ani-size: 40px") isn't wiped on every sync.
     for (const p of ['size', 'color', 'speed']) {
       const v = this.getAttribute(p);
-      v ? s.setProperty('--ani-' + p, p == 'size' && +v ? v + 'px' : v) : s.removeProperty('--ani-' + p);
+      v && s.setProperty('--ani-' + p, p == 'size' && +v ? v + 'px' : v);
     }
 
     const label = this.label;

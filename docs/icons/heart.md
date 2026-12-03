@@ -17,7 +17,7 @@ import 'ani-icons/heart';
 | Default trigger | `click` |
 | Animates when | `active` is added (pulse + ring once). The fill fades in (~0.2s), and fades out when `active` is removed |
 | Rendered as | `<button aria-pressed="true\|false">` |
-| Parts | `shape` (heart), `accent` (burst ring). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (heart), `accent` (inner heart and burst ring). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Like" |
 | Reduced motion | Fills and unfills instantly; no scale or ring |
 

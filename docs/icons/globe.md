@@ -17,7 +17,7 @@ import 'ani-icons/globe';
 | Default trigger | `click` |
 | Animates when | `active` turns on: the meridian narrows to edge-on and widens back (~0.6s). Turning off: no motion |
 | Rendered as | `<button aria-expanded>` |
-| Parts | `shape` (globe), `detail` (equator and meridian). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (globe), `detail` (equator), `accent` (meridian). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Language" |
 | Reduced motion | No turn: only the color changes |
 

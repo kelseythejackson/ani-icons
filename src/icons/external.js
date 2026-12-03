@@ -18,8 +18,8 @@ export class AniExternal extends AnimatedIcon {
   static action = true;
 
   static svg =
-    '<path part="shape" d="M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5"/>' +
-    '<path class="ar" part="detail" d="M14 4h6v6M20 4l-9 9"/>';
+    '<path part="shape" d="M17.83 13.46v4.37a1.94 1.94 0 0 1-1.94 1.94H6.17a1.94 1.94 0 0 1-1.94-1.94V8.11a1.94 1.94 0 0 1 1.94-1.94h4.37"/>' +
+    '<g class="ar"><path part="detail" d="M18.32 5.68 11.03 12.97"/><path class="H" part="accent" d="M14.19 4.22h5.59v5.59Z"/></g>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */

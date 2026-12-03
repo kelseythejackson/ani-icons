@@ -1,6 +1,6 @@
 # `<ani-folder>`
 
-A folder that opens, for tree views, file browsers and project lists. Opening: the front panel tips forward from its bottom edge and fills. Closing: it stands back up, empty.
+A folder that opens, for tree views, file browsers and project lists. The front panel is solid. Opening: it tips forward from its bottom edge. Closing: it stands back up.
 
 ```js
 import 'ani-icons/folder';
@@ -15,9 +15,9 @@ import 'ani-icons/folder';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | `active` changes: the front panel leans and squashes (~0.3s, slight overshoot) and its fill fades in or out |
+| Animates when | `active` changes: the front panel leans and squashes (~0.3s, slight overshoot) |
 | Rendered as | `<button aria-expanded>` |
-| Parts | `shape` (folder back and tab), `detail` (front panel, which fills when open). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (folder back and tab), `accent` (front panel). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Folder" |
 | Reduced motion | Switches between closed and open instantly |
 

@@ -16,7 +16,8 @@ export class AniClose extends AnimatedIcon {
   static momentary = true;
   static action = true;
 
-  static svg = '<path class="x" part="shape" d="M6 6l12 12M18 6 6 18"/>';
+  static svg =
+    '<path class="x" part="shape" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */

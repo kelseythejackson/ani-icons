@@ -17,7 +17,7 @@ import 'ani-icons/logout';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the arrow slides 2 units out (~0.3s, slight overshoot). Press: further, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (door), `detail` (arrow). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (door), `detail` (arrow shaft), `accent` (arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Sign out" |
 | Direction | Arrow leaves to the right. Mirrors inside `dir="rtl"` |
 | Reduced motion | The arrow moves without easing or overshoot |

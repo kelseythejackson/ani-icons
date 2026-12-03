@@ -15,16 +15,16 @@ export class AniProgress extends AnimatedIcon {
   static observedAttributes = [...AnimatedIcon.observedAttributes, 'value', 'max'];
 
   static svg =
-    '<circle class="t" part="detail" cx="12" cy="12" r="9"/>' +
+    '<circle class="t" part="detail" cx="12" cy="12" r="8.75"/>' +
     // Rotated so the arc starts at 12 o'clock
-    '<circle class="a" part="shape" cx="12" cy="12" r="9" pathLength="100" transform="rotate(-90 12 12)"/>';
+    '<circle class="a A D" part="accent" cx="12" cy="12" r="8.75" pathLength="100" transform="rotate(-90 12 12)"/>';
 
   static styles = `
 /* .t = track, .a = arc */
 .t{opacity:var(--ani-track-opacity,.2)}
 /* Only stroke-dashoffset ever changes on the arc, so "all" transitions are fine */
-/* Hidden = offset 101 with a 102 gap: no zero-length dash touches the path, so no round-cap dot */
-.a{stroke-dasharray:100 102;stroke-dashoffset:101;transition:calc(.4s / var(--_speed)) ease-out}
+/* Hidden at rest by the base .D dash */
+.a{transition:calc(.4s / var(--_speed)) ease-out}
 ${reduced((h) => `${h} .a{transition:none}`)}
 `;
 

@@ -18,8 +18,8 @@ export class AniLink extends AnimatedIcon {
   static action = true;
 
   static svg =
-    '<path class="a" part="shape" d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.6l-1.7 1.7"/>' +
-    '<path class="z" part="shape" d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.6l1.7-1.7"/>';
+    '<path class="a" part="shape" d="M10.06 13.46a3.89 3.89 0 0 0 5.83.39l2.92-2.92a3.89 3.89 0 0 0-5.54-5.44l-1.65 1.65"/>' +
+    '<path class="z A" part="accent" d="M13.94 10.54a3.89 3.89 0 0 0-5.83-.39l-2.92 2.92a3.89 3.89 0 0 0 5.54 5.44l1.65-1.65"/>';
 
   static styles = `
 .a,.z{transition:transform calc(.25s / var(--_speed)) cubic-bezier(.3,1.5,.5,1)}
@@ -32,11 +32,7 @@ button:focus-visible .z{transform:translate(-1px,1px)}
 :host([active]) .z{animation:var(--_an,ani-pz) calc(.9s / var(--_speed)) infinite}
 @keyframes ani-pa{40%{transform:translate(2px,-2px)}60%,to{transform:none}}
 @keyframes ani-pz{40%{transform:translate(-2px,2px)}60%,to{transform:none}}
-${reduced((h) => `
-  ${h} .a,${h} .z{transition:none}
-  ${h}{--_an:ani-fade}
-`)}
-@keyframes ani-fade{50%{opacity:.35}}
+${reduced((h) => `${h} .a,${h} .z{transition:none}`)}
 `;
 }
 

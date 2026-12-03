@@ -17,7 +17,7 @@ import 'ani-icons/home';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the door narrows toward its hinge (~0.3s) |
 | Rendered as | `<button>` with a constant label and no pressed state; with `label=""`, decorative (`aria-hidden`) |
-| Parts | `shape` (house), `detail` (door). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (house), `accent` (door). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Home" |
 | Reduced motion | The door opens without easing |
 

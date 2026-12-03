@@ -17,7 +17,7 @@ import 'ani-icons/flag';
 | Default trigger | `click` |
 | Animates when | `active` turns on: the flag waves (three skews from the pole, ~0.6s) while it fills (~0.2s). Turning off: the fill fades out |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (flag, which fills), `detail` (pole). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (flag, which fills), `detail` (pole), `accent` (inner flag). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Flag" |
 | Reduced motion | Fills and empties instantly, no wave |
 

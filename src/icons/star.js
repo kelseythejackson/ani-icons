@@ -12,7 +12,10 @@ export class AniStar extends AnimatedIcon {
   static defaultTrigger = 'click';
   static stateAttr = 'aria-pressed';
 
-  static svg = '<path class="s" part="shape" d="M12 3l2.5 6.1 6.5.5-5 4.2 1.6 6.4-5.6-3.5-5.6 3.5 1.6-6.4-5-4.2 6.5-.5Z"/>';
+  static svg =
+    '<g class="s"><path class="L" d="M12 3.25l2.43 5.93 6.32.49-4.86 4.08 1.56 6.22-5.44-3.4-5.44 3.4 1.56-6.22-4.86-4.08 6.32-.49Z"/><path part="shape" d="M12 3.25l2.43 5.93 6.32.49-4.86 4.08 1.56 6.22-5.44-3.4-5.44 3.4 1.56-6.22-4.86-4.08 6.32-.49Z"/>' +
+    // Bold accent: a small solid star inside
+    '<path class="F" part="accent" d="M12 8.67l1.02 2.49 2.65.21-2.04 1.71.66 2.61-2.28-1.43-2.28 1.43.66-2.61-2.04-1.71 2.65-.21Z"/></g>';
 
   static styles = `
 /* transparent, not the base fill:none: none → color can't interpolate, so the fill would snap */

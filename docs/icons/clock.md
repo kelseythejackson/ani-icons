@@ -17,7 +17,7 @@ import 'ani-icons/clock';
 | Default trigger | `manual` |
 | Animates when | `active`: the minute hand turns once every 1.5s; the hour hand stays put |
 | Rendered as | `role="img"` with a label (or `aria-hidden` with `label=""`) |
-| Parts | `shape` (face), `detail` (hands). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (face), `detail` (hour hand), `accent` (minute hand). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Scheduled" |
 | Reduced motion | The minute hand gently pulses in opacity instead of turning |
 

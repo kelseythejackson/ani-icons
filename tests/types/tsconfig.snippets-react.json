@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "allowJs": true, "checkJs": true, "noImplicitAny": false, "jsx": "react-jsx", "types": ["ani-icons/react"] },
+  "include": ["generated/snippets/react/*.jsx"]
+}

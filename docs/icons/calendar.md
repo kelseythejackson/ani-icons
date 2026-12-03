@@ -1,6 +1,6 @@
 # `<ani-calendar>`
 
-A date picker button. Opening: the binder rings hop and a picked day pops into the grid. Closing: the day fades away.
+A date picker button. A picked day sits in the grid at rest. Opening: the binder rings hop and the day pops again.
 
 ```js
 import 'ani-icons/calendar';
@@ -15,15 +15,15 @@ import 'ani-icons/calendar';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | `active` turns on: the rings hop 1.5 units (~0.35s) and the day pops in from 30% with an overshoot (~0.3s). Turning off: the day shrinks and fades |
+| Animates when | `active` turns on: the rings hop 1.5 units (~0.35s) and the day pops from 30% with an overshoot (~0.3s). The day stays visible when closed |
 | Rendered as | `<button aria-expanded>` |
 | Parts | `shape` (page), `detail` (header line and rings), `accent` (picked day). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Choose date" |
-| Reduced motion | The day fades in and out without scaling; no hop |
+| Reduced motion | No pop or hop; the day stays still |
 
 ## Props
 
-Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = open; the day's color is `--ani-active-color`. No icon-specific additions.
+Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = open; the day takes `--ani-accent-color`. No icon-specific additions.
 
 ## Events
 

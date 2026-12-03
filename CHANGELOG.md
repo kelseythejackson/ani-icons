@@ -11,6 +11,50 @@ behave differently.
 
 ## [Unreleased]
 
+## [0.2.0] - Unreleased
+
+### Changed
+- **Redrawn icons.** All 60 icons are redrawn on a heavier 2.5 line
+  (`--ani-stroke` now defaults to `2.5`), with rounder corners and one accent
+  mark on the part that moves: the check's tick, the heart's inner heart, the
+  bell's clapper, solid arrowheads. Icons keep their motion, states, labels
+  and announcements. If you relied on the old 2-unit line, set
+  `--ani-stroke: 2`.
+- `::part(accent)` now also names each icon's accent mark, so a rule like
+  `::part(accent) { stroke: red }` reaches more than it did. Some pieces moved
+  between parts to match (the check's tick and the trash lid are now `accent`).
+  Each icon's doc page lists its parts.
+- **Styles are interchangeable, like the faces of a typeface.** Line (the
+  default) and Ink keep every icon's structure, and the shared tokens mean
+  the same in both. The nearest `ani-line` / `ani-ink` class wins.
+- **Ink no longer overrides `--ani-color` or `--ani-stroke`** set above it:
+  it only supplies defaults. Its tokens (`--ani-ink`, `--ani-paper`) can now
+  be set anywhere, including `:root`. Ink's paper now sits in each icon's
+  fill layer, under accents and on-state fills, so the bookmark, mail, mic,
+  home, sidebar, skip, theme, info and search icons get paper too, and play is
+  an inked outline instead of solid ink.
+- In `meta.json`, the `status` kind is now `indicator` (alert, check, clock,
+  progress, spinner, wifi) and the "Status" category is now "Feedback", so
+  "status" only means the `status` attribute and the `ani-icons/status` add-on.
+  Update any code that filters on those values.
+- `npm run export` takes `--style line|ink|both`, matching the docs' name for
+  Line and Ink. The older `--theme` option and its `default` value still work.
+
+### Added
+- `--ani-accent-color`: colors every icon's accent mark. It defaults to the
+  icon's color, so icons stay one color unless you set it. While an icon is
+  on, `--ani-active-color` (when set) colors the accent as well.
+- `class="ani-line"`: switches back to the plain drawing inside a styled area.
+- A fill layer (`.L`) under each closed main outline, listed as `fill: true`
+  in `meta.json`.
+- TypeScript types for every subpath under `moduleResolution: "node10"`
+  (older Webpack, Jest and CommonJS setups), through `typesVersions`.
+
+### Fixed
+- Ink's shadow keeps its direction on icons that turn or flip: chevron,
+  refresh, settings and spinner, and back, logout, undo and sidebar in
+  right-to-left layouts. They now move an inner group instead of the `<svg>`.
+
 ## [0.1.0] - 2026-12-01
 
 First public release.
@@ -36,7 +80,7 @@ First public release.
   detail | accent)`. Hover-only icons (back, undo, edit, external, logout,
   attach, close, camera, mail, home, skip) also take `--ani-nudge: 1`, to play
   their hover motion from your own link or button.
-- Ink theme (`ani-icons/themes/ink.css`), CSS only.
+- Ink style (`ani-icons/themes/ink.css`), CSS only.
 - TypeScript typings for plain DOM, React (18 and 19), Vue and Svelte, checked
   against each framework's own type checker.
 - `ani-icons-angular` (separate package): Angular directives with typed

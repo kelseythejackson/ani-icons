@@ -61,7 +61,7 @@ function shadow(tag, a) {
   }
   if (tag == 'ani-progress') {
     const pct = Math.min(100, Math.max(0, ((+a.value || 0) / (+a.max || 100)) * 100));
-    svg = svg.replace('class="a"', `class="a" style="stroke-dashoffset: ${pct ? 100 - pct : 101};"`);
+    svg = svg.replace(/class="a[^"]*"/, (c) => `${c} style="stroke-dashoffset: ${pct ? 100 - pct : 101};"`);
     if (label) {
       const r = w.findIndex((x) => x.startsWith('role='));
       w[r] = 'role="progressbar"';

@@ -16,10 +16,11 @@ export class AniSort extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<path class="ar" part="shape" d="M7 4v16M3.5 16.5 7 20l3.5-3.5"/>' +
-    '<path class="b t" part="detail" d="M13.5 6h7" pathLength="100"/>' +
-    '<path part="detail" d="M13.5 12h4.5"/>' +
-    '<path class="b u" part="detail" d="M13.5 18h7" pathLength="100"/>';
+    '<path class="ar" part="shape" d="M7.14 4.22v15.55M3.74 16.37l3.4 3.4 3.4-3.4"/>' +
+    // Bold accent: the two bars that trade lengths
+    '<path class="b t A" part="accent" d="M13.46 6.17h6.8" pathLength="100"/>' +
+    '<path part="detail" d="M13.46 12h4.37"/>' +
+    '<path class="b u A" part="accent" d="M13.46 17.83h6.8" pathLength="100"/>';
 
   static styles = `
 /* Bar lengths as dash lengths (path length 100 = full bar) */

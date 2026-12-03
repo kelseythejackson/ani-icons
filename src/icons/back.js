@@ -17,11 +17,14 @@ export class AniBack extends AnimatedIcon {
   static momentary = true;
   static action = true;
 
-  static svg = '<g class="ar"><path part="shape" d="M19 12H5M11 6l-6 6 6 6"/></g>';
+  static svg =
+    // .R: everything that turns or flips, so a style's filter on the <svg> (Ink's shadow) stays put
+    '<g class="R"><g class="ar"><path part="shape" d="M18.8 12H8.11"/><path class="H" part="accent" d="M11.03 6.17 5.2 12l5.83 5.83Z"/></g></g>';
 
   static styles = `
+.R{transform-origin:12px 12px}
 /* Right-to-left: "back" points the other way (the nudge flips with it) */
-:host(:dir(rtl)) svg{transform:scaleX(-1)}
+:host(:dir(rtl)) .R{transform:scaleX(-1)}
 .ar{transform:translateX(calc(var(--ani-nudge,0) * -2px));
   transition:transform calc(.3s / var(--_speed)) cubic-bezier(.34,1.8,.64,1)}
 button:focus-visible .ar{transform:translateX(-2px)}

@@ -14,16 +14,18 @@ export class AniSidebar extends AnimatedIcon {
   static stateAttr = 'aria-expanded';
 
   static svg =
-    '<rect class="pn" part="accent" x="3" y="4" width="7" height="16" rx="2"/>' +
-    '<rect part="shape" x="3" y="4" width="18" height="16" rx="2"/>' +
-    '<path class="dv" part="detail" d="M10 4v16"/>';
+    // Bold accent: the panel, solid while open. .R: flips in RTL, so a style's filter on the <svg> (Ink's shadow) stays put
+    '<g class="R"><rect class="L" x="3.25" y="4.25" width="17.5" height="15.5" rx="2.5"/><path class="pn F" part="accent" d="M5.75 4.25H10v15.5H5.75a2.5 2.5 0 0 1-2.5-2.5V6.75a2.5 2.5 0 0 1 2.5-2.5Z"/>' +
+    '<rect part="shape" x="3.25" y="4.25" width="17.5" height="15.5" rx="2.5"/>' +
+    '<path class="dv" part="detail" d="M10 4.25v15.5"/></g>';
 
   static styles = `
-:host(:dir(rtl)) svg{transform:scaleX(-1)}
-.pn{stroke:none;fill:currentColor;opacity:0;transform-origin:3px 12px;transform:scaleX(.6)}
+.R{transform-origin:12px 12px}
+:host(:dir(rtl)) .R{transform:scaleX(-1)}
+.pn{opacity:0;transform-origin:3.25px 12px;transform:scaleX(.6)}
 .dv{transform:translateX(-3px)}
 .pn,.dv{transition:calc(.3s / var(--_speed)) cubic-bezier(.3,1.3,.5,1)}
-:host([active]) .pn{opacity:.25;transform:none}
+:host([active]) .pn{opacity:1;transform:none}
 :host([active]) .dv{transform:none}
 ${reduced((h) => `${h} .pn,${h} .dv{transition:none}`)}
 `;

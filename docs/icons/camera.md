@@ -17,7 +17,7 @@ import 'ani-icons/camera';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the lens grows 15% (~0.35s, slight overshoot). Press: the lens closes to 35% in 60ms, springs open on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (body), `detail` (lens). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (body), `accent` (lens). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Take photo" |
 | Reduced motion | The lens changes size without easing or overshoot |
 

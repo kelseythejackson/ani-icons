@@ -17,7 +17,7 @@ import 'ani-icons/external';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the arrow moves 1.5 units up and right (~0.3s, slight overshoot). Press: further, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state; with `label=""`, decorative (`aria-hidden`) |
-| Parts | `shape` (box), `detail` (arrow). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (box), `detail` (arrow shaft), `accent` (arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Open in new tab" |
 | Reduced motion | The arrow moves without easing or overshoot |
 

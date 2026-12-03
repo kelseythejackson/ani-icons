@@ -1,6 +1,6 @@
 # `<ani-cart>`
 
-An add-to-cart button. On hover the cart rolls forward a touch. While adding, an item drops into the cart and the cart bumps as it lands, on a loop.
+An add-to-cart button. On hover the cart rolls forward a touch. An item sits in the cart at rest. While adding, it drops in again and the cart bumps as it lands, on a loop.
 
 ```js
 import 'ani-icons/cart';
@@ -15,9 +15,9 @@ import 'ani-icons/cart';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | Hover (on devices that support it) or keyboard focus: the cart shifts 1 unit forward. `active`: the item drops in and the cart bumps, on a 1s loop |
+| Animates when | Hover (on devices that support it) or keyboard focus: the cart shifts 1 unit forward. `active`: the item drops in again and the cart bumps, on a 1s loop. At rest the item shows in the cart |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (cart), `detail` (wheels), `accent` (the dropping item). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (cart), `detail` (wheels), `accent` (item). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Add to cart" |
 | Reduced motion | While `active`, the cart gently pulses in opacity; no item drops |
 

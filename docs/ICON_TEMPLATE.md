@@ -19,7 +19,7 @@ import 'ani-icons/{name}';
 | Default trigger | `{click | manual}` |
 | Animates when | {e.g. `active` is set / always / on hover} |
 | Rendered as | {`<button aria-pressed>` / `<button aria-expanded>` / `role="img"` / `role="status"`} |
-| Parts | {Which of `shape` (main silhouette), `detail` (secondary marks), `accent` (animation flourishes) this icon exposes, and what each covers} |
+| Parts | {Which of `shape` (main silhouette), `detail` (secondary marks), `accent` (the accent mark, colored by `--ani-accent-color`, and animation flourishes) this icon exposes, and what each covers} |
 | Default label | "{Label}" |
 | Reduced motion | {What replaces the motion, e.g. "fills instantly, no pulse"} |
 

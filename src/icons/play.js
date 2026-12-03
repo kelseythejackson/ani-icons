@@ -1,9 +1,8 @@
 /**
  * <ani-play> — play button that morphs into pause. `active` = playing.
  *
- * The play triangle is drawn as two halves (left trapezoid, right tip); each
- * half's clip-path polygon reshapes into one pause bar. Matching vertex counts
- * let the browser interpolate the shapes smoothly.
+ * The play triangle shrinks away as the two pause bars grow in (and back).
+ * Each glyph is an outline with a solid accent fill under it.
  *
  * Accessibility: media buttons conventionally name the action ("Play" /
  * "Pause") instead of exposing a pressed state, so this icon swaps its label
@@ -19,18 +18,20 @@ export class AniPlay extends AnimatedIcon {
   static stateAttr = null; // label swap instead of aria-pressed
   static observedAttributes = [...AnimatedIcon.observedAttributes, 'active-label'];
 
-  // Halves of a triangle spanning x 6–20, y 4–20 (tip at 20,12), split at x=12.
-  static svg = '<rect class="p l" part="shape" x="6" y="4" width="6" height="16"/><rect class="p r" part="shape" x="12" y="4" width="8" height="16"/>';
+  // Solid accent under an ink outline. The fill is two rects (x 5–12 and 12–19, y 4.75–19.25)
+  // clip-path morphing between the triangle's halves (tip at 19,12, split at x=12) and the
+  // pause bars (x 5–10 and 14–19); the play and pause outlines cross-fade over them.
+  static svg =
+    '<path class="p L" d="M7.25 4.75v14.5L19 12Z"/><path class="p" part="shape" d="M7.25 4.75v14.5L19 12Z"/>' +
+    '<g class="z" part="shape"><rect x="5" y="4.75" width="5" height="14.5" rx="1.5"/><rect x="14" y="4.75" width="5" height="14.5" rx="1.5"/></g>';
 
   static styles = `
-.p{fill:currentColor;stroke:none;transition:clip-path calc(.3s / var(--_speed)) cubic-bezier(.65,0,.35,1)}
-/* Play: polygons as % of each rect's own box (exact split point is 21.4% / 78.6%) */
-.l{clip-path:polygon(0 0,100% 21%,100% 79%,0 100%)}
-.r{clip-path:polygon(0 21%,100% 50%,100% 50%,0 79%)}
-/* Pause: two 4-unit bars (x 6–10 and 14–18) */
-:host([active]) .l{clip-path:polygon(0 0,67% 0,67% 100%,0 100%)}
-:host([active]) .r{clip-path:polygon(25% 0,75% 0,75% 100%,25% 100%)}
-${reduced((h) => `${h} .p{transition:none}`)}
+/* Bold accent: each glyph's fill, under its own outline. 50% = the view box center */
+svg *{fill:var(--_a);transform-origin:50%;transition:calc(.3s / var(--_speed)) cubic-bezier(.65,0,.35,1)}
+/* Playing: the triangle shrinks away as the bars grow in */
+.z,:host([active]) .p{opacity:0;scale:.5}
+:host([active]) .z{opacity:1;scale:1}
+${reduced((h) => `${h} svg *{transition:none}`)}
 `;
 
   // `active-label` is attribute-only (no JS property): frameworks set hyphenated

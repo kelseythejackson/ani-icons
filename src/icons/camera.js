@@ -17,8 +17,8 @@ export class AniCamera extends AnimatedIcon {
   static action = true;
 
   static svg =
-    '<path part="shape" d="M3 8.5a2 2 0 0 1 2-2h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>' +
-    '<circle class="l" part="detail" cx="12" cy="13" r="3.5"/>';
+    '<path class="L" d="M3.25 9a2.5 2.5 0 0 1 2.5-2.5h1.75L9 4.5h6l1.5 2h1.75a2.5 2.5 0 0 1 2.5 2.5v8.25a2.5 2.5 0 0 1-2.5 2.5H5.75a2.5 2.5 0 0 1-2.5-2.5Z"/><path part="shape" d="M3.25 9a2.5 2.5 0 0 1 2.5-2.5h1.75L9 4.5h6l1.5 2h1.75a2.5 2.5 0 0 1 2.5 2.5v8.25a2.5 2.5 0 0 1-2.5 2.5H5.75a2.5 2.5 0 0 1-2.5-2.5Z"/>' +
+    '<circle class="l F" part="accent" cx="12" cy="13" r="3.4"/>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */

@@ -1,6 +1,6 @@
 # `<ani-rocket>`
 
-A deploy / launch button for CI dashboards, publishing and "ship it" actions. On hover the rocket lifts. While deploying, a flame lights at the nozzle and flickers as the rocket shakes on the pad.
+A deploy / launch button for CI dashboards, publishing and "ship it" actions. On hover the rocket lifts. At rest a small pilot flame burns at the nozzle. While deploying, it grows to full size and flickers as the rocket shakes on the pad.
 
 ```js
 import 'ani-icons/rocket';
@@ -15,11 +15,11 @@ import 'ani-icons/rocket';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | Hover (on devices that support it) or keyboard focus: lifts 1.5 units. `active`: a flame lights under the nozzle and flickers while the rocket shakes, on a 0.3s loop. At rest the flame is hidden |
+| Animates when | Hover (on devices that support it) or keyboard focus: lifts 1.5 units. `active`: the flame grows from pilot to full size and flickers while the rocket shakes, on a 0.3s loop. At rest a small pilot flame shows |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (body), `detail` (window and fins), `accent` (flame, shown only while `active`). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (body), `detail` (window and fins), `accent` (flame). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Deploy" |
-| Reduced motion | While `active`, the flame shows, still: no shake or flicker. The hover lift has no easing |
+| Reduced motion | Full flame while `active`, pilot flame at rest, both still: no shake or flicker. The hover lift has no easing |
 
 **Async states.** With `ani-icons/status`, `pending` is the shake and `success` is the shared check ("Deploying…", "Deployed", "Couldn't deploy"). See [Async states](../../README.md#async-states-pending-success-error).
 

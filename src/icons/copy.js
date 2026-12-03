@@ -17,15 +17,16 @@ export class AniCopy extends AnimatedIcon {
   static stateAttr = null; // an action, not a toggle
 
   static svg =
-    '<g class="s"><path part="shape" d="M5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/>' +
-    '<rect part="shape" x="8" y="8" width="13" height="13" rx="2"/></g>' +
-    '<path class="k" part="accent" d="M6 12.5l4 4 8-9" pathLength="100"/>';
+    '<g class="s"><path class="L" d="M5.25 15.25a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/><rect class="L" x="8.5" y="8.5" width="12.25" height="12.25" rx="2.5"/><path part="shape" d="M5.25 15.25a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/>' +
+    '<rect part="shape" x="8.5" y="8.5" width="12.25" height="12.25" rx="2.5"/>' +
+    '<rect class="F" part="accent" x="11.5" y="11.5" width="6.25" height="6.25" rx="1"/></g>' +
+    '<path class="k A D" part="accent" d="M6 12.5l4 4 8-9" pathLength="100"/>';
 
   static styles = `
 /* Going back to "copy": check undraws at once, sheets return after a beat */
 .s{transform-origin:center;transform-box:fill-box;transition:calc(.2s / var(--_speed)) calc(.1s / var(--_speed))}
-/* Hidden = offset 101 with a 102 gap: no zero-length dash touches the path, so no round-cap dot */
-.k{stroke-dasharray:100 102;stroke-dashoffset:101;transition:stroke-dashoffset calc(.2s / var(--_speed))}
+/* Hidden at rest by the base .D dash */
+.k{transition:stroke-dashoffset calc(.2s / var(--_speed))}
 /* Copied: sheets shrink away, then the check draws in */
 :host([active]) .s{opacity:0;transform:scale(.6);transition-delay:0s}
 :host([active]) .k{stroke-dashoffset:0;transition:stroke-dashoffset calc(.25s / var(--_speed)) calc(.12s / var(--_speed))}

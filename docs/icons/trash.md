@@ -17,7 +17,7 @@ import 'ani-icons/trash';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: lid lifts and tilts (~0.25s, slight overshoot). Press: lid drops shut (~0.08s). `active`: lid held open |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (body), `detail` (lid). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (body), `accent` (lid). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Delete" |
 | Reduced motion | The lid switches between open and shut without easing |
 

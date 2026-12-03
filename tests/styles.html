@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>styles</title>
+<link rel="stylesheet" href="../themes/ink.css">
+<style>body{margin:0;font:14px system-ui;color:#1c2554} #stage{display:flex;flex-wrap:wrap;gap:12px;padding:8px}</style></head>
+<body><div id="stage"></div>
+<script type="module">
+// The style contract: Line and Ink are interchangeable, like the faces of a font.
+// Every icon keeps the same structure in every style, and the shared tokens mean the same thing.
+import '../dist/index.js';
+const meta = await fetch('../meta.json').then((r) => r.json());
+await customElements.whenDefined('ani-heart');
+const results = [];
+const check = (name, ok, got) => results.push({ name, ok: !!ok, got: typeof got === 'string' ? got : JSON.stringify(got) });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stage = document.getElementById('stage');
+const add = (html) => { stage.insertAdjacentHTML('beforeend', html); return stage.lastElementChild; };
+const svg = (el) => el.shadowRoot.querySelector('svg[part=svg]');
+const SHAPES = 'path,circle,rect,ellipse,line,polyline,polygon';
+const sig = (el) => [...svg(el).querySelectorAll(SHAPES)].map((n) => `${n.getAttribute('class') ?? ''}|${n.getAttribute('part') ?? ''}|${n.getAttribute('pathLength') ?? ''}`).join(' ');
+const FACES = ['ani-line', 'ani-ink'];
+const ACTIVE = 'rgb(230, 120, 0)';
+
+const sets = {};
+for (const face of FACES) {
+  // Tokens set above the style, as a page would on :root
+  const w = add(`<div style="--ani-stroke:3;--ani-color:rgb(9, 9, 9)"><div class="${face}">${meta.icons.map((i) => `<ani-${i.name}></ani-${i.name}>`).join('')}</div></div>`);
+  sets[face] = [...w.firstElementChild.children];
+}
+await wait(30);
+
+// ---- same structure in every style ----
+for (const face of ['ani-ink']) {
+  const diff = sets[face].filter((el, i) => sig(el) !== sig(sets['ani-line'][i])).map((el) => el.localName);
+  check(`${face}: every icon has Line's elements, classes, parts and pathLength`, !diff.length, diff);
+}
+
+// ---- the fill layer: the same icons in every style ----
+const fills = meta.icons.filter((i) => i.fill).map((i) => `ani-${i.name}`).join();
+const filled = (face) => sets[face].filter((el) => { const l = svg(el).querySelector('.L'); return l && getComputedStyle(l).fill !== 'none'; }).map((el) => el.localName).join();
+check('Line: the fill layer is empty', filled('ani-line') === '', filled('ani-line'));
+check('Ink: paper on exactly the fill icons in meta.json', filled('ani-ink') === fills, filled('ani-ink'));
+
+// ---- shared tokens win in every style ----
+for (const face of FACES) {
+  const strokes = sets[face].filter((el) => getComputedStyle(svg(el)).strokeWidth !== '3px').map((el) => el.localName);
+  check(`${face}: --ani-stroke set above wins`, !strokes.length, strokes);
+  const colors = sets[face].filter((el) => getComputedStyle(svg(el)).color !== 'rgb(9, 9, 9)').map((el) => el.localName);
+  check(`${face}: --ani-color set above wins`, !colors.length, colors);
+}
+
+// ---- --ani-active-color colors the lines and the accent while on, in every style ----
+for (const face of FACES) {
+  for (const el of sets[face]) { el.style.setProperty('--ani-active-color', ACTIVE); el.setAttribute('active', ''); }
+}
+await wait(30);
+// let color transitions finish (looping animations aren't color transitions)
+for (const face of FACES) for (const el of sets[face]) el.shadowRoot.getAnimations().filter((x) => x.transitionProperty).forEach((x) => x.finish());
+for (const face of FACES) {
+  const off = sets[face].filter((el) => {
+    const s = svg(el);
+    if (getComputedStyle(s).color !== ACTIVE) return true;
+    const a = s.querySelector('.A'), f = s.querySelector('.F');
+    return (a && getComputedStyle(a).stroke !== ACTIVE) || (f && getComputedStyle(f).fill !== ACTIVE);
+  }).map((el) => el.localName);
+  check(`${face}: on, the lines and accent take --ani-active-color`, !off.length, off);
+}
+for (const face of FACES) for (const el of sets[face]) { el.removeAttribute('active'); el.style.removeProperty('--ani-active-color'); }
+await wait(30);
+
+// ---- one style at a time: the nearest class wins, like font-family ----
+const nest = add(`<div>
+  <div class="ani-ink"><span class="ani-line"><ani-star></ani-star></span></div>
+  <div class="ani-line"><span class="ani-ink"><ani-star></ani-star></span></div>
+  <div class="ani-ink"><ani-bell class="ani-line"></ani-bell></div>
+</div>`);
+await wait(30);
+const [inLine, inInk, bellLine] = nest.querySelectorAll('ani-star, ani-bell');
+const inked = (el) => getComputedStyle(el).rotate !== 'none' || getComputedStyle(svg(el)).filter !== 'none';
+check('.ani-line inside .ani-ink: no ink', !inked(inLine), { rotate: getComputedStyle(inLine).rotate, filter: getComputedStyle(svg(inLine)).filter });
+check('.ani-ink inside .ani-line: ink', inked(inInk) && getComputedStyle(svg(inInk).querySelector('.L')).fill === 'rgb(255, 255, 255)', getComputedStyle(svg(inInk).querySelector('.L')).fill);
+check('.ani-line on the icon itself wins over an .ani-ink ancestor', !inked(bellLine), getComputedStyle(bellLine).rotate);
+
+// ---- Ink's own tokens can be set anywhere ----
+const tok = add('<div style="--ani-paper:rgb(1, 2, 3)"><div class="ani-ink"><ani-heart></ani-heart></div></div>').querySelector('ani-heart');
+await wait(20);
+check('--ani-paper set above .ani-ink is used', getComputedStyle(svg(tok).querySelector('.L')).fill === 'rgb(1, 2, 3)', getComputedStyle(svg(tok).querySelector('.L')).fill);
+
+window.__results = { ua: navigator.userAgent, passed: results.filter((r) => r.ok).length, total: results.length, results };
+document.title = 'done';
+</script></body></html>

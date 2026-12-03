@@ -1,73 +1,81 @@
-/* Tokens from the Figma "Docs site" board (Option A palette), each as light-dark(light, dark).
-   Which side applies follows color-scheme: the OS setting by default, or the nav toggle,
-   which sets data-theme on <html> (see ThemeToggle.astro). Text pairs are WCAG AA (≥ 4.5:1). */
+/* Tokens from the Figma "03 Playful and Colorful" homepage (file HrUROQz0jYRJ5uBNOQyD4n), each as
+   light-dark(light, dark). Which side applies follows color-scheme: the OS setting by default, or the
+   nav toggle, which sets data-theme on <html> (see ThemeToggle.astro). Text pairs are WCAG AA (≥ 4.5:1).
+   The four play colors (cobalt, sunflower, bubblegum, mint) keep their hue in both themes; text on
+   them is always --on-color (ink), except cobalt, which takes white. */
 :root {
   color-scheme: light dark;
 
-  --navy: light-dark(#1c2554, #e8ecfa);        /* primary text and icons */
-  --ink-2: light-dark(#3a4470, #c3c9e2);       /* body copy */
-  --muted: light-dark(#5a6386, #a2aac8);
-  --faint: light-dark(#646d8f, #8b94b8);       /* small labels */
-  --line: light-dark(#e6ebf7, #262d4d);
-  --line-2: light-dark(#d6e6ff, #33406e);
-  --row-line: light-dark(#eef1f8, #212846);
-  --bg: light-dark(#f3f5fb, #0d1126);
-  --bg-2: light-dark(#f8faff, #121733);
-  --surface: light-dark(#ffffff, #161c38);
-  --nav-bg: light-dark(rgb(255 255 255 / .92), rgb(22 28 56 / .88));
-  --blue: light-dark(#2c64d6, #7ea6ff);        /* links, accents, focus */
-  --blue-soft: light-dark(#eef4ff, #1c2a55);
-  --btn-bg: #2c64d6;                           /* white text on it: 5.4:1 in both themes */
-  --amber: #ffc43d;
-  --amber-ink: light-dark(#e8a200, #ffc43d);
-  --amber-soft: light-dark(#fff6e0, #3a2f12);
-  --coral: light-dark(#ff5a6a, #ff6b7a);
-  --rose-soft: light-dark(#ffe9ec, #3a1d28);
-  --mint: #2cc98a;
-  --mint-ink: light-dark(#157a52, #4fdca3);
-  --mint-soft: light-dark(#e8f8f1, #12322a);
-  --code-bg: light-dark(#1e2442, #0a0e20);
-  --code-fg: #e6ebf7;
-  --code-chip: light-dark(#2c3c78, #b9c8ff);
-  --shadow: light-dark(rgb(28 37 84 / .08), rgb(0 0 0 / .35));
-  --shadow-lg: light-dark(rgb(28 37 84 / .10), rgb(0 0 0 / .45));
-  /* Ink theme surfaces: ink on paper in light, inverted ink in dark (as the README recommends) */
+  /* Play colors */
+  --cobalt: #2f4bff;          /* white text on it: 5.9:1 */
+  --sun: #ffd23f;
+  --gum: #ff8fc7;
+  --mint: #2bd4a2;
+  --on-color: #1b1446;        /* ink on sun / gum / mint: 8:1 or more */
+
+  --navy: light-dark(#1b1446, #f3f1ff);        /* ink: primary text and icons */
+  --ink-2: light-dark(#4a4570, #bdb8e0);       /* body copy */
+  --muted: light-dark(#4a4570, #bdb8e0);
+  --faint: light-dark(#5e5986, #a29dcb);       /* small labels */
+  --line: light-dark(#dce2f5, #3a3473);
+  --line-2: light-dark(#c9d1ee, #4a438a);
+  --row-line: light-dark(#e8ecf8, #2e2965);
+  --bg: light-dark(#ffffff, #15123a);
+  --bg-2: light-dark(#f1f4ff, #1e1a4c);        /* "cloud": section fields, quiet fills */
+  --surface: light-dark(#ffffff, #241f58);     /* cards */
+  --nav-bg: light-dark(rgb(255 255 255 / .9), rgb(21 18 58 / .88));
+  --blue: light-dark(#2f4bff, #9aa6ff);        /* links, accents, focus */
+  --blue-soft: light-dark(#e9ecff, #2c2768);
+  --btn-bg: #2f4bff;
+  --amber: #ffd23f;
+  --amber-ink: light-dark(#b88600, #ffd23f);   /* graphics only (3:1) */
+  --amber-soft: light-dark(#fff6d6, #3a3320);
+  --coral: light-dark(#ff4f9a, #ff8fc7);       /* "liked" */
+  --rose-soft: light-dark(#ffe3f1, #3d2257);
+  --mint-ink: light-dark(#087556, #2bd4a2);
+  --mint-soft: light-dark(#dcf8ef, #173f45);
+  --code-bg: light-dark(#1b1446, #0f0c2c);
+  --code-fg: #eeecff;
+  --code-chip: light-dark(#2a1f8f, #c9ceff);
+  --shadow: light-dark(rgb(27 20 70 / .08), rgb(0 0 0 / .35));
+  --shadow-lg: light-dark(rgb(27 20 70 / .12), rgb(0 0 0 / .45));
+  /* Ink style surfaces: ink on paper in light, inverted ink in dark (as the README recommends) */
   --paper: light-dark(#fbfbf8, #1b1b1b);
   --paper-line: light-dark(#e6e6e0, #2e2e2c);
   --paper-ink: light-dark(#141414, #f2f2ee);
 
-  --font: 'Nunito', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font: 'Figtree Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-  --r-lg: 28px;
-  --r-md: 20px;
-  --r-sm: 12px;
+  --r-xl: 48px;
+  --r-lg: 32px;
+  --r-md: 24px;
+  --r-sm: 14px;
   --gutter: clamp(16px, 6vw, 120px);
 
   /* Library defaults for the whole site. --ani-active-color is left at the library
-     default (the icon's color) so the playground's "Default" swatch is honest; pages
-     opt into coral where a "liked" color is the point. */
+     default (the icon's color); pages opt into a "liked" color where that's the point. */
   --ani-focus-color: var(--blue);
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
-/* Ink theme tokens follow the site theme (set on .ani-ink itself, as the theme requires) */
-.ani-ink { --ani-ink: var(--paper-ink); --ani-paper: var(--paper); }
-/* Success reads as green, not the site's coral "on" color */
-ani-check { --ani-active-color: var(--mint-ink); }
+/* Ink style tokens follow the site theme (they can be set anywhere, so once, here) */
+:root { --ani-ink: var(--paper-ink); --ani-paper: var(--paper); }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font: 600 16px/1.55 var(--font);
+  font: 400 17px/1.6 var(--font);
   color: var(--navy);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
-h1, h2, h3 { margin: 0; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: 'opsz' 96; line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+h3 { font-variation-settings: 'opsz' 24; letter-spacing: -0.01em; }
 p { margin: 0; }
 code, kbd, pre { font-family: var(--mono); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
@@ -76,23 +84,26 @@ code, kbd, pre { font-family: var(--mono); }
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.eyebrow { font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.eyebrow { font-size: 15px; font-weight: 700; color: var(--blue); }
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); }
 
-/* Buttons */
+/* Buttons: fat pills that press down a little */
 .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 13px 22px; border-radius: 14px; border: 1.5px solid var(--line-2);
-  background: var(--surface); color: var(--navy);
-  font: 800 16px/1 var(--font); text-decoration: none; cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 26px; border-radius: 999px; border: 2px solid var(--navy);
+  background: transparent; color: var(--navy);
+  font: 700 17px/1 var(--font); text-decoration: none; cursor: pointer;
+  transition: transform .15s, box-shadow .15s, background-color .15s;
 }
-.btn:hover { transform: translateY(-1px); }
-.btn--primary { background: var(--btn-bg); border-color: var(--btn-bg); color: #fff; box-shadow: 0 6px 16px rgb(44 100 214 / .28); }
-.btn--primary:hover { box-shadow: 0 10px 22px rgb(44 100 214 / .34); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; box-shadow: 0 4px 0 light-dark(#1b1446, #0b0926); }
+.btn--primary:hover { box-shadow: 0 6px 0 light-dark(#1b1446, #0b0926); }
+.btn--primary:active { box-shadow: 0 1px 0 light-dark(#1b1446, #0b0926); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:hover, .btn:active { transform: none; } }
 
 /* Pills and inline code */
-.pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--muted); }
+.pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--bg-2); color: var(--muted); }
 .pill--blue { background: var(--blue-soft); color: var(--blue); }
 .pill--mint { background: var(--mint-soft); color: var(--mint-ink); }
 :not(pre) > code { font-size: .86em; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--blue-soft); color: var(--code-chip); }
@@ -100,7 +111,7 @@ code, kbd, pre { font-family: var(--mono); }
 /* Code blocks: Shiki output and hand-written <pre class="code">. Dark in both themes; in dark
    mode they sit a step below the page so they still read as blocks. */
 pre.astro-code, pre.code {
-  margin: 0; padding: 20px 24px; border-radius: 16px; overflow-x: auto;
+  margin: 0; padding: 20px 24px; border-radius: 20px; overflow-x: auto;
   background: var(--code-bg) !important; color: var(--code-fg);
   border: 1px solid light-dark(transparent, var(--line));
   font-size: 13.5px; line-height: 1.7;
@@ -117,32 +128,57 @@ pre.astro-code, pre.code {
 .code-wrap ani-copy:hover { background: rgb(255 255 255 / .1); }
 
 /* Segmented control */
-.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg-2); }
 .seg button {
-  padding: 6px 14px; border: 0; border-radius: 8px; background: none; cursor: pointer;
-  font: 700 14px/1.2 var(--font); color: var(--faint);
+  padding: 6px 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: 600 14px/1.2 var(--font); color: var(--faint);
 }
-.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--surface); color: var(--navy); font-weight: 800; box-shadow: 0 1px 3px var(--shadow); }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--surface); color: var(--navy); font-weight: 700; box-shadow: 0 1px 3px var(--shadow); }
 
 /* Rendered Markdown (README and icon docs) */
-.prose { font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+.prose { font-size: 17px; line-height: 1.65; color: var(--ink-2); }
 .prose > * + * { margin-top: 18px; }
-.prose h2 { margin-top: 56px; font-size: 26px; color: var(--navy); }
-.prose h3 { margin-top: 36px; font-size: 19px; color: var(--navy); letter-spacing: 0; }
+.prose h2 { margin-top: 64px; font-size: 32px; color: var(--navy); }
+.prose h3 { margin-top: 40px; font-size: 22px; color: var(--navy); }
 .prose h2 + *, .prose h3 + * { margin-top: 14px; }
-.prose a { color: var(--blue); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.prose a { color: var(--blue); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li + li { margin-top: 6px; }
-.prose strong { color: var(--navy); font-weight: 800; }
+.prose strong { color: var(--navy); font-weight: 700; }
 .prose table {
   width: 100%; border-collapse: separate; border-spacing: 0;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-size: 14px;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; font-size: 15px;
 }
-.prose th { text-align: left; padding: 11px 20px; background: var(--bg-2); font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.prose th { text-align: left; padding: 12px 20px; background: var(--bg-2); font-size: 14px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+/* The header fill follows the table's rounded corners (radius minus the 1.5px border) */
+.prose th:first-child { border-top-left-radius: 18.5px; }
+.prose th:last-child { border-top-right-radius: 18.5px; }
 .prose td { padding: 13px 20px; border-top: 1px solid var(--row-line); vertical-align: top; }
-.prose td:first-child { white-space: nowrap; color: var(--navy); font-weight: 700; }
+.prose td:first-child { white-space: nowrap; color: var(--navy); font-weight: 600; }
 .prose thead:has(th:empty) { display: none; }
 .prose tbody tr:first-child td { border-top: 0; }
 .prose thead:not(:has(th:empty)) + tbody tr:first-child td { border-top: 1px solid var(--row-line); }
 /* Narrow screens: let wide tables scroll sideways instead of widening the page */
 @media (max-width: 760px) { .prose table { display: block; overflow-x: auto; } }
+
+/* Play buttons on the docs' live examples (components/examples/, wired in site.ts) */
+.ex-play {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 9px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface);
+  color: var(--blue); font: 700 13px/1.7 var(--font); cursor: pointer; white-space: nowrap;
+}
+.ex-play::before { content: ''; width: 0; height: 0; border-style: solid; border-width: 4.5px 0 4.5px 7px; border-color: transparent transparent transparent currentColor; }
+.ex-play:hover { border-color: var(--blue); }
+.ex-play:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Framework tabs (CodeTabs.astro): with JavaScript, only the chosen framework's panel shows.
+   The choice lives on <html data-fw>, set before first paint, so there's no flash. */
+html.js .cfw__panel { display: none; }
+html.js:not([data-fw]) .cfw__panel[data-fw='html'],
+html[data-fw='html'] .cfw__panel[data-fw='html'],
+html[data-fw='react'] .cfw__panel[data-fw='react'],
+html[data-fw='vue'] .cfw__panel[data-fw='vue'],
+html[data-fw='svelte'] .cfw__panel[data-fw='svelte'],
+html[data-fw='angular'] .cfw__panel[data-fw='angular'] { display: block; }
+html.js .cfw__name { display: none; }
+html:not(.js) .cfw__tabs, html:not(.js) .cfw__copy { display: none; }

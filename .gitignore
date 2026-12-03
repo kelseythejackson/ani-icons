@@ -6,3 +6,4 @@ tests/types/generated/
 .impeccable/
 tests/ios/out/
 tests/ios/LottieCheck/*.json
+angular/.snippets-check/

@@ -17,7 +17,7 @@ import 'ani-icons/settings';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: turns 45° (~0.5s, slight overshoot). Press: turns to 90°. `active`: one turn every 2s |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (gear), `detail` (hub). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (gear), `accent` (hub). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Settings" |
 | Reduced motion | While `active`, the gear gently pulses in opacity instead of spinning. The hover turn has no easing |
 

@@ -12,14 +12,13 @@ export class AniWifi extends AnimatedIcon {
   static defaultLabel = 'Wi-Fi';
 
   static svg =
-    // A filled dot (a stroke wider than the circle leaves a hole when drawn as an image: exports)
-    '<circle part="shape" cx="12" cy="19.5" r="1.25"/>' +
+    // Bold accent: a solid dot (a stroke wider than the circle leaves a hole when drawn as an image: exports)
+    '<circle class="F" part="accent" cx="12" cy="19.5" r="1.6"/>' +
     '<path class="a" part="shape" d="M8.5 16a5 5 0 0 1 7 0"/>' +
     '<path class="a" part="shape" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/>' +
-    '<path class="a" part="shape" d="M2.5 9a14 14 0 0 1 19 0"/>';
+    '<path class="a" part="shape" d="M2.75 9a14 14 0 0 1 18.5 0"/>';
 
   static styles = `
-circle{fill:currentColor;stroke:none}
 /* Connecting: each arc brightens in turn, inside out */
 :host([active]) .a{animation:ani-sig calc(1.2s / var(--_speed)) infinite}
 :host([active]) .a+.a{animation-delay:calc(.2s / var(--_speed))}

@@ -17,7 +17,7 @@ import 'ani-icons/progress';
 | Default trigger | `manual` (not interactive) |
 | Animates when | `value` or `max` changes: the arc eases to the new fill (~0.4s) |
 | Rendered as | `role="progressbar"` with `aria-valuenow` as a percentage (0–100), named by `label`. `aria-hidden` when `label=""` |
-| Parts | `shape` (progress arc), `detail` (track). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `detail` (track), `accent` (progress arc). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Progress" |
 | Reduced motion | The arc jumps to each new value, without easing |
 

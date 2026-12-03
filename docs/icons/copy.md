@@ -17,7 +17,7 @@ import 'ani-icons/copy';
 | Default trigger | `click` |
 | Animates when | `active` is added: sheets shrink away (~0.2s), then the check draws in. After `duration` ms it removes `active` itself and the sheets return |
 | Rendered as | `<button>` with a constant label (no `aria-pressed`), plus a separate `role="status"` live region that announces `active-label` each time it turns on |
-| Parts | `shape` (both sheets), `accent` (copied check). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (both sheets), `accent` (inner square and copied check). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Copy" (button), "Copied" (announcement) |
 | Reduced motion | Swaps between sheets and check instantly |
 

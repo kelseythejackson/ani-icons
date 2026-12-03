@@ -1,6 +1,6 @@
 # `<ani-sparkle>`
 
-An AI / generate button for "write with AI", suggestions and auto-fill. On hover the big sparkle turns and grows a little. While generating, it twinkles and the small sparkles blink, on a loop.
+An AI / generate button for "write with AI", suggestions and auto-fill. On hover the big sparkle turns and grows a little. While generating, it twinkles and the small sparkle blinks, on a loop.
 
 ```js
 import 'ani-icons/sparkle';
@@ -15,9 +15,9 @@ import 'ani-icons/sparkle';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | Hover (on devices that support it) or keyboard focus: turns 15° and grows 8% (~0.3s, slight overshoot). `active`: twinkles (turns 45° and shrinks, then back) while the small sparkles blink in turn, on a 1.2s loop |
+| Animates when | Hover (on devices that support it) or keyboard focus: turns 15° and grows 8% (~0.3s, slight overshoot). `active`: twinkles (turns 45° and shrinks, then back) while the small sparkle blinks, on a 1.2s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (big sparkle), `detail` (small sparkles). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `detail` (small sparkle), `accent` (big sparkle). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Generate" |
 | Reduced motion | While `active`, the icon gently pulses in opacity. The hover turn has no easing |
 

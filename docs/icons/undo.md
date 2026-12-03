@@ -17,7 +17,7 @@ import 'ani-icons/undo';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: arrow swings back 18° (~0.35s, slight overshoot). Mouse/touch press, or holding Space: swings to 40°, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (arrow). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arrow), `accent` (arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Undo" |
 | Direction | Curls to the left. Mirrors inside `dir="rtl"`, and the swing mirrors with it |
 | Reduced motion | The arrow turns without easing or overshoot |

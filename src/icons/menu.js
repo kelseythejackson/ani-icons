@@ -15,9 +15,9 @@ export class AniMenu extends AnimatedIcon {
   static stateAttr = 'aria-expanded';
 
   static svg =
-    '<path class="l t" part="shape" d="M4 6h16"/>' +
-    '<path class="l m" part="shape" d="M4 12h16"/>' +
-    '<path class="l b" part="shape" d="M4 18h16"/>';
+    '<path class="l t" part="shape" d="M4.25 6h15.5"/>' +
+    '<path class="l m A" part="accent" d="M4.25 12h15.5"/>' +
+    '<path class="l b" part="shape" d="M4.25 18h15.5"/>';
 
   // Two-step morph. Animating `transform: translateY() rotate()` moves both at
   // once, so halfway the bars form a ">". The separate translate/rotate

@@ -14,11 +14,12 @@ export class AniVolume extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<path part="shape" d="M11 5 6.5 9H3v6h3.5l4.5 4Z"/>' +
-    '<path class="v wv" part="detail" d="M15 9.5a3.5 3.5 0 0 1 0 5" pathLength="100"/>' +
-    '<path class="v wv" part="detail" d="M18 6.5a7.5 7.5 0 0 1 0 11" pathLength="100"/>' +
-    '<path class="v x" part="accent" d="M16 9.5l5 5" pathLength="100"/>' +
-    '<path class="v x" part="accent" d="M21 9.5l-5 5" pathLength="100"/>';
+    '<path class="L" d="M11.03 5.2 6.65 9.08H3.25v5.83h3.4l4.37 3.89Z"/><path part="shape" d="M11.03 5.2 6.65 9.08H3.25v5.83h3.4l4.37 3.89Z"/>' +
+    // Bold accent: the sound waves (and the mute cross that replaces them)
+    '<path class="v wv A" part="accent" d="M14.92 9.57a3.4 3.4 0 0 1 0 4.86" pathLength="100"/>' +
+    '<path class="v wv A" part="accent" d="M17.83 6.65a7.29 7.29 0 0 1 0 10.69" pathLength="100"/>' +
+    '<path class="v x A" part="accent" d="M15.5 9.75l4.5 4.5" pathLength="100"/>' +
+    '<path class="v x A" part="accent" d="M20 9.75l-4.5 4.5" pathLength="100"/>';
 
   static styles = `
 /* Hidden = offset 110 with a 120 gap: no dash touches the path, so no round-cap dot. A wider

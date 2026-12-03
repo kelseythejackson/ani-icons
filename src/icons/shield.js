@@ -14,12 +14,13 @@ export class AniShield extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<path class="s" part="shape" d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6Z"/>' +
-    '<path class="ck" part="accent" d="M8.5 12l2.5 2.5 4.5-5" pathLength="100"/>';
+    '<path class="s L" d="M12 3.25l7.29 2.92v5.35c0 4.37-3.11 7.78-7.29 9.23-4.18-1.46-7.29-4.86-7.29-9.23V6.17Z"/><path class="s" part="shape" d="M12 3.25l7.29 2.92v5.35c0 4.37-3.11 7.78-7.29 9.23-4.18-1.46-7.29-4.86-7.29-9.23V6.17Z"/>' +
+    // Bold accent: the check, drawn in when protection turns on
+    '<path class="ck A D" part="accent" d="M8.75 12l2.4 2.4 4.1-4.4" pathLength="100"/>';
 
   static styles = `
-/* Hidden = offset 101 with a 102 gap: no zero-length dash touches the path, so no round-cap dot */
-.ck{stroke-dasharray:100 102;stroke-dashoffset:101;transition:stroke-dashoffset calc(.3s / var(--_speed)) ease-out}
+/* Hidden at rest by the base .D dash */
+.ck{transition:stroke-dashoffset calc(.3s / var(--_speed)) ease-out}
 .s{transform-origin:12px 12px}
 :host([active]) .ck{stroke-dashoffset:0;transition-delay:calc(.1s / var(--_speed))}
 :host([active]) .s{animation:ani-pulse calc(.4s / var(--_speed)) cubic-bezier(.3,1.5,.5,1)}

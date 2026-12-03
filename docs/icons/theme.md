@@ -1,6 +1,6 @@
 # `<ani-theme>`
 
-A light / dark theme switch. Turning dark: the sun turns away and shrinks while a moon turns in. Turning light: the reverse. The icon only shows the state; your code switches the theme.
+A light / dark theme switch. Turning dark: the sun turns away and shrinks while a moon, filled with the accent, turns in. Turning light: the reverse. The icon only shows the state; your code switches the theme.
 
 ```js
 import 'ani-icons/theme';
@@ -17,7 +17,7 @@ import 'ani-icons/theme';
 | Default trigger | `click` |
 | Animates when | `active` changes: sun and moon cross-turn 90° with a fade and a slight overshoot (~0.4s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (sun disc and moon), `detail` (sun rays). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (moon, with an accent fill), `detail` (sun rays), `accent` (sun disc). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Dark theme" |
 | Reduced motion | A plain cross-fade, no turning or scaling |
 

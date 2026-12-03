@@ -17,7 +17,7 @@ import 'ani-icons/star';
 | Default trigger | `click` |
 | Animates when | `active` turns on: fills (~0.2s) and turns 72° into place with a pop (~0.5s). Turning off: the fill fades out. Press: shrinks slightly |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (star, which fills). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (star, which fills), `accent` (small inner star). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Favorite" |
 | Reduced motion | Fills and empties instantly, no twirl |
 

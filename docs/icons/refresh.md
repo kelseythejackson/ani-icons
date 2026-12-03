@@ -17,7 +17,7 @@ import 'ani-icons/refresh';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: 30° hint turn. Mouse/touch press, or holding Space: one full clockwise turn on release (~0.6s). `active`: continuous spin (1s per turn) |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (arrows). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arrows), `accent` (top arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Refresh" |
 | Reduced motion | No turns. While `active`, the icon gently pulses in opacity instead of spinning |
 

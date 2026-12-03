@@ -1,34 +1,44 @@
 ---
-// The landing page: what ani-icons is, the range of motion, icons in real UI, a taste of the
-// set, and how to start. The full browser lives at /icons/.
+// The home page (Figma: "03 Playful and Colorful"): the hook, a taste of the set, how it works,
+// where it runs, what's underneath, what's tested, and the way in. The full browser is /icons/.
 import Base from '../layouts/Base.astro';
-import Hero from '../components/landing/Hero.astro';
-import Capabilities from '../components/landing/Capabilities.astro';
-import Examples from '../components/landing/Examples.astro';
-import GalleryTeaser from '../components/landing/GalleryTeaser.astro';
-import GettingStarted from '../components/landing/GettingStarted.astro';
-import FooterCta from '../components/landing/FooterCta.astro';
+import Hero from '../components/home/Hero.astro';
+import IconBrowser from '../components/home/IconBrowser.astro';
+import Steps from '../components/home/Steps.astro';
+import Stack from '../components/home/Stack.astro';
+import Features from '../components/home/Features.astro';
+import Proof from '../components/home/Proof.astro';
+import Closing from '../components/home/Closing.astro';
 import { loadIcons, fmtBytes } from '../data/icons';
+import pkg from '../../../package.json';
 
 const { icons, sizes } = await loadIcons();
-// Sizes come from the build (scripts/measure.mjs); copy is the one documented exception to the per-icon budget
-const maxIcon = Math.max(...Object.entries(sizes.icons).filter(([n]) => n !== 'copy').map(([, b]) => b));
+// Sizes come from the build (scripts/measure.mjs)
+const perIcon = Object.values(sizes.icons);
+const avg = Math.round(perIcon.reduce((a, b) => a + b, 0) / perIcon.length);
+const bars = ['heart', 'bell', 'send', 'menu'].map((name) => ({ name, bytes: sizes.icons[name]! }));
 ---
 
 <Base
   title="ani-icons: animated icons that are real controls"
-  description={`${icons.length} animated SVG icons as Web Components: accessible buttons, designed reduced motion, ${fmtBytes(sizes.base)} base and at most ${maxIcon} B per icon.`}
+  description={`${icons.length} animated SVG icons as Web Components: accessible buttons, designed reduced motion, a ${fmtBytes(sizes.base)} base and about ${avg} B per icon.`}
 >
-  <main id="main">
-    <Hero count={icons.length} base={fmtBytes(sizes.base)} maxIcon={maxIcon} />
-    <Capabilities />
-    <Examples />
-    <GalleryTeaser icons={icons} />
-    <GettingStarted />
-    <FooterCta />
+  <main id="main" class="home">
+    <Hero count={icons.length} />
+    <IconBrowser icons={icons} />
+    <Steps />
+    <Stack />
+    <Features base={sizes.base} avg={avg} bars={bars} />
+    <Proof version={pkg.version} />
+    <Closing count={icons.length} />
   </main>
 </Base>
 
+<style>
+  /* Rounded cloud sections sit inset from the page edge on wide screens */
+  .home > :global(.stack), .home > :global(.proof) { margin-inline: clamp(0px, 2vw, 32px); }
+</style>
+
 <script>
-  import '../scripts/landing';
+  import '../scripts/home';
 </script>

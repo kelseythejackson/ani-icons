@@ -14,15 +14,15 @@ export class AniFolder extends AnimatedIcon {
   static stateAttr = 'aria-expanded';
 
   static svg =
-    '<path part="shape" d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/>' +
-    '<path class="fr" part="detail" d="M3 10.5h18V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/>';
+    '<path class="L" d="M3.25 6.65A1.46 1.46 0 0 1 4.71 5.2h4.37l1.94 2.43h8.26a1.46 1.46 0 0 1 1.47 1.45v8.75a1.46 1.46 0 0 1-1.46 1.46H4.71a1.46 1.46 0 0 1-1.46-1.46Z"/><path part="shape" d="M3.25 6.65A1.46 1.46 0 0 1 4.71 5.2h4.37l1.94 2.43h8.26a1.46 1.46 0 0 1 1.47 1.45v8.75a1.46 1.46 0 0 1-1.46 1.46H4.71a1.46 1.46 0 0 1-1.46-1.46Z"/>' +
+    '<path class="fr F" part="accent" d="M3.25 10.54h17.5v7.29a1.46 1.46 0 0 1-1.46 1.46H4.71a1.46 1.46 0 0 1-1.46-1.46Z"/>';
 
   static styles = `
-/* transparent, not the base fill:none: none → color can't interpolate, so the fill would snap */
-.fr{fill:transparent;transform-origin:12px 19.5px;
-  transition:calc(.3s / var(--_speed)) cubic-bezier(.3,1.3,.5,1);transition-property:transform,fill}
-/* Open: the front tips forward from its bottom edge (a lean and a squash) and fills */
-:host([active]) .fr{fill:currentColor;transform:skewX(-15deg) scale(.92,.85)}
+/* Outlined in the line color over its accent fill, so it reads as the front when it tips */
+.fr{stroke:currentColor;transform-origin:12px 19.29px;
+  transition:transform calc(.3s / var(--_speed)) cubic-bezier(.3,1.3,.5,1)}
+/* Open: the front tips forward from its bottom edge (a lean and a squash) */
+:host([active]) .fr{transform:skewX(-15deg) scale(.92,.85)}
 ${reduced((h) => `${h} .fr{transition:none}`)}
 `;
 }

@@ -30,7 +30,7 @@ export const PAGES = [
   { id: 'ssr', title: 'Server rendering', group: 'Use', description: 'Render icons on the server with ani-icons/ssr: no pop-in, and a no-JS fallback.', heading: 'server-rendering-ssr-and-no-js-fallback' },
   { id: 'exports', title: 'Static and animated files', group: 'Use', description: 'Export any icon as SVG, PNG, GIF, APNG, WebP, video or Lottie.', heading: 'static-and-animated-files-svg-png-gif-apng-webp-video' },
   { id: 'customizing', title: 'Customizing', group: 'Style', description: 'Restyle icons with CSS custom properties and ::part().', heading: 'customizing' },
-  { id: 'themes', title: 'Themes', group: 'Style', description: 'Optional stylesheets that restyle every icon, like the hand-drawn Ink theme.', heading: 'themes' },
+  { id: 'styles', title: 'Styles', group: 'Style', description: 'Line and Ink: two interchangeable styles for the whole set, like the faces of a typeface.', heading: 'styles' },
   { id: 'accessibility', title: 'Accessibility', group: 'Style', description: 'Roles, states, labels, focus and reduced motion for every icon.', heading: 'accessibility', append: 'docs/accessibility.md' },
   { id: 'troubleshooting', title: 'Troubleshooting', group: 'Use', description: 'Fixes for common problems: icons not showing, booleans, framework warnings, styling.', heading: 'troubleshooting', replace: 'docs/troubleshooting.md' },
   { id: 'frameworks', title: 'Frameworks', group: 'Frameworks', description: 'Using ani-icons with React, Vue, Svelte and Angular.', heading: 'framework-usage' },
@@ -152,6 +152,40 @@ export function splitPages() {
 }
 
 /**
+ * `<!-- docs-example: name -->` lines in the README (invisible on GitHub and npm) mark where the
+ * site shows a live example component. A page with markers is stored as segments: rendered
+ * Markdown chunks, with example names between them.
+ */
+const EXAMPLE = /^<!-- docs-example: ([a-z-]+) -->$/;
+/** `<!-- docs-tabs: name -->` before a code block: the site shows it with framework tabs (data/snippets.ts) */
+const TABS = /^<!-- docs-tabs: ([a-z-]+) -->$/;
+const MARKER = /^<!-- docs-(?:example|tabs): [a-z-]+ -->$/;
+export function segmentsOf(body) {
+  const out = [];
+  let chunk = [];
+  const flush = () => { const md = chunk.join('\n').trim(); if (md) out.push({ md }); chunk = []; };
+  const lines = body.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    let m;
+    if ((m = line.match(EXAMPLE))) { flush(); out.push({ example: m[1] }); continue; }
+    if ((m = line.match(TABS))) {
+      // The next fenced block becomes the HTML tab
+      const open = lines.findIndex((l, j) => j > i && /^```\w*/.test(l.trim()));
+      const close = lines.findIndex((l, j) => j > open && l.trim() === '```');
+      if (open < 0 || close < 0) throw new Error(`docs-tabs: ${m[1]} has no code block after it`);
+      flush();
+      out.push({ tabs: m[1], lang: lines[open].trim().slice(3) || 'html', code: lines.slice(open + 1, close).join('\n') });
+      i = close;
+      continue;
+    }
+    chunk.push(lines[i]);
+  }
+  flush();
+  return out.some((s) => s.example || s.tabs) ? out : null;
+}
+
+/**
  * An Astro content loader for the split pages.
  * @returns {import('astro/loaders').Loader}
  */
@@ -162,10 +196,14 @@ export function guideLoader() {
       const sync = async () => {
         store.clear();
         for (const p of splitPages()) {
-          const data = await parseData({ id: p.id, data: { title: p.title, group: p.group, description: p.description } });
           // The hash tells the link rewriter which page it's on, so in-page anchors stay local
           const fileURL = new URL(`file://${p.file}#page=${p.id}`);
-          store.set({ id: p.id, data, body: p.body, digest: generateDigest(p.body), rendered: await renderMarkdown(p.body, { fileURL }) });
+          // Pages with examples also keep their Markdown in rendered chunks around them
+          const parts = segmentsOf(p.body);
+          const segments = parts && await Promise.all(parts.map(async (s) => (s.md ? { html: (await renderMarkdown(s.md, { fileURL })).html } : s.tabs ? { tabs: s.tabs, lang: s.lang, code: s.code } : { example: s.example })));
+          const full = p.body.split('\n').filter((l) => !MARKER.test(l.trim())).join('\n');
+          const data = await parseData({ id: p.id, data: { title: p.title, group: p.group, description: p.description, ...(segments ? { segments } : {}) } });
+          store.set({ id: p.id, data, body: full, digest: generateDigest(p.body), rendered: await renderMarkdown(full, { fileURL }) });
         }
       };
       await sync();

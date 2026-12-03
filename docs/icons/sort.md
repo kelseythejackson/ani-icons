@@ -17,7 +17,7 @@ import 'ani-icons/sort';
 | Default trigger | `click` |
 | Animates when | `active` changes: the top and bottom bars swap lengths (~0.3s, the second 80ms after the first). Turning on also dips the arrow (~0.35s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (arrow), `detail` (bars). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arrow), `detail` (middle bar), `accent` (the two bars that trade lengths). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Descending" |
 | Reduced motion | The bars change instantly; no dip |
 

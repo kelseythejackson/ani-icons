@@ -10,7 +10,7 @@ Each icon renders as one of four things, depending on its kind and `trigger`:
 | --- | --- | --- |
 | A toggle button | Toggles (heart, bell, eye…) with the default `trigger="click"` | `<button aria-pressed>`, or `aria-expanded` for disclosures (menu, chevron, more…) |
 | An action button | Actions (copy, send, trash…) with `trigger="click"` | A plain `<button>` with a constant name |
-| A status | spinner, check, alert, progress | `role="status"` (spinner, check), `role="alert"` (alert), `role="progressbar"` (progress) |
+| An indicator | spinner, check, alert, progress | `role="status"` (spinner, check), `role="alert"` (alert), `role="progressbar"` (progress) |
 | An image | `trigger="manual"`, `hover`, `in-view` or `loop` | `role="img"` with the label, or hidden with `label=""` |
 
 Pick by what the user does with it:

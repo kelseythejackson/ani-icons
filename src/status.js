@@ -43,7 +43,7 @@ const STATES = ['pending', 'success', 'error'];
 // Shared visuals, added to an icon's shadow root the first time it gets a status
 const STATUS_CSS = `
 .ani-ok{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;pointer-events:none;
-  stroke:var(--ani-success-color,currentColor);stroke-width:var(--ani-stroke,2);stroke-linecap:round;stroke-linejoin:round}
+  stroke:var(--ani-success-color,currentColor);stroke-width:var(--ani-stroke,var(--_face-stroke,2));stroke-linecap:round;stroke-linejoin:round}
 .ani-ok path{stroke-dasharray:100 102;stroke-dashoffset:101;transition:stroke-dashoffset calc(.3s / var(--_speed)) calc(.12s / var(--_speed)) ease-out}
 .w[data-s=success] .ani-ok path{stroke-dashoffset:0}
 .w[data-s=success]:has(>.ani-ok)>svg:not(.ani-ok){animation:ani-out calc(.2s / var(--_speed)) ease-in forwards}

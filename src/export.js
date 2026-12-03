@@ -901,9 +901,11 @@ export async function toLottie(el, opts = {}) {
   };
 
   // Lottie draws the first layer on top: reverse paint order. Shadow copies go underneath everything.
+  // Shapes that never paint (the fill layer, empty unless a style fills it) are left out
   const count = first.leaves.length;
-  for (let i = count - 1; i >= 0; i--) layers.push(shapeLayer(layers.length + 1, `${el.localName.slice(4)} ${i + 1}`, (t) => frames[t].leaves[i], false));
-  if (first.shadow) for (let i = count - 1; i >= 0; i--) layers.push(shapeLayer(layers.length + 1, `shadow ${i + 1}`, (t) => frames[t].leaves[i], true));
+  const paints = (i) => frames.some((f) => f.leaves[i].fill || f.leaves[i].stroke);
+  for (let i = count - 1; i >= 0; i--) if (paints(i)) layers.push(shapeLayer(layers.length + 1, `${el.localName.slice(4)} ${i + 1}`, (t) => frames[t].leaves[i], false));
+  if (first.shadow) for (let i = count - 1; i >= 0; i--) if (paints(i)) layers.push(shapeLayer(layers.length + 1, `shadow ${i + 1}`, (t) => frames[t].leaves[i], true));
 
   const markers = marks ? [
     { tm: marks.rest, cm: 'rest', dr: marks.on - marks.rest },

@@ -1,6 +1,8 @@
 // Icon page playground: every control writes a real attribute or CSS property on
 // the live icon, and the code block shows exactly the markup that reproduces it.
 import { toSVG, toPNG, toGIF, toAPNG, toWebP, toLottie } from 'ani-icons/export';
+import { snippets, type El } from '../lib/frameworks';
+import { highlight } from '../lib/highlight';
 type State = { label: string; attrs: Record<string, string | null> };
 
 const root = document.querySelector<HTMLElement>('[data-playground]');
@@ -11,7 +13,8 @@ function init(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const host = root.querySelector<HTMLElement>('[data-host]')!;
   const el = host.firstElementChild as HTMLElement;
-  const codeEl = root.querySelector<HTMLElement>('[data-code]')!;
+  // One live panel per framework (CodeTabs live), all kept up to date
+  const codePanels = [...root.querySelectorAll<HTMLElement>('.cfw__panel')];
   const statesGroup = root.querySelector<HTMLElement>('[data-states]');
   const states: State[] = statesGroup ? JSON.parse(statesGroup.dataset.states!) : [];
 
@@ -22,21 +25,30 @@ function init(root: HTMLElement) {
   const isPlayback = () => PLAYBACK.includes(el.getAttribute('trigger') ?? '');
 
   function renderCode() {
-    const attrs = SHOWN.flatMap((name) => {
+    const attrs: El['attrs'] = SHOWN.flatMap((name) => {
       const v = el.getAttribute(name);
       if (v === null || DEFAULTS[name] === v) return [];
       // In playback modes, or while a status is set, the add-on owns the visual state: don't echo it
       if ((isPlayback() || el.hasAttribute('status')) && (name === 'active' || name === 'done')) return [];
-      return [v === '' ? name : `${name}="${v}"`];
+      return [[name, v === '' ? true : v] as [string, string | true]];
     });
-    const color = el.style.getPropertyValue('--ani-active-color');
-    if (color) attrs.push(`style="--ani-active-color: ${color}"`);
-    // The imports this markup needs: the icon, plus the add-on for a playback mode or a status
+    // The style and accent picked in the controls (LookSwitch), set on the icon itself
+    const look = stage.dataset.look;
+    if (look === 'ink') attrs.unshift(['class', 'ani-ink']);
+    // Icons without an accent have no accent control, and the saved accent wouldn't change them: leave it out
+    const accent = root.querySelector('[data-accents]') ? stage.style.getPropertyValue('--ani-accent-color').trim() : '';
+    // the site's palette variables → their values, so the snippet works anywhere
+    const real = accent.startsWith('var(') ? getComputedStyle(stage).getPropertyValue(accent.slice(4, -1)).trim() : accent;
+    // The imports this markup needs: the icon, its style, plus the add-on for a playback mode or a status
     const imports = [`ani-icons/${tag.slice(4)}`];
+    if (look === 'ink') imports.push('ani-icons/themes/ink.css');
     if (isPlayback()) imports.push('ani-icons/playback');
     if (el.hasAttribute('status')) imports.push('ani-icons/status');
-    const script = `<script type="module">\n${imports.map((i) => `  import '${i}';`).join('\n')}\n</script>`;
-    codeEl.textContent = `${script}\n\n<${tag}${attrs.map((a) => ' ' + a).join('')}></${tag}>`;
+    const code = snippets([{ tag, attrs, style: real ? `--ani-accent-color: ${real}` : undefined }], imports);
+    for (const panel of codePanels) {
+      const out = panel.querySelector('[data-live-code]');
+      if (out) out.innerHTML = highlight(code.find((c) => c.fw === panel.dataset.fw)?.code ?? '');
+    }
   }
 
   function syncStates() {
@@ -63,20 +75,17 @@ function init(root: HTMLElement) {
   );
 
   // Ranges: size, speed, value
-  root.querySelectorAll<HTMLInputElement>('input[type=range][data-attr]').forEach((input) => {
+  const ranges = [...root.querySelectorAll<HTMLInputElement>('input[type=range][data-attr]')];
+  const fmt = (input: HTMLInputElement, v: string) => (input.dataset.attr === 'size' ? `${v}px` : input.dataset.attr === 'speed' ? `${v}×` : v);
+  ranges.forEach((input) => {
     const out = input.parentElement!.querySelector('output')!;
-    const fmt = (v: string) => (input.dataset.attr === 'size' ? `${v}px` : input.dataset.attr === 'speed' ? `${v}×` : v);
-    input.addEventListener('input', () => { el.setAttribute(input.dataset.attr!, input.value); out.textContent = fmt(input.value); });
+    input.addEventListener('input', () => { el.setAttribute(input.dataset.attr!, input.value); out.textContent = fmt(input, input.value); });
   });
-
-  // Active color
-  root.querySelectorAll<HTMLInputElement>('[data-color]').forEach((radio) =>
-    radio.addEventListener('change', () => {
-      if (radio.value) el.style.setProperty('--ani-active-color', radio.value);
-      else el.style.removeProperty('--ani-active-color');
-      renderCode();
-    }),
-  );
+  /** Keep the sliders in step when a preset (progress's "Jump to") changes the attribute */
+  const syncRanges = () => ranges.forEach((input) => {
+    const v = el.getAttribute(input.dataset.attr!);
+    if (v !== null && v !== input.value) { input.value = v; input.parentElement!.querySelector('output')!.textContent = fmt(input, v); }
+  });
 
   // Motion
   root.querySelectorAll<HTMLButtonElement>('[data-motion]').forEach((btn) =>
@@ -87,18 +96,17 @@ function init(root: HTMLElement) {
     }),
   );
 
-  // Background: light, dark, or the Ink theme (which follows the site theme: inverted in dark).
-  // Until the visitor picks one, it follows the site theme.
+  // Background: light, dark or paper. Until the visitor picks one, it follows the site theme.
   const bgButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-bg]')];
   let pickedBg = false;
   const setBg = (bg: string) => {
     stage.dataset.bg = bg;
-    host.classList.toggle('ani-ink', bg === 'ink');
     const btn = bgButtons.find((b) => b.dataset.bg === bg);
     if (btn) press(btn.parentElement!, btn);
   };
   bgButtons.forEach((btn) => btn.addEventListener('click', () => { pickedBg = true; setBg(btn.dataset.bg!); }));
   const siteTheme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.addEventListener('ani-look', () => renderCode());
   document.addEventListener('site-theme', () => { if (!pickedBg) setBg(siteTheme()); });
   setBg(siteTheme());
 
@@ -127,7 +135,8 @@ function init(root: HTMLElement) {
   };
   const applyTrigger = () => {
     const t = el.getAttribute('trigger') ?? root.dataset.defaultTrigger ?? 'manual';
-    hintEl.textContent = HINTS[t] ?? '';
+    // Without playback (spinner, progress) there's no Play once: keep the page's own hint
+    hintEl.textContent = (playBtn ? HINTS[t] : root.dataset.hint) ?? '';
     // The trigger owns the state in playback modes; play() is a no-op on click-mode controls
     statesGroup?.querySelectorAll('button').forEach((b) => (b.disabled = isPlayback()));
     if (playBtn) playBtn.disabled = t === 'click';
@@ -144,7 +153,7 @@ function init(root: HTMLElement) {
   playBtn?.addEventListener('click', () => (el as HTMLElement & { play(): Promise<void> }).play());
 
   // Clicking the icon itself (or copy reverting on its own) changes attributes too.
-  new MutationObserver(() => { syncStates(); renderCode(); }).observe(el, { attributes: true, attributeFilter: [...SHOWN, 'style'] });
+  new MutationObserver(() => { syncStates(); syncRanges(); renderCode(); }).observe(el, { attributes: true, attributeFilter: [...SHOWN, 'style'] });
 
   // Download the current state as a static file (ani-icons/export)
   const save = (blob: Blob, name: string) => {
@@ -178,12 +187,7 @@ function init(root: HTMLElement) {
     }),
   );
 
-  // Copy the generated markup
-  const copyBtn = root.querySelector<HTMLElement>('[data-copy-code]');
-  copyBtn?.addEventListener('ani-toggle', (e) => {
-    if (!(e as CustomEvent).detail.active) return;
-    navigator.clipboard?.writeText(codeEl.textContent ?? '').catch(() => {});
-  });
+  // Copy is CodeTabs' own button (site.ts), which copies the selected framework
 
   applyTrigger();
   syncStates();

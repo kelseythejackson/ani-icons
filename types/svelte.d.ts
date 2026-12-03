@@ -41,9 +41,9 @@ export type AniToggleIconSvelteProps<E extends HTMLElement> = Base<E> & {
   /** With trigger="hover": the closest ancestor matching this CSS selector (e.g. ".card") drives the hover. Requires ani-icons/playback. */
   target?: string | null;
   /** Svelte 5 event attribute. Cancelable: preventDefault() to control `active` yourself. */
-  'onani-toggle'?: ((event: AniToggleEvent) => void) | null;
+  'onani-toggle'?: ((event: AniToggleEvent<E>) => void) | null;
   /** Svelte 4 / legacy-mode event directive. */
-  'on:ani-toggle'?: ((event: AniToggleEvent) => void) | null;
+  'on:ani-toggle'?: ((event: AniToggleEvent<E>) => void) | null;
 };
 
 /** Props for <ani-spinner>, which isn't interactive. */

@@ -17,7 +17,7 @@ export class AniLeaf extends AnimatedIcon {
   static defaultTrigger = 'click';
   static stateAttr = 'aria-pressed';           // toggles; aria-expanded for disclosures, null for actions
   static svg =                                 // 24×24 viewBox; part="shape" | "detail" | "accent" for ::part() styling
-    '<path class="l" part="shape" d="…"/><path class="v" part="detail" d="…"/>';
+    '<path class="l" part="shape" d="…"/><path class="v A" part="accent" d="…"/>';
   static styles = `
 .l{transform-box:view-box;transform-origin:12px 20px}
 :host([active]) .l{animation:ani-sway calc(.6s / var(--_speed)) ease-in-out}
@@ -34,10 +34,12 @@ Checklist for a new icon:
 2. Add a `./<name>` entry to `package.json#exports`; the class and tag to `types/index.d.ts`; the tag to `types/react.d.ts`, `types/vue.d.ts` and `types/svelte.d.ts`; and the tag to the Angular directive's selector in `angular/src/lib/icons.ts`.
 3. Add it to `meta.json` (kind, category, keywords).
 4. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table in [README.md](README.md#icons).
-5. Add it to the Ink theme's icon lists in `themes/ink.css` (plus the paper-fill list if it has a closed outline, and a tilt).
+5. Add it to the icon lists in `themes/ink.css` (both `:where(…)` lists of every icon, and a tilt). If its main outline is closed, give it a fill layer: a copy of that shape with class `L` (plus the shape's own classes, so it moves with it, but no `part`), first in the shape's group; then set `"fill": true` in `meta.json`.
 6. Add its playground states and motion-strip entry to `site/src/data/icons.ts` (the site build fails without them), and its name to the lists in `tests/core.html`, `tests/export.html` and `tests/lottie.html`. (`npm run typecheck` catches a tag missing from the typings or the Angular selectors.)
 7. If it's an action with a busy state, add it to `ICONS` in `src/status.js`. If its hover motion has an outside switch, drive it with `--ani-nudge` (the playback and export modules detect it). If its motion is shown by something other than `active`, add it to `ON` in `src/motion.js`.
 8. Run `npm run build && npm run size && npm run check:meta && npm test && npm run typecheck`. Measure size only after step 1: once `src/index.js` imports an icon, the build moves its code into a shared chunk, which adds about 25 B.
+
+Drawing rules (both styles share one drawing): a 24×24 grid with lines centered between 3.25 and 20.75, the base 2.5 stroke, round caps and joins, and exactly one accent mark, on the part that moves. Give it `part="accent"` and one base class: `A` (a line), `F` (a solid, no stroke) or `H` (a solid with a stroke, for arrowheads). Those take `--ani-accent-color`; draw nothing in a fixed color. Plain glyphs (chevron, close, plus) can skip the accent. Line and Ink are faces of the same set, so the drawing must work in both: put fills in the fill layer, not on the outline. The base also has `D` (a `pathLength="100"` stroke hidden as one dash, drawn in with `stroke-dashoffset:0`) and swaps `--_an` to `ani-fade` under reduced motion, so looping icons name their animation `var(--_an, ani-…)`.
 
 Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, keyframes prefixed `ani-`. Durations are always `calc(<base> / var(--_speed))`. Every motion has a `reduced()` alternative.
 
@@ -47,7 +49,7 @@ Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, ke
 npm install
 npm run dev      # serves the repo: http://localhost:5190/demo/ (playground) and /demo/review.html (review sheet)
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
-npm run size     # fails if the shared base exceeds 1780 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
+npm run size     # fails if the shared base exceeds 1900 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
@@ -58,16 +60,17 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 
 **Review sheet.** `demo/review.html` shows every icon side by side (sizes, states, mid-motion, Ink) and flags footprint, centering, weight and timing outliers. Review it before each release.
 
-**Tests.** `npm test` runs six self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
+**Tests.** `npm test` runs seven self-checking pages in real Chromium, Firefox and WebKit (Playwright) and fails on any failed check or page error:
 
 | Page | Covers |
 | --- | --- |
-| `tests/core.html` | all 60 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink theme; fill fades |
+| `tests/core.html` | all 60 icons render; motion details (menu's two steps, play's clip-path, RTL); `::part()` and `--ani-*` styling; ARIA, events and focus; the Ink style; fill fades |
 | `tests/playback.html` | hover (incl. `target` and keyboard focus), in-view, loop, `play()`, reduced motion, mode switching |
 | `tests/status.html` | `track()` and the `status` attribute on every action icon: busy motion, checks, errors, announcements, ignored clicks, superseded calls |
 | `tests/ssr.html` | server markup matches the client for every icon; renders with JavaScript off; hydrates in place (no shift, no replay) |
 | `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
+| `tests/styles.html` | the style contract: Line and Ink keep the same structure, fill layer and token behavior; the nearest style wins |
 
 Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
 
@@ -99,7 +102,7 @@ types/playback.d.ts  adds play() to the icon types when you import 'ani-icons/pl
 types/status.d.ts    adds status and track() when you import 'ani-icons/status'
 types/ssr.d.ts       renderIcon / injectShadowRoots
 types/export.d.ts    toSVG / toPNG / toFrames / toGIF / toAPNG / toWebP / toLottie
-themes/ink.css       optional Ink theme (CSS only, opt in with class="ani-ink")
+themes/ink.css       optional Ink style (CSS only, opt in with class="ani-ink")
 meta.json            kind, category and search keywords for every icon
 docs/                README template + per-icon docs
 demo/index.html      interactive playground

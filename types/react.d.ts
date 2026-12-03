@@ -40,7 +40,7 @@ export type AniToggleIconProps<E extends HTMLElement> = Base<E> & {
   /** With trigger="hover": the closest ancestor matching this CSS selector (e.g. ".card") drives the hover. Requires ani-icons/playback. */
   target?: string;
   /** React 19 only. Cancelable: preventDefault() to control `active` yourself. */
-  'onani-toggle'?: (event: AniToggleEvent) => void;
+  'onani-toggle'?: (event: AniToggleEvent<E>) => void;
 };
 
 /** Props for <ani-spinner>, which isn't interactive. */

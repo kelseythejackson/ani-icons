@@ -17,7 +17,7 @@ import 'ani-icons/bell';
 | Default trigger | `click` |
 | Animates when | `active` is added (one ring, ~0.8s at `speed="1"`). The fill fades in (~0.2s), and fades out when `active` is removed |
 | Rendered as | `<button aria-pressed="true\|false">` |
-| Parts | `shape` (body), `detail` (clapper). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (body), `accent` (clapper). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Notifications" |
 | Reduced motion | Fills and unfills instantly; no swing |
 

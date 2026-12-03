@@ -17,7 +17,7 @@ import 'ani-icons/alert';
 | Default trigger | `manual` |
 | Animates when | `active` is added: triangle shakes (~0.4s), then the "!" fades in. Removing `active` hides it instantly |
 | Rendered as | `role="alert"` (assertive live region); its text is added only when `active` turns on. `aria-hidden` when `label=""` |
-| Parts | `shape` (triangle), `detail` (the !). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (triangle), `accent` (the !). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Error" |
 | Reduced motion | Appears at once, with no shake or fade |
 

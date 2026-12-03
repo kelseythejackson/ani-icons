@@ -17,7 +17,7 @@ import 'ani-icons/download';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: arrow nudges down. `active`: arrow drops into the tray on a 1s loop. `done`: arrow fades out and a check draws in (~0.3s) |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` or `done` |
-| Parts | `shape` (tray), `detail` (arrow), `accent` (done check). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (tray), `detail` (arrow shaft), `accent` (arrowhead and done check). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Download" |
 | Reduced motion | While `active`, the arrow gently pulses in opacity instead of moving. No easing elsewhere |
 

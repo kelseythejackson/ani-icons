@@ -18,13 +18,14 @@ export class AniCart extends AnimatedIcon {
   static action = true; // …and doesn't change `active`
 
   static svg =
-    '<g class="c"><path part="shape" d="M3 4h2.5l2.2 10.5h10.3L20 7H6.1"/>' +
-    '<circle part="detail" cx="9" cy="19" r="1.5"/><circle part="detail" cx="17" cy="19" r="1.5"/></g>' +
-    '<rect class="it" part="accent" x="10.5" y="8.5" width="5" height="3.5" rx=".5"/>';
+    '<g class="c"><path class="L" d="M3.25 4.25h2.5l2 10h10l2-7H6.25"/><path part="shape" d="M3.25 4.25h2.5l2 10h10l2-7H6.25"/>' +
+    '<circle part="detail" cx="9" cy="18.75" r="1.75"/><circle part="detail" cx="16.75" cy="18.75" r="1.75"/></g>' +
+    // Bold accent: the item in the cart; it drops in again while adding
+    '<rect class="it F" part="accent" x="10" y="9.5" width="5.5" height="3" rx="1"/>';
 
   static styles = `
 .c{transition:transform calc(.25s / var(--_speed)) ease-out}
-.it{opacity:0}
+[part=detail]{fill:currentColor;stroke:none}
 /* Hint: rolls forward on keyboard focus, and on hover where it exists */
 button:focus-visible .c{transform:translateX(1px)}
 @media (hover:hover){button:hover .c{transform:translateX(1px)}}
@@ -34,11 +35,7 @@ button:focus-visible .c{transform:translateX(1px)}
 :host([active]) .c{animation:var(--_an,ani-bump) calc(1s / var(--_speed)) infinite}
 @keyframes ani-in{from{transform:translateY(-7px)}from,to{opacity:0}25%,85%{opacity:1}50%{transform:none}}
 @keyframes ani-bump{50%{transform:none}60%{transform:translateY(1px)}75%{transform:none}}
-${reduced((h) => `
-  ${h} .c{transition:none}
-  ${h}{--_an:ani-fade}
-`)}
-@keyframes ani-fade{50%{opacity:.35}}
+${reduced((h) => `${h} .c{transition:none}`)}
 `;
 }
 

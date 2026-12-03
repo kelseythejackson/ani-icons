@@ -17,7 +17,7 @@ import 'ani-icons/check';
 | Default trigger | `manual` |
 | Animates when | `active` is added: circle draws (~0.4s), tick draws (~0.3s), then a pop. Removing `active` hides it instantly |
 | Rendered as | `role="status"` live region; its text is added only when `active` turns on. `aria-hidden` when `label=""`. With `trigger="click"`, a `<button aria-pressed>` |
-| Parts | `shape` (circle), `detail` (tick). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (circle), `accent` (tick). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Success" |
 | Reduced motion | Appears fully drawn at once; no drawing or pop |
 

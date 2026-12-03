@@ -17,7 +17,7 @@ import 'ani-icons/mail';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the flap flips up about the envelope's top edge (~0.35s) |
 | Rendered as | `<button>` with a constant label and no pressed state; with `label=""`, decorative (`aria-hidden`) |
-| Parts | `shape` (envelope), `detail` (flap). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (envelope), `detail` (fold line), `accent` (flap). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Email" |
 | Reduced motion | The flap opens without easing |
 

@@ -17,7 +17,7 @@ import 'ani-icons/code';
 | Default trigger | `click` |
 | Animates when | `active` changes: the brackets move 1.5 units apart or back together (~0.3s, slight overshoot). Turning on also redraws the slash (~0.35s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (brackets), `detail` (slash). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (brackets), `accent` (slash). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Show code" |
 | Reduced motion | The brackets move instantly; the slash doesn't redraw |
 

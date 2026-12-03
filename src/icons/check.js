@@ -18,13 +18,11 @@ export class AniCheck extends AnimatedIcon {
 
   static svg =
     // Rotated so the circle starts drawing from 12 o'clock
-    '<circle class="c" part="shape" cx="12" cy="12" r="9" pathLength="100" transform="rotate(-90 12 12)"/>' +
-    '<path class="t" part="detail" d="M8 12.5l2.8 2.8L16.2 9.6" pathLength="100"/>';
+    '<circle class="c D" part="shape" cx="12" cy="12" r="8.75" pathLength="100" transform="rotate(-90 12 12)"/>' +
+    '<path class="t A D" part="accent" d="M8.25 12.5l2.6 2.6 4.9-5.2" pathLength="100"/>';
 
   static styles = `
-/* Hidden at rest: each stroke is one dash, offset fully out of view */
-/* Hidden = offset 101 with a 102 gap: no zero-length dash touches the path, so no round-cap dot */
-.c,.t{stroke-dasharray:100 102;stroke-dashoffset:101}
+/* Hidden at rest: each stroke is one dash, offset fully out of view (base .D) */
 :host([active]) .c,:host([active]) .t{stroke-dashoffset:0}
 :host([active]) .c{animation:ani-draw calc(.4s / var(--_speed)) ease-out both}
 :host([active]) .t{animation:ani-draw calc(.3s / var(--_speed)) calc(.3s / var(--_speed)) ease-out both}

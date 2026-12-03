@@ -1,6 +1,6 @@
 {
   "name": "ani-icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tiny, accessible, animated SVG icons as framework-agnostic Web Components.",
   "keywords": [
     "icons",
@@ -311,6 +311,21 @@
   },
   "typesVersions": {
     "*": {
+      "base": [
+        "./types/index.d.ts"
+      ],
+      "playback": [
+        "./types/playback.d.ts"
+      ],
+      "status": [
+        "./types/status.d.ts"
+      ],
+      "ssr": [
+        "./types/ssr.d.ts"
+      ],
+      "export": [
+        "./types/export.d.ts"
+      ],
       "react": [
         "./types/react.d.ts"
       ],
@@ -319,6 +334,12 @@
       ],
       "svelte": [
         "./types/svelte.d.ts"
+      ],
+      "meta.json": [
+        "./meta.json"
+      ],
+      "*": [
+        "./types/index.d.ts"
       ]
     }
   },

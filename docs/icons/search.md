@@ -18,7 +18,7 @@ import 'ani-icons/search';
 | Default trigger | `click` |
 | Animates when | `active` changes (~0.3s each way): magnifier → × when opening, × → magnifier when closing |
 | Rendered as | `<button aria-expanded="true\|false">` |
-| Parts | `shape` (lens and handle), `detail` (second × stroke). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (lens and handle), `accent` (lens center and second × stroke). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Search" |
 | Reduced motion | Swaps between magnifier and × instantly |
 

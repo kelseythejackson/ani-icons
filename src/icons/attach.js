@@ -16,7 +16,9 @@ export class AniAttach extends AnimatedIcon {
   static momentary = true;
   static action = true;
 
-  static svg = '<path class="c" part="shape" d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>';
+  static svg =
+    '<path class="c" part="shape" d="M18.01 11.65 12 17.66A4 4 0 0 1 6.34 12l6.72-6.72a2 2 0 0 1 2.83 2.83"/>' +
+    '<path class="c A" part="accent" d="M15.89 8.11 10.23 13.77"/>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */

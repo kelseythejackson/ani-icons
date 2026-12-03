@@ -9,9 +9,9 @@ const { current } = Astro.props;
 const links = [
   { label: 'Icons', to: 'icons/', key: 'icons' },
   { label: 'Docs', to: 'docs/', key: 'docs' },
-  { label: 'Customizing', to: 'docs/customizing/' },
-  { label: 'Themes', to: 'docs/themes/' },
   { label: 'Frameworks', to: 'docs/frameworks/' },
+  { label: 'Customizing', to: 'docs/customizing/' },
+  { label: 'Styles', to: 'docs/styles/' },
 ];
 // Narrow screens get every docs page in the menu, since the sidebar is hidden there
 const docs = await loadDocs();
@@ -28,7 +28,7 @@ const outside = [
 
 <header class="nav">
   <a class="logo" href={href()} aria-label="ani-icons home">
-    <span class="mark"><ani-heart trigger="manual" active label="" size="20" style="--ani-active-color: var(--coral); color: #fff"></ani-heart></span>
+    <span class="mark"><ani-heart trigger="manual" active label="" size="20" style="--ani-active-color: var(--on-color); color: var(--on-color)"></ani-heart></span>
     <span class="name">ani-icons</span>
     <span class="ver">v{pkg.version}</span>
   </a>
@@ -43,6 +43,7 @@ const outside = [
     <kbd aria-hidden="true">/</kbd>
   </form>
   <ThemeToggle />
+  <a class="install" href={href('docs/')}>Install</a>
   <!-- Narrow screens: the links above are hidden, so they live in this disclosure -->
   <ani-menu class="menu-btn" size="40" label="Menu" data-menu-btn></ani-menu>
   <nav class="menu-panel" aria-label="Menu" hidden data-menu-panel>
@@ -66,60 +67,73 @@ const outside = [
 <style>
   .nav {
     position: sticky; top: 0; z-index: 50;
-    display: flex; align-items: center; gap: 32px;
-    height: 72px; padding: 0 48px;
-    background: var(--nav-bg); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 28px;
+    height: 76px; padding: 0 var(--gutter);
+    background: var(--nav-bg); backdrop-filter: blur(14px);
+    border-bottom: 1.5px solid var(--line);
   }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #1c2554; box-shadow: inset 0 0 0 1px var(--line); } /* brand mark: navy in both themes */
-  .name { font-size: 19px; font-weight: 900; white-space: nowrap; }
-  .ver { padding: 3px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 800; }
-  .links { display: flex; gap: 28px; flex: 1; }
-  .links a { font-size: 15px; font-weight: 700; color: var(--muted); text-decoration: none; }
+  /* Brand mark: ink heart on a bubblegum tile, in both themes */
+  .mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--gum); transform: rotate(-6deg); transition: transform .2s; }
+  .logo:hover .mark { transform: rotate(4deg) scale(1.06); }
+  .name { font: 800 22px/1 var(--display); font-variation-settings: 'opsz' 48; letter-spacing: -0.02em; white-space: nowrap; }
+  .ver { padding: 3px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 700; }
+  .links { display: flex; gap: 26px; flex: 1; }
+  .links a { font-size: 16px; font-weight: 600; color: var(--muted); text-decoration: none; }
   .links a:hover, .links a[aria-current] { color: var(--navy); }
-  .links a[aria-current] { font-weight: 800; }
-  /* Toggle sits close to the search box */
-  .nav > :global([data-theme-toggle]) { margin-left: -20px; }
-  @media (max-width: 720px) { .nav > :global([data-theme-toggle]) { margin-left: 0; } }
+  .links a[aria-current] { text-decoration: underline; text-decoration-color: var(--gum); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  .nav > :global([data-theme-toggle]) { margin-left: -16px; }
   .search {
-    display: flex; align-items: center; gap: 10px; width: 280px; height: 40px; padding: 0 10px 0 14px;
-    border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+    display: flex; align-items: center; gap: 10px; width: 260px; height: 44px; padding: 0 8px 0 16px;
+    border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg-2);
   }
   .search:focus-within { border-color: var(--blue); background: var(--surface); }
-  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 600 14px var(--font); color: var(--navy); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 15px var(--font); color: var(--navy); }
   .search input::placeholder { color: var(--faint); }
-  kbd { padding: 2px 7px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); font-size: 12px; color: var(--muted); }
+  kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12px; color: var(--muted); }
+  .install {
+    display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px;
+    background: var(--cobalt); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    transition: transform .15s;
+  }
+  .install:hover { transform: translateY(-1px); }
   .links__out { margin-left: auto; }
-  .menu-btn { display: none; color: var(--navy); }
-  .menu-btn::part(wrapper) { box-sizing: border-box; padding: 9px; } /* 22px glyph, 40px target */
+  .menu-btn { display: none; flex: none; color: var(--navy); border-radius: 999px; background: var(--bg-2); }
+  .menu-btn::part(wrapper) { box-sizing: border-box; padding: 10px; } /* 24px glyph, 44px target */
   .menu-panel {
     position: absolute; top: 100%; left: 0; right: 0;
-    display: grid; gap: 12px; padding: 12px 16px 20px;
-    background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 16px 32px -12px var(--shadow-lg);
+    display: grid; gap: 8px; padding: 12px 16px 20px;
+    max-height: calc(100dvh - 76px); overflow-y: auto;
+    background: var(--surface); border-bottom: 1.5px solid var(--line); box-shadow: 0 16px 32px -12px var(--shadow-lg);
   }
   .menu-panel[hidden] { display: none; }
   .menu-panel ul { display: grid; margin: 0; padding: 0; list-style: none; }
   .menu-panel a {
-    display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px;
-    font-size: 16px; font-weight: 800; color: var(--navy); text-decoration: none;
+    display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    font-size: 17px; font-weight: 600; color: var(--navy); text-decoration: none;
   }
   .menu-panel a:hover, .menu-panel a[aria-current] { background: var(--blue-soft); }
-  .menu-panel { max-height: calc(100dvh - 72px); overflow-y: auto; gap: 8px; }
-  .menu-panel__group p { margin: 8px 12px 2px; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .menu-panel__group p { margin: 8px 14px 2px; font-size: 14px; font-weight: 700; color: var(--faint); }
   .menu-panel__group ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .menu-panel__out { padding-top: 12px !important; border-top: 1px solid var(--line); }
-  .menu-panel__out a { font-weight: 700; color: var(--muted); }
+  .menu-panel__out { padding-top: 12px !important; border-top: 1.5px solid var(--line); }
+  .menu-panel__out a { color: var(--muted); }
+  @media (max-width: 1240px) { .links a:nth-child(n + 4):not(.links__out) { display: none; } }
   @media (max-width: 1080px) {
     .links a:nth-child(n + 3) { display: none; }
     .menu-btn { display: inline-block; }
+    .ver { display: none; }
   }
   @media (min-width: 1081px) { .menu-panel { display: none !important; } }
   @media (max-width: 720px) {
-    .nav { gap: 12px; padding: 0 16px; }
-    .links, .ver, kbd { display: none; }
+    .nav { gap: 10px; height: 68px; padding: 0 16px; }
+    .menu-panel { max-height: calc(100dvh - 68px); }
+    .links, kbd { display: none; }
+    .nav > :global([data-theme-toggle]) { margin-left: 0; }
     /* min-width: 0, or the input's default width keeps the box from shrinking and pushes the toggle off-screen */
     .search { flex: 1; width: auto; min-width: 0; }
-    .name { font-size: 16px; }
+    .name { font-size: 19px; }
   }
+  @media (max-width: 560px) { .install { display: none; } }
+  @media (max-width: 400px) { .name { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .mark, .logo:hover .mark, .install:hover { transform: none; } }
 </style>

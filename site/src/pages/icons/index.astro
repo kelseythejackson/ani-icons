@@ -2,10 +2,11 @@
 // The full icon browser: every icon, filters by behavior, and the nav search (?q=) lands here.
 import Base from '../../layouts/Base.astro';
 import IconTile from '../../components/IconTile.astro';
+import LookSwitch from '../../components/LookSwitch.astro';
 import { loadIcons, KIND_LABEL, type Kind } from '../../data/icons';
 
 const { icons } = await loadIcons();
-const kinds: Kind[] = ['toggle', 'action', 'status'];
+const kinds: Kind[] = ['toggle', 'action', 'indicator'];
 const gridIcons = [...icons].sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind));
 // Categories from meta.json, largest first
 const categories = [...new Set(icons.map((i) => i.category))]
@@ -21,6 +22,7 @@ const categories = [...new Set(icons.map((i) => i.category))]
         <p>Toggles hold a state, actions do something when pressed, status icons report what your app is doing. Click any icon to try it; open one for its docs.</p>
       </div>
       <div class="controls">
+        <LookSwitch />
         <div class="filters" role="group" aria-label="Filter by behavior" data-filters>
           <button aria-pressed="true" data-kind="all">All <span>{icons.length}</span></button>
           {kinds.map((k) => <button aria-pressed="false" data-kind={k}>{KIND_LABEL[k]} <span>{icons.filter((i) => i.kind === k).length}</span></button>)}
@@ -35,7 +37,7 @@ const categories = [...new Set(icons.map((i) => i.category))]
       </div>
     </header>
     <p class="visually-hidden" aria-live="polite" data-result-count></p>
-    <ul class="grid" data-grid>
+    <ul class="grid" data-grid data-look-target>
       {gridIcons.map((icon) => <IconTile icon={icon} />)}
     </ul>
     <p class="empty" hidden data-empty>No icons match “<span data-empty-q></span>”.</p>
@@ -45,26 +47,27 @@ const categories = [...new Set(icons.map((i) => i.category))]
 <style>
   .set { display: grid; gap: 28px; padding: 64px var(--gutter) 104px; }
   .set__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; scroll-margin-top: 96px; }
-  .set__head h1 { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.03em; scroll-margin-top: 96px; }
+  .set__head h1 { font-size: clamp(40px, 5vw, 64px); letter-spacing: -0.035em; scroll-margin-top: 96px; }
   .set__head p { max-width: 62ch; margin-top: 12px; font-size: 17px; line-height: 1.55; color: var(--muted); }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-  .category { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; color: var(--muted); }
+  .category { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
   .category select {
-    min-height: 38px; padding: 0 34px 0 14px; border: 1px solid var(--line-2); border-radius: 999px;
-    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23646d8f' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px;
-    appearance: none; color: var(--navy); font: 800 14px/1.2 var(--font); cursor: pointer;
+    min-height: 44px; padding: 0 38px 0 18px; border: 1.5px solid var(--line); border-radius: 999px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e5986' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px;
+    appearance: none; color: var(--navy); font: 600 16px/1.2 var(--font); cursor: pointer;
   }
   .category select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   .filters button {
-    display: inline-flex; gap: 6px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px;
-    background: var(--surface); color: var(--navy); font: 800 14px/1.2 var(--font); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--navy); font: 600 16px/1 var(--font); cursor: pointer;
   }
-  .filters button span { color: var(--faint); font-weight: 700; }
+  .filters button span { color: var(--faint); font-weight: 500; }
+  .filters button:hover { border-color: var(--navy); }
   .filters button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--bg); }
   .filters button[aria-pressed='true'] span { color: inherit; opacity: .7; }
   /* 6 / 3 / 2 columns: all divide 60, so the unfiltered grid never ends on a ragged row */
-  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; }
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; }
   @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
   .empty { padding: 48px; text-align: center; color: var(--muted); }

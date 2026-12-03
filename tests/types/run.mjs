@@ -1,8 +1,10 @@
 // Type-checks the framework typings with each framework's own checker.
-//   npm run typecheck   (from the repo root, after `npm ci --prefix tests/types` once)
+//   npm run typecheck   (from the repo root, after `npm ci`, `npm ci --prefix tests/types` and
+//                        `npm ci --prefix angular` once)
 //
 // React 19 and 18 (tsc, one fixture each), Vue 3 (vue-tsc with strictTemplates), Svelte 5
-// (svelte-check), plus the plain-DOM tag map and the status/playback augmentations. The
+// (svelte-check), plus the plain-DOM tag map and the status/playback augmentations, and every
+// subpath under the older node10 module resolution. The
 // fixtures are generated from meta.json (generate.mjs), so a new icon missing from any typing
 // file fails here.
 import { spawnSync } from 'node:child_process';
@@ -21,6 +23,8 @@ const report = (name, ok, out) => {
 for (const [name, cmd, args] of [
   ['DOM + React 19 (tsc)', 'tsc', ['-p', 'tsconfig.react19.json']],
   ['React 18 (tsc)', 'tsc', ['-p', 'tsconfig.react18.json']],
+  // Older setups ignore "exports": every subpath must also resolve through "typesVersions"
+  ['moduleResolution node10 (tsc)', 'tsc', ['-p', 'tsconfig.node10.json']],
   ['Vue 3 (vue-tsc, strictTemplates)', 'vue-tsc', ['-p', 'tsconfig.vue.json']],
   ['Svelte 5 (svelte-check)', 'svelte-check', ['--tsconfig', 'tsconfig.svelte.json', '--fail-on-warnings', '--output', 'human']],
 ]) {
@@ -31,6 +35,25 @@ for (const [name, cmd, args] of [
 const bad = run('svelte-check', ['--tsconfig', 'tsconfig.svelte-bad.json', '--output', 'machine']);
 const errors = (bad.stdout.match(/^\d+ ERROR /gm) ?? []).length;
 report(`Svelte rejects wrong props (3 expected errors, got ${errors})`, errors === 3, bad.stdout);
+
+// The docs site's framework snippets (every icon page, the playground, the docs examples), compiled
+// as real source files: snippets.mjs writes them, then each framework's checker runs on them
+const sn = spawnSync(process.execPath, ['snippets.mjs'], { cwd, encoding: 'utf8' });
+report(`Docs snippets exported (${sn.stdout.trim().replace(/^Wrote /, '')})`, sn.status === 0, sn.stdout + sn.stderr);
+if (sn.status === 0) {
+  for (const [name, cmd, args] of [
+    ['Docs snippets: React 19 (tsc)', 'tsc', ['-p', 'tsconfig.snippets-react.json']],
+    ['Docs snippets: Vue 3 (vue-tsc, strictTemplates)', 'vue-tsc', ['-p', 'tsconfig.snippets-vue.json']],
+    ['Docs snippets: Svelte 5 (svelte-check)', 'svelte-check', ['--tsconfig', 'tsconfig.snippets-svelte.json', '--fail-on-warnings', '--output', 'human']],
+  ]) {
+    const r = run(cmd, args);
+    report(name, r.status === 0, r.stdout + r.stderr);
+  }
+  // Angular compiles from angular/, where @angular/* is installed (npm ci --prefix angular)
+  const ngc = new URL('../../angular/node_modules/.bin/ngc', import.meta.url).pathname;
+  const ng = spawnSync(ngc, ['-p', '.snippets-check/tsconfig.json'], { cwd: new URL('../../angular/', import.meta.url).pathname, encoding: 'utf8' });
+  report('Docs snippets: Angular (ngc, strictTemplates)', ng.status === 0, ng.error ? `${ng.error.message} (run npm ci --prefix angular)` : ng.stdout + ng.stderr);
+}
 
 // Angular: the wrapper's directives list their tags by hand; every icon needs one
 const meta = JSON.parse(readFileSync(new URL('../../meta.json', import.meta.url), 'utf8'));

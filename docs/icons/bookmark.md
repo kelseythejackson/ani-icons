@@ -17,7 +17,7 @@ import 'ani-icons/bookmark';
 | Default trigger | `click` |
 | Animates when | `active` is added: fill rises from the bottom (~0.35s) with a small bounce. Removing `active` drains it back down |
 | Rendered as | `<button aria-pressed="true\|false">` |
-| Parts | `shape` (outline), `accent` (saved fill). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (outline), `accent` (inner ribbon and saved fill). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Bookmark" |
 | Reduced motion | Fills and empties instantly, with no bounce |
 

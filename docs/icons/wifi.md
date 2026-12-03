@@ -17,7 +17,7 @@ import 'ani-icons/wifi';
 | Default trigger | `manual` |
 | Animates when | `active`: each arc brightens in turn, 0.2s apart, on a 1.2s loop |
 | Rendered as | `role="img"` with a label (or `aria-hidden` with `label=""`) |
-| Parts | `shape` (dot and arcs). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arcs), `accent` (dot). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Wi-Fi" |
 | Reduced motion | The arcs pulse together instead of in sequence (opacity only) |
 

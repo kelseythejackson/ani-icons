@@ -17,7 +17,7 @@ import 'ani-icons/thumbs';
 | Default trigger | `click` |
 | Animates when | `active` turns on: tilts up 14° from the wrist and settles (~0.45s) while the hand fills (~0.2s). Turning off: the fill fades out. Press: shrinks slightly |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (hand, which fills), `detail` (cuff). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (hand, which fills), `detail` (cuff outline), `accent` (cuff fill). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Helpful" |
 | Reduced motion | Fills and empties instantly, no tilt |
 

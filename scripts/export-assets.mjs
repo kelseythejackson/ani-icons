@@ -3,14 +3,14 @@
 // browser (Playwright), plus ffmpeg for video.
 //
 //   npm run export                         all icons, all formats → exports/
-//   npm run export -- --icons heart,bell --size 128 --theme ink --formats gif,mp4
+//   npm run export -- --icons heart,bell --size 128 --style ink --formats gif,mp4
 //
 // Options
 //   --out <dir>        output folder (default: exports)
 //   --icons <a,b>      icon names (default: all)
 //   --size <px>        icon size in CSS px (default: 96); files are rendered at 2× (see --scale)
 //   --scale <n>        pixel density for PNG / animated / video (default: 2)
-//   --theme <name>     default | ink | both (default: default)
+//   --style <name>     line | ink | both (default: line). --theme and "default" still work (older names)
 //   --formats <a,b>    svg,png,gif,apng,webp,lottie,mp4,webm,mov (default: all)
 //   --no-reduced       skip the reduced-motion versions of gif/apng/webp/lottie
 //   --background <c>   solid color for GIF and MP4 (default: #ffffff)
@@ -31,7 +31,9 @@ const OUT = resolve(ROOT, args.out ?? 'exports');
 const SIZE = +(args.size ?? 96);
 const SCALE = +(args.scale ?? 2);
 const BG = args.background ?? '#ffffff';
-const THEMES = args.theme == 'both' ? ['default', 'ink'] : [args.theme ?? 'default'];
+// Styles to export. --theme and "default" are the older names for --style and "line"
+const STYLE = (args.style ?? args.theme ?? 'line').replace(/^default$/, 'line');
+const STYLES = STYLE == 'both' ? ['line', 'ink'] : [STYLE];
 const FORMATS = new Set((args.formats ?? 'svg,png,gif,apng,webp,lottie,mp4,webm,mov').split(','));
 const REDUCED = !args['no-reduced'];
 const meta = JSON.parse(await readFile(join(ROOT, 'meta.json'), 'utf8'));
@@ -105,8 +107,8 @@ try {
   await page.goto(base + '/__export');
   await page.waitForFunction(() => window.__ready);
 
-  for (const theme of THEMES) for (const name of ICONS) {
-    const dir = join(OUT, theme == 'default' ? name : `${name}-${theme}`);
+  for (const theme of STYLES) for (const name of ICONS) {
+    const dir = join(OUT, theme == 'line' ? name : `${name}-${theme}`);
     await mkdir(dir, { recursive: true });
     const files = {};
     const save = async (file, data) => { await writeFile(join(dir, file), data); files[file] = data.length; };
@@ -138,8 +140,8 @@ try {
       durationMs = Math.round((f.count * 1000) / f.fps);
       for (const fmt of VIDEO) await save(`${name}.${fmt}`, await encodeVideo(fmt, rgba, f));
     }
-    manifest.icons[`${name}${theme == 'default' ? '' : '-' + theme}`] = { durationMs, files };
-    console.log(`✓ ${theme == 'default' ? name : `${name} (${theme})`}: ${Object.keys(files).length} files`);
+    manifest.icons[`${name}${theme == 'line' ? '' : '-' + theme}`] = { durationMs, files };
+    console.log(`✓ ${theme == 'line' ? name : `${name} (${theme})`}: ${Object.keys(files).length} files`);
   }
   await writeFile(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`\nWrote ${OUT} (${browser.name})`);

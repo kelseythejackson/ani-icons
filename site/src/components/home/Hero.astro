@@ -1,0 +1,88 @@
+---
+// Hero: the headline, the two ways in, and four big colored tiles, each a real icon button.
+// On load they switch on one after another (scripts/home.ts), once; after that they're the visitor's.
+import { href } from '../../lib/url';
+
+interface Props { count: number }
+const { count } = Astro.props;
+
+const tiles = [
+  { tag: 'ani-heart', label: 'Like', name: 'heart', on: 'liked', color: 'gum' },
+  { tag: 'ani-bell', label: 'Notifications', name: 'bell', on: 'ringing', color: 'sun' },
+  { tag: 'ani-send', label: 'Send', name: 'send', on: 'sent', color: 'mint' },
+  { tag: 'ani-menu', label: 'Menu', name: 'menu', on: 'open', color: 'cobalt' },
+] as const;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__copy">
+    <h1 id="hero-title">Little icons, big bounce.</h1>
+    <p class="lede">
+      {count} animated icons that hop, ring and fill when you tap them, and still work as proper buttons
+      for keyboards and screen readers.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href={href('docs/')}>Install ani-icons</a>
+      <a class="btn" href={href('icons/')}>Browse all {count}</a>
+    </div>
+    <p class="hero__trust">Free and MIT licensed. Works in React, Vue, Svelte, Angular and plain HTML.</p>
+  </div>
+
+  <ul class="mosaic" role="list" data-mosaic>
+    {tiles.map((t) => {
+      const Tag = t.tag;
+      return (
+        <li class={`mosaic__tile mosaic__tile--${t.color}`} data-mosaic-tile data-name={t.name} data-on={t.on}>
+          <Tag size="128" label={t.label}></Tag>
+          <span class="chip" aria-hidden="true" data-chip>{t.name}</span>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 56px;
+    padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(72px, 9vw, 128px);
+  }
+  h1 { font-size: clamp(54px, 7.4vw, 104px); line-height: .95; letter-spacing: -0.04em; max-width: 9ch; }
+  .lede { max-width: 36ch; margin-top: 28px; font-size: clamp(19px, 1.6vw, 22px); font-weight: 500; line-height: 1.5; color: var(--ink-2); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+  .hero__trust { margin-top: 24px; font-size: 15px; font-weight: 600; color: var(--faint); }
+
+  .mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 272px)); gap: 20px; justify-content: end; margin: 0; padding: 0; list-style: none; }
+  .mosaic__tile {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-lg);
+    color: var(--on-color); --ani-active-color: var(--on-color); --ani-focus-color: var(--on-color);
+    transition: transform .25s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .mosaic__tile:nth-child(1) { rotate: -3deg; }
+  .mosaic__tile:nth-child(2) { rotate: 2deg; translate: 0 24px; }
+  .mosaic__tile:nth-child(3) { rotate: 2deg; }
+  .mosaic__tile:nth-child(4) { rotate: -2deg; translate: 0 24px; }
+  .mosaic__tile:hover { transform: scale(1.03); }
+  .mosaic__tile--gum { background: var(--gum); }
+  .mosaic__tile--sun { background: var(--sun); }
+  .mosaic__tile--mint { background: var(--mint); }
+  .mosaic__tile--cobalt { background: var(--cobalt); color: #fff; --ani-active-color: #fff; --ani-focus-color: #fff; }
+  .chip {
+    position: absolute; left: 16px; bottom: 16px; padding: 6px 12px; border-radius: 999px;
+    background: rgb(255 255 255 / .92); color: #1b1446; font-size: 14px; font-weight: 600;
+  }
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; }
+    .mosaic { justify-content: start; grid-template-columns: repeat(2, minmax(0, 240px)); }
+  }
+  @media (max-width: 560px) {
+    .hero { gap: 40px; padding-top: 36px; }
+    .mosaic { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mosaic__tile { border-radius: var(--r-md); }
+    .mosaic__tile:nth-child(2n) { translate: 0 14px; }
+    .chip { left: 10px; bottom: 10px; font-size: 13px; padding: 4px 10px; }
+    .hero__actions .btn { flex: 1 1 auto; white-space: nowrap; }
+    /* size="128" sets --ani-size inline, so only !important can shrink it here */
+    .mosaic__tile > :first-child { --ani-size: 84px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mosaic__tile, .mosaic__tile:hover { transition: none; transform: none; } }
+</style>

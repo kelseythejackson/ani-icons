@@ -27,7 +27,7 @@
   },
   "peerDependencies": {
     "@angular/core": ">=17.3.0",
-    "ani-icons": "^0.1.0"
+    "ani-icons": "^0.1.0 || ^0.2.0"
   },
   "devDependencies": {
     "@angular/common": "19.2.14",

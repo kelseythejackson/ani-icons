@@ -1,8 +1,6 @@
 ---
-import '@fontsource/nunito/600.css';
-import '@fontsource/nunito/700.css';
-import '@fontsource/nunito/800.css';
-import '@fontsource/nunito/900.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/figtree/wght.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import 'ani-icons/themes/ink.css';
@@ -18,6 +16,20 @@ interface Props {
   description?: string;
   current?: 'icons' | 'docs';
 }
+const cols = [
+  { title: 'Product', links: [
+    { label: 'Icons', to: href('icons/') },
+    { label: 'Docs', to: href('docs/') },
+    { label: 'Styles', to: href('docs/styles/') },
+    { label: 'Changelog', to: `${repo}/blob/main/CHANGELOG.md` },
+  ] },
+  { title: 'Frameworks', links: ['React', 'Vue', 'Svelte', 'Angular'].map((f) => ({ label: f, to: href(`docs/frameworks/${f.toLowerCase()}/`) })) },
+  { title: 'Project', links: [
+    { label: 'GitHub', to: repo },
+    { label: 'npm', to: `https://www.npmjs.com/package/${pkg.name}` },
+    { label: 'MIT License', to: `${repo}/blob/main/LICENSE` },
+  ] },
+];
 const { title, description = 'Tiny, accessible, animated SVG icons as Web Components.', current } = Astro.props;
 ---
 
@@ -30,6 +42,9 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
     <!-- Before first paint: apply a saved theme choice (no flash). Without one, CSS follows the OS. -->
     <script is:inline>
       try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+      // Framework tabs (CodeTabs.astro): show the remembered framework from the first paint
+      document.documentElement.classList.add('js');
+      try { const f = localStorage.getItem('ani-framework'); if (/^(html|react|vue|svelte|angular)$/.test(f)) document.documentElement.dataset.fw = f; } catch {}
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -41,17 +56,18 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
     <slot />
     <footer class="footer">
       <div class="footer__brand">
-        <strong>ani-icons</strong>
-        <span>MIT licensed · last 2 versions of Chrome, Edge, Firefox and Safari</span>
+        <a class="footer__logo" href={href()}>ani-icons</a>
+        <p>Animated icons that are real controls.</p>
       </div>
-      <nav aria-label="Footer">
-        <a href={href('docs/')}>Docs</a>
-        <a href={href('icons/')}>Icons</a>
-        <a href={href('docs/themes/')}>Themes</a>
-        <a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a>
-        <a href={repo}>GitHub</a>
-        <a href={`https://www.npmjs.com/package/${pkg.name}`}>npm</a>
+      <nav class="footer__cols" aria-label="Footer">
+        {cols.map((c) => (
+          <div>
+            <h2>{c.title}</h2>
+            <ul>{c.links.map((l) => <li><a href={l.to}>{l.label}</a></li>)}</ul>
+          </div>
+        ))}
       </nav>
+      <p class="footer__legal">© {new Date().getFullYear()} ani-icons. MIT licensed. Supports the last 2 versions of Chrome, Edge, Firefox and Safari.</p>
     </footer>
     <script>
       import '../scripts/site';
@@ -60,17 +76,22 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
 </html>
 
 <style>
-  .skip { position: absolute; left: 16px; top: -48px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--navy); color: var(--bg); font-weight: 800; }
+  .skip { position: absolute; left: 16px; top: -48px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: var(--navy); color: var(--bg); font-weight: 700; }
   .skip:focus { top: 12px; }
   .footer {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px;
-    padding: 40px var(--gutter); background: light-dark(#1c2554, #090c1c); color: #fff;
-    border-top: 1px solid light-dark(transparent, var(--line)); /* footer stays dark in both themes */
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px;
+    padding: 72px var(--gutter) 40px; background: var(--bg); border-top: 1.5px solid var(--line);
   }
-  .footer__brand { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
-  .footer__brand strong { font-weight: 900; font-size: 17px; }
-  .footer__brand span { color: #a2aac8; font-size: 14px; }
-  .footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-  .footer a { color: #d6e6ff; font-size: 14px; font-weight: 700; text-decoration: none; }
-  .footer a:hover { color: #fff; }
+  .footer__logo { font: 800 28px/1 var(--display); font-variation-settings: 'opsz' 48; letter-spacing: -0.02em; text-decoration: none; }
+  .footer__brand p { margin-top: 10px; color: var(--muted); }
+  .footer__cols { display: flex; gap: 72px; }
+  .footer h2 { font: 700 15px/1.2 var(--font); letter-spacing: 0; color: var(--navy); }
+  .footer ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .footer ul a { color: var(--muted); font-size: 16px; text-decoration: none; }
+  .footer ul a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .footer__legal { grid-column: 1 / -1; padding-top: 24px; border-top: 1.5px solid var(--line); font-size: 14px; color: var(--faint); }
+  @media (max-width: 760px) {
+    .footer { grid-template-columns: 1fr; padding-top: 56px; }
+    .footer__cols { flex-wrap: wrap; gap: 32px 48px; }
+  }
 </style>

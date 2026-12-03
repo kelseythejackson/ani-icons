@@ -17,7 +17,7 @@ import 'ani-icons/back';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: arrow nudges back (~0.3s, slight overshoot). Mouse/touch press, or holding Space: nudges further, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (arrow). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (shaft), `accent` (arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Back" |
 | Direction | Points left. Flips to point right inside `dir="rtl"`, and the nudge flips with it |
 | Reduced motion | The arrow shifts without easing or overshoot |

@@ -17,7 +17,7 @@ import 'ani-icons/location';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: the pin lifts 1.5 units. `active`: bounces, and the ring pulses out as it lands, on a 1s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (pin), `detail` (its center), `accent` (ring). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (pin), `accent` (its center and the ring). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Use my location" |
 | Reduced motion | While `active`, the pin dims and the ring glows faintly in place; nothing moves |
 

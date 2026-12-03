@@ -14,9 +14,9 @@ export class AniLock extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<path class="sh" part="detail" d="M8 11V7.5a4 4 0 0 1 8 0V11"/>' +
-    '<rect part="shape" x="5" y="11" width="14" height="10" rx="2"/>' +
-    '<path part="detail" d="M12 15v2"/>';
+    '<rect class="L" x="5.25" y="11" width="13.5" height="9.75" rx="2.75"/><path class="sh A" part="accent" d="M8.25 11V7.75a3.75 3.75 0 0 1 7.5 0V11"/>' +
+    '<rect part="shape" x="5.25" y="11" width="13.5" height="9.75" rx="2.75"/>' +
+    '<path part="detail" d="M12 14.75V17"/>';
 
   static styles = `
 /* Open: the shackle sits raised, clear of the body */

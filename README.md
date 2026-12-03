@@ -1,7 +1,8 @@
 # ani-icons
 
-Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 1.8 KB gzipped**) is downloaded once, then each icon adds **at most 640 B**. The one exception is `<ani-copy>` (856 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 11.5 KB.
+Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 2 KB gzipped**) is downloaded once, then each icon adds **at most 660 B**. The one exception is `<ani-copy>` (882 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 12.5 KB.
 
+<!-- docs-tabs: intro -->
 ```html
 <script type="module">import 'ani-icons/heart';</script>
 <ani-heart size="32" color="crimson"></ani-heart>
@@ -43,17 +44,17 @@ Importing an icon module registers its tag (a deliberate side effect, declared i
 Each icon is a standard ES module whose shared code loads through relative imports, so it works straight from a CDN. Pin the version you tested with:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/ani-icons@0.1.0/dist/icons/heart.js"></script>
-<!-- or every icon: .../ani-icons@0.1.0/dist/index.js -->
-<!-- optional theme: -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ani-icons@0.1.0/themes/ink.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/ani-icons@0.2.0/dist/icons/heart.js"></script>
+<!-- or every icon: .../ani-icons@0.2.0/dist/index.js -->
+<!-- optional Ink style: -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ani-icons@0.2.0/themes/ink.css">
 
 <ani-heart label="Like post"></ani-heart>
 ```
 
 ### Icon metadata
 
-`ani-icons/meta.json` lists every icon's tag, kind (`toggle`, `action` or `status`), category and search keywords (`trash` → "delete", "remove", "bin"…), for icon pickers, design tools and code assistants:
+`ani-icons/meta.json` lists every icon's tag, kind (`toggle`, `action` or `indicator`), category and search keywords (`trash` → "delete", "remove", "bin"…), for icon pickers, design tools and code assistants:
 
 ```js
 import meta from 'ani-icons/meta.json' with { type: 'json' };
@@ -84,6 +85,7 @@ For marketing pages, onboarding and empty states, where the icon is decoration r
 import 'ani-icons/playback';
 ```
 
+<!-- docs-tabs: playback-modes -->
 ```html
 <ani-bell trigger="hover"></ani-bell>                    <!-- plays while hovered or focused -->
 <a class="card" href="/alerts">
@@ -112,6 +114,7 @@ import 'ani-icons/playback';
 
 The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 2 KB gzipped, only on pages that use it):
 
+<!-- docs-tabs: async-track -->
 ```js
 import 'ani-icons/status';
 
@@ -120,6 +123,7 @@ sendIcon.addEventListener('ani-toggle', async () => {
 });
 ```
 
+<!-- docs-tabs: async-status -->
 ```html
 <!-- or drive it yourself, e.g. from framework state -->
 <ani-download status="pending"></ani-download>
@@ -174,7 +178,7 @@ The same post-processing works anywhere you get the HTML as a string (Express, F
 
 ### Static and animated files (SVG, PNG, GIF, APNG, WebP, video)
 
-`ani-icons/export` turns a live icon into files for email, slides, docs, design tools and native apps, in its current look (size, color, theme, text direction). Browser only.
+`ani-icons/export` turns a live icon into files for email, slides, docs, design tools and native apps, in its current look (size, color, style, text direction). Browser only.
 
 ```js
 import { toSVG, toPNG, toGIF, toAPNG, toWebP, toLottie, toFrames } from 'ani-icons/export';
@@ -187,7 +191,7 @@ await toAPNG(el, { scale: 2, reduced: true }); // Blob, reduced-motion version
 JSON.stringify(await toLottie(el));          // Lottie JSON, for native apps
 ```
 
-- **Static SVG** uses plain presentation attributes (no CSS): transforms are baked into matrices, clip-paths become `<clipPath>` shapes, and the Ink theme's shadow and tilt become an SVG filter and transform. It renders the same in `<img>`, design tools and converters.
+- **Static SVG** uses plain presentation attributes (no CSS): transforms are baked into matrices, clip-paths become `<clipPath>` shapes, and the Ink style's shadow and tilt become an SVG filter and transform. It renders the same in `<img>`, design tools and converters.
 - **Animated files play the real motion**, captured frame by frame from the icon's CSS: rest → on → hold → back → pause, looping. Icons that repeat (spinner) export one cycle. The checkmark and alert are hidden at rest, so their animations start on the shown state: email clients that show only the first frame (Outlook on Windows) still show the icon.
 - **`reduced: true`** exports the reduced-motion version, for places that can't follow the OS setting themselves (email, native apps). Offer it alongside.
 - **Which format:** GIF for email and chat (on white by default; GIF transparency is on/off only, which leaves jagged edges); APNG for transparent animation on the web and in slides (it's usually the smallest for flat icons, and lossless when the animation has 256 colors or fewer); WebP where you need it (needs Chrome, Edge or Firefox to encode).
@@ -202,10 +206,10 @@ From a clone of this repo, `npm run export` writes all of the above (Lottie incl
 ```bash
 npm run build
 npm run export                                   # all icons, all formats, 96 px at 2×
-npm run export -- --icons heart,bell --size 128 --theme ink --formats gif,apng,mp4
+npm run export -- --icons heart,bell --size 128 --style ink --formats gif,apng,mp4
 ```
 
-Options: `--out`, `--icons`, `--size`, `--scale`, `--theme default|ink|both`, `--formats svg,png,gif,apng,webp,lottie,mp4,webm,mov`, `--no-reduced`, `--background`, `--browser chrome|chromium|firefox|webkit`. Video needs `ffmpeg` on your PATH (skipped with a warning otherwise).
+Options: `--out`, `--icons`, `--size`, `--scale`, `--style line|ink|both`, `--formats svg,png,gif,apng,webp,lottie,mp4,webm,mov`, `--no-reduced`, `--background`, `--browser chrome|chromium|firefox|webkit`. Video needs `ffmpeg` on your PATH (skipped with a warning otherwise).
 
 #### Lottie (for native apps)
 
@@ -229,16 +233,18 @@ Options: `--out`, `--icons`, `--size`, `--scale`, `--theme default|ink|both`, `-
   The file starts at rest (unlike the GIF, the checkmark and alert start hidden). The spinner is one seamless cycle with no markers.
 - **`reduced: true`** exports the reduced-motion version. Check the platform setting (`UIAccessibility.isReduceMotionEnabled` on iOS, the animator duration scale on Android) and load that file instead. The web component does this for you; native code has to.
 - **Accessibility is yours on native:** a Lottie view is just a picture. Give it a label (`accessibilityLabel` / `contentDescription`) and, for toggles, the selected/checked state, as the web component's `<button aria-pressed>` does.
-- **What's in the file:** shape layers, transforms, opacity, trim paths (the line-drawing effects) and masks (the play and bookmark clips), which are supported by every Lottie player. Colors are baked in as exported; recolor in code with the player's value providers, or export again. The Ink theme's drop shadow becomes an offset copy of the shapes, which matches at rest; mid-fade frames of a translucent shape differ slightly from the browser's shadow.
+- **What's in the file:** shape layers, transforms, opacity, trim paths (the line-drawing effects) and masks (the play and bookmark clips), which are supported by every Lottie player. Colors are baked in as exported; recolor in code with the player's value providers, or export again. The Ink style's drop shadow becomes an offset copy of the shapes, which matches at rest; mid-fade frames of a translucent shape differ slightly from the browser's shadow.
 - **How it's checked:** every icon's Lottie file is rendered frame by frame and compared pixel by pixel with the live icon:
   - **Skia's Skottie:** within 1.5% of painted pixels on every frame (`npm test` enforces this).
   - **lottie-web:** within 6.5% (its anti-aliased edges sit a fraction of a pixel differently; icons with many short strokes, like the theme icon's rays, show it most).
-  - **lottie-ios 4.6.1** in the iOS 26.2 Simulator (iPhone 17 Pro), with both renderers (Core Animation, the default on device, and Main Thread): all 60 icons plus 4 in the Ink theme, up to 5 frames each through rest, on and off, every one within 1% of the live icon (worst: 0.95%, the Ink Wi-Fi icon). `npm run check:ios` reruns it (macOS with Xcode only, so not in CI; run it before a release).
+  - **lottie-ios 4.6.1** in the iOS 26.2 Simulator (iPhone 17 Pro), with both renderers (Core Animation, the default on device, and Main Thread): all 60 icons plus 4 in the Ink style, up to 5 frames each through rest, on and off, every one within 1% of the live icon (worst: 0.95%, the Ink Wi-Fi icon). `npm run check:ios` reruns it (macOS with Xcode only, so not in CI; run it before a release).
   - **lottie-android** hasn't been run.
 - **Written for lottie-ios's quirks:** masked shapes carry their transform in their points (lottie-ios doesn't move a mask with an animated layer transform), and a fully trimmed stroke is also made transparent (its Core Animation renderer draws the round caps of a zero-length trim).
 ## Customizing
 
 There are two ways to customize the icons, from simplest to most specific: **CSS custom properties** and **parts**. For different artwork or motion, subclass an icon instead (see [Adding an icon](CONTRIBUTING.md#adding-an-icon)).
+
+<!-- docs-example: parts-varied -->
 
 ### CSS custom properties (theme-wide or per instance)
 
@@ -247,8 +253,9 @@ There are two ways to customize the icons, from simplest to most specific: **CSS
   --ani-size: 20px;
   --ani-color: currentColor;
   --ani-active-color: #e11d48; /* every on state: liked, saved, open, copied… */
+  --ani-accent-color: #2f4bff; /* the one accent mark per icon (two-color look) */
   --ani-speed: 1;
-  --ani-stroke: 2;             /* stroke width in a 24-unit viewBox */
+  --ani-stroke: 2.5;           /* stroke width in a 24-unit viewBox */
   --ani-focus-color: #2563eb;  /* focus ring */
   --ani-focus-radius: 6px;
 }
@@ -261,13 +268,27 @@ a:hover ani-back { --ani-nudge: 1; }
 | `--ani-size` | `24px` | All icons |
 | `--ani-color` | `currentColor` | All icons |
 | `--ani-active-color` | the icon's color | Icons with an on state, while `active` (liked, saved, open, copied, playing…). For action icons, `active` means busy or held open, so it recolors those states too. No effect on icons that never turn on: the hover-nudge actions (attach, back, camera, close, edit, external, home, logout, mail, skip, undo), spinner and progress. Color those with `--ani-color` |
+| `--ani-accent-color` | the icon's color | Each icon's accent mark: the heart's inner heart, the bell's clapper, the arrowheads, the check's tick. Set it to give the set a second color (e.g. `#2f4bff`). While an icon is on, `--ani-active-color` (when set) colors the accent too. Icons without an accent (chevron, close, plus, more, fullscreen) ignore it |
 | `--ani-speed` | `1` | All animations (a multiplier) |
-| `--ani-stroke` | `2` | All stroke widths, on the 24-unit grid |
+| `--ani-stroke` | `2.5` | All stroke widths, on the 24-unit grid |
 | `--ani-focus-color` / `--ani-focus-radius` | `Highlight` / `4px` | Focus ring on clickable icons |
 | `--ani-track-opacity` | `.2` | Spinner, progress |
 | `--ani-nudge` | `0` | Icons with a hover nudge: attach, back, camera, close, edit, external, home, logout, mail, skip, undo (`1` = nudged, for use inside links) |
 
+**Which color goes where.** Three tokens color an icon, and which one applies depends on whether the icon is on (`active`). Each cell lists the first token that's set:
+
+| | At rest | While on (`active`) |
+| --- | --- | --- |
+| **Lines** | `--ani-color`, else the style's default (the text color in Line, `--ani-ink` in Ink) | `--ani-active-color`, else the rest color |
+| **Accent mark** | `--ani-accent-color`, else the line color | `--ani-active-color`, else `--ani-accent-color`, else the line color |
+
+So `--ani-accent-color` gives the set a second color, and `--ani-active-color` is the color of "on": when you set it, the whole icon takes it while on, accent included.
+
+<!-- docs-example: property-gallery -->
+
 Attributes take precedence over inherited variables. In React, the bundled typings accept `style={{ '--ani-color': 'red' }}` without a cast.
+
+<!-- docs-example: theme-scope -->
 
 ### Parts
 
@@ -276,60 +297,75 @@ Every icon labels its pieces with the same three part names, so one stylesheet c
 | Part | What it is | Examples |
 | --- | --- | --- |
 | `::part(shape)` | The main silhouette | the heart, the bell's body, the menu bars, the trash can |
-| `::part(detail)` | Secondary lines and marks | the bell's clapper, the check's tick, the trash lid, progress track |
-| `::part(accent)` | Flourishes that appear during an animation | the heart's burst ring, the copy and download checks, the bookmark's fill, the eye's slash |
+| `::part(detail)` | Secondary lines and marks | the trash can's slats, the clock's hour hand, the progress and spinner tracks |
+| `::part(accent)` | The accent mark (colored by `--ani-accent-color`), and flourishes that appear during an animation | the check's tick, the trash lid, the arrowheads, the bell's clapper; the heart's burst ring, the copy and download checks |
 | `::part(svg)` / `::part(wrapper)` | The `<svg>`, and the `<span>` or `<button>` around it | |
+
+<!-- docs-example: parts-anatomy -->
 
 Not every icon has all three; each icon's doc page lists its parts.
 
 ```css
-/* Two-tone icons: a softer detail color everywhere */
-ani-bell::part(detail), ani-check::part(detail) { stroke: #94a3b8; }
+/* Softer secondary marks */
+ani-clock::part(detail), ani-lock::part(detail) { stroke: #94a3b8; }
+/* A second color for the accent: use the token, not ::part(accent), because accent marks
+   mix lines and solids (a fill rule would also fill open lines like the check's tick) */
+ani-bell, ani-check { --ani-accent-color: #2f4bff; }
 /* Style a state from outside: host attributes still work */
 ani-bookmark[active]::part(accent) { fill: gold; }
 ani-heart::part(accent) { stroke-width: 1.5; }
 ```
 
+<!-- docs-example: parts-whole-set -->
+
 **Use parts for colors, strokes, opacity and static filters only:** `fill`, `stroke`, `stroke-width`, `opacity`, `color`, `filter` (e.g. a `drop-shadow`). Don't set `transform`, `translate`, `rotate`, `scale`, `transition`, `animation`, `stroke-dasharray` or `stroke-dashoffset`. A `::part()` rule overrides the icon's own styles, so those properties would break its motion. A `transition` or `animation` could also bring motion back for users who asked for reduced motion.
+
+<!-- docs-example: parts-do-dont -->
 
 The part names are a stable API. The internal class names behind them are not, so don't target those.
 
-### Themes
+### Styles
 
-Themes are optional stylesheets built only on the API above, so they add **no JavaScript**, and pages that don't load one pay nothing.
+The set comes in two styles that work like the faces of a typeface: every icon exists in every style with the same structure, and switching style changes only the drawing. Parts, motion, states, labels and every token above (`--ani-color`, `--ani-stroke`, `--ani-accent-color`, `--ani-active-color`, `--ani-size`, `--ani-speed`) work exactly the same in each. A style only supplies defaults, the way a typeface has its own weight; a token you set anywhere wins.
 
-**Ink** (`themes/ink.css`, about 870 B gzipped once minified): bold black ink, paper-filled shapes, a solid offset shadow and a slight hand-placed tilt.
+| Style | Turn it on | Costs | What it changes |
+| --- | --- | --- | --- |
+| **Line** | nothing (the default) | nothing | Clean, even strokes |
+| **Ink** | `import 'ani-icons/themes/ink.css'`, then `class="ani-ink"` | a stylesheet, about 750 B gzipped; no JavaScript | Bold black ink, paper inside the outlines, a solid offset shadow and a slight hand-placed tilt. For high-contrast, graphic UI |
 
-```js
-import 'ani-icons/themes/ink.css';   // bundlers; or <link rel="stylesheet" href=".../themes/ink.css">
-```
+"Style" is the one name for Line and Ink everywhere: in these docs, the `ani-line` / `ani-ink` classes and the export script's `--style` option. Only the stylesheet's path says `themes/`, an older name kept so imports don't break.
 
 ```html
-<!-- Opt in per section (or per icon): loading the file alone changes nothing -->
+<!-- Opt in per section, or per icon. Loading a style alone changes nothing -->
 <nav class="ani-ink">
   <ani-menu></ani-menu> <ani-search></ani-search>
+  <!-- The nearest style class wins, like font-family: ani-line switches back to
+       the plain drawing inside a styled area -->
+  <ani-bell class="ani-line"></ani-bell>
 </nav>
-
-<!-- Dark surfaces: swap ink and paper -->
-<footer class="ani-ink ani-ink-invert">…</footer>
 ```
+
+- **One style at a time.** The nearest `ani-line` or `ani-ink` class wins; styles never stack. Put one style class on an element.
+- **The fill layer.** Icons with a closed main outline (the heart, the bell, the folder…: `fill: true` in `meta.json`) have a fill layer under it, the same in both styles: empty in Line, paper in Ink.
+- **Colors are the same in both styles.** `--ani-accent-color` colors the accent at rest and while on (unless `--ani-active-color` is set), and `--ani-active-color` colors the lines and the accent while an icon is on, whichever style it's in.
+- **Your rules always win.** Ink's selectors have zero specificity (`:where()`), and a `color` attribute or `--ani-color` still sets the line color.
+- **Windows High Contrast:** the fill layer and Ink's shadow switch off, so system colors apply.
+- **Exports** draw the icon as the page shows it, style included (`npm run export -- --style ink`). **Server rendering** sends the same markup in both styles; Ink applies as soon as its stylesheet loads.
+
+**Ink tokens** (set them anywhere):
 
 | Token | Default | |
 | --- | --- | --- |
-| `--ani-ink` | `#141414` | Lines, shadow and solid fills. Set the tokens on the `.ani-ink` element itself or anything inside it (not above it: `.ani-ink` declares the defaults) |
-| `--ani-paper` | `#ffffff` | Fill inside outlines; match your surface |
+| `--ani-ink` | `#141414` | Lines (unless `--ani-color` is set), shadow |
+| `--ani-paper` | `#ffffff` | The fill layer; match your surface |
 | `--ani-tilt` | per icon (−6° to 7°) | Overrides every icon's tilt; `0deg` turns tilting off |
 
-Notes:
-- **Your rules always win.** Every theme selector is wrapped in `:where()`, so it has zero specificity. A `color` attribute on an icon still overrides the ink.
+- **Dark surfaces:** plain Ink is black ink, which disappears on a dark surface. Add `ani-ink-invert` alongside `ani-ink`, or follow the OS automatically:
+  ```css
+  @media (prefers-color-scheme: dark) { :root { --ani-ink: #f2f2ee; --ani-paper: #1b1b1b; } }
+  ```
 - **The tilt rotates the whole element,** including its focus ring and click area. In dense toolbars, consider `--ani-tilt: 0deg`.
 - **The shadow scales with `--ani-size`** (or the `size` attribute). If you size icons with plain `width`/`height` instead, set `--ani-size` too.
-- **Play and bookmark:** play is solid ink rather than an inked outline, and the bookmark's outline stays unfilled at rest so its saved fill can show.
-- **Dark mode:** plain Ink is black ink, which disappears on a dark surface. Add `ani-ink-invert` there, or follow the OS automatically:
-  ```css
-  @media (prefers-color-scheme: dark) { .ani-ink { --ani-ink: #f2f2ee; --ani-paper: #1b1b1b; } }
-  ```
-- **Windows High Contrast:** the shadow and paper fill switch off, so system colors apply.
 - **Angular:** add `node_modules/ani-icons/themes/ink.css` to the `styles` array in `angular.json`.
 
 ## Icons

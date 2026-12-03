@@ -17,7 +17,7 @@ import 'ani-icons/mic';
 | Default trigger | `click` |
 | Animates when | `active` changes: the slash draws in or retracts (~0.25s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (capsule), `detail` (stand), `accent` (slash). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (capsule), `detail` (stand and mute slash), `accent` (capsule fill). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Mute microphone" |
 | Reduced motion | The slash appears and disappears instantly |
 

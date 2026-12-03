@@ -1,31 +1,73 @@
 ---
+// A code block with one tab per framework. The chosen framework is site-wide: picking one switches
+// every block on every page and is remembered (Base.astro applies it before first paint, site.ts
+// handles clicks, keys and Copy). Without JavaScript every tab's code shows, each under its name.
 import { Code } from 'astro:components';
+import { FRAMEWORKS, type Tab } from '../lib/frameworks';
 
 interface Props {
-  id: string;
-  label: string;
-  tabs: { label: string; lang: string; code: string }[];
+  /** The code per framework; omit with `live` for a block a script fills in (the playground) */
+  tabs?: Tab[];
+  /** Empty panels (pre > code[data-live-code]) for a script to fill */
+  live?: boolean;
+  /** What the code is, for the tab list's accessible name, e.g. "Usage" */
+  label?: string;
 }
-const { id, label, tabs } = Astro.props;
+const { live = false, label = 'Code' } = Astro.props;
+const tabs: Tab[] = Astro.props.tabs ?? FRAMEWORKS.map((f) => ({ fw: f.id, lang: f.lang, code: '' }));
+const id = `cfw-${Math.random().toString(36).slice(2, 8)}`;
+const name = (fw: string) => FRAMEWORKS.find((f) => f.id === fw)?.label ?? fw;
 ---
 
-<div class="tabs" data-tabs>
-  <div class="seg" role="tablist" aria-label={label}>
-    {tabs.map((t, i) => (
-      <button role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-        {t.label}
-      </button>
-    ))}
+<div class="cfw" data-cfw>
+  <div class="cfw__bar">
+    <div class="cfw__tabs" role="tablist" aria-label={`${label}: framework`}>
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`${id}-t-${t.fw}`} aria-controls={`${id}-p-${t.fw}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-fw={t.fw}>{name(t.fw)}</button>
+      ))}
+    </div>
+    <button type="button" class="cfw__copy" data-cfw-copy>
+      <ani-copy trigger="manual" label="" size="16"></ani-copy><span data-cfw-copy-text>Copy</span>
+    </button>
+    <span class="visually-hidden" aria-live="polite" data-cfw-status></span>
   </div>
-  {tabs.map((t, i) => (
-    <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
-      <Code code={t.code.trim()} lang={t.lang as any} theme="github-dark-default" />
+  {tabs.map((t) => (
+    <div class="cfw__panel" role="tabpanel" id={`${id}-p-${t.fw}`} aria-labelledby={`${id}-t-${t.fw}`} data-fw={t.fw} tabindex="0">
+      <p class="cfw__name">{name(t.fw)}</p>
+      {live ? <pre class="code cfw__live"><code data-live-code></code></pre> : <Code code={t.code} lang={t.lang as any} theme="github-dark-default" />}
     </div>
   ))}
 </div>
 
 <style>
-  /* minmax(0, 1fr) so long code lines scroll inside the block instead of widening the page */
-  .tabs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-  .seg { justify-self: start; max-width: 100%; overflow-x: auto; }
+  .cfw { min-width: 0; border-radius: 16px; overflow: hidden; background: var(--code-bg); border: 1px solid light-dark(transparent, var(--line)); }
+  .cfw__bar { display: flex; align-items: center; gap: 8px; padding-right: 8px; background: light-dark(#130e36, #08061e); }
+  .cfw__tabs {
+    display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
+    /* A fade on the right says there's more when the tabs scroll (phone width) */
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .cfw__tabs::-webkit-scrollbar { display: none; }
+  /* Room after the last tab, so it can scroll clear of the fade */
+  .cfw__tabs::after { content: ''; flex: none; width: 40px; }
+  .cfw__tabs [role='tab'] {
+    flex: none; padding: 13px 16px 11px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+    font: 700 13px/1 var(--font); color: #bdb8e0;
+  }
+  .cfw__tabs [role='tab']:hover { background: rgb(255 255 255 / .06); color: #fff; }
+  .cfw__tabs [role='tab'][aria-selected='true'] { background: var(--code-bg); color: #fff; border-bottom-color: #9aa6ff; }
+  .cfw__tabs [role='tab']:focus-visible { outline: 2px solid #9aa6ff; outline-offset: -4px; border-radius: 8px; }
+  .cfw__copy {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 8px;
+    border: 0; border-radius: 8px; background: none; color: #bdb8e0; font: 700 13px var(--font); cursor: pointer;
+    --ani-active-color: #2bd4a2;
+  }
+  .cfw__copy:hover { background: rgb(255 255 255 / .08); color: #fff; }
+  .cfw__copy:focus-visible { outline: 2px solid #9aa6ff; outline-offset: 2px; }
+  .cfw__copy[data-copied] { color: #2bd4a2; }
+  .cfw__panel :global(pre.astro-code) { border: 0; border-radius: 0; }
+  .cfw__live { border: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word; }
+  .cfw__panel:focus-visible { outline: 2px solid #9aa6ff; outline-offset: -2px; }
+  .cfw__name { margin: 0; padding: 12px 24px 0; font: 700 12px var(--font); color: #bdb8e0; }
+  @media (max-width: 520px) { .cfw__copy [data-cfw-copy-text] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 </style>

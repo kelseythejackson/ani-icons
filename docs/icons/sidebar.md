@@ -1,6 +1,6 @@
 # `<ani-sidebar>`
 
-A show / hide sidebar toggle for app layouts, editors and docs. Opening: the divider slides out and the panel tints. Closing: it slides back in. In right-to-left languages the panel is drawn on the right.
+A show / hide sidebar toggle for app layouts, editors and docs. Opening: the divider slides out and the panel fills in solid. Closing: it slides back in. In right-to-left languages the panel is drawn on the right.
 
 ```js
 import 'ani-icons/sidebar';
@@ -15,16 +15,16 @@ import 'ani-icons/sidebar';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | `active` changes: the divider moves 3 units and the panel tint grows in or out (~0.3s, slight overshoot) |
+| Animates when | `active` changes: the divider moves 3 units and the solid panel grows in or out (~0.3s, slight overshoot) |
 | Rendered as | `<button aria-expanded>` |
-| Parts | `shape` (window), `detail` (divider), `accent` (panel tint). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (window), `detail` (divider), `accent` (panel, solid while open). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Sidebar" |
 | Direction | Panel on the left. Mirrors inside `dir="rtl"` |
 | Reduced motion | Switches instantly |
 
 ## Props
 
-Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = open; the tint color is `--ani-active-color`. No icon-specific additions.
+Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = open; the panel takes `--ani-accent-color`. No icon-specific additions.
 
 ## Events
 

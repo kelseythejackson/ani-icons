@@ -1,0 +1,45 @@
+---
+// No users to quote yet (PRODUCT.md: don't invent any), so the proof is what the test suite checks.
+interface Props { version: string }
+const { version } = Astro.props;
+const checks = [
+  'Works in Chromium, Firefox and WebKit',
+  'Lottie files checked frame by frame in lottie-web, Skottie and lottie-ios',
+  'Typed in React, Vue, Svelte and Angular',
+  'No runtime dependencies',
+  'A reduced-motion version of every icon',
+];
+---
+
+<section class="proof" aria-labelledby="proof-title">
+  <div class="proof__copy">
+    <h2 id="proof-title">Brand new, and already tested.</h2>
+    <p>No fan mail yet: ani-icons is at version {version}. Here is its report card from the test suite instead.</p>
+  </div>
+  <div class="report">
+    <h3>Report card, v{version}</h3>
+    <ul role="list">
+      {checks.map((c) => <li><ani-check trigger="manual" active motion="reduce" label="" size="28"></ani-check>{c}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px 72px;
+    padding: clamp(64px, 8vw, 112px) var(--gutter); background: var(--bg-2); border-radius: var(--r-xl);
+  }
+  h2 { max-width: 12ch; font-size: clamp(36px, 4.6vw, 60px); letter-spacing: -0.035em; }
+  .proof__copy p { max-width: 38ch; margin-top: 20px; font-size: 19px; font-weight: 500; color: var(--ink-2); }
+  .report {
+    padding: 36px 40px; border: 2px solid var(--navy); border-radius: var(--r-lg); background: var(--surface);
+    box-shadow: 8px 8px 0 var(--navy); rotate: 1.5deg;
+  }
+  h3 { font-size: 26px; }
+  ul { display: grid; gap: 4px; margin: 18px 0 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1.5px dashed var(--line); font-size: 17px; font-weight: 500; }
+  li:first-child { border-top: 0; }
+  li ani-check { flex: none; --ani-active-color: var(--mint-ink); }
+  @media (max-width: 900px) { .proof { grid-template-columns: 1fr; } .report { rotate: .75deg; } }
+  @media (max-width: 520px) { .report { padding: 24px; box-shadow: 5px 5px 0 var(--navy); } li { font-size: 16px; } }
+</style>

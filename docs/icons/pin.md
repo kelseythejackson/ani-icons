@@ -1,6 +1,6 @@
 # `<ani-pin>`
 
-A pin toggle for pinning messages, tabs, notes or columns. Pinning: the pin drops in at an angle, presses down and fills. Unpinning: the fill fades out.
+A pin toggle for pinning messages, tabs, notes or columns. The body is an accent outline at rest. Pinning: the pin drops in at an angle, presses down and the body fills with the accent. Unpinning: the fill fades out.
 
 ```js
 import 'ani-icons/pin';
@@ -17,7 +17,7 @@ import 'ani-icons/pin';
 | Default trigger | `click` |
 | Animates when | `active` turns on: drops in tilted, presses down past rest and settles (~0.45s) while the body fills (~0.2s). Turning off: the fill fades out |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (the pin's body, which fills), `detail` (the cap and needle). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (cap and needle), `accent` (body, which fills when pinned). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Pin" |
 | Reduced motion | Fills and empties instantly, no drop |
 

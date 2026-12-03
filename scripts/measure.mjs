@@ -19,7 +19,7 @@ function graph(file, seen = new Set()) {
 }
 
 /**
- * @returns {{ base: number, icons: Record<string, number>, total: number, playback: number, status: number }}
+ * @returns {{ base: number, icons: Record<string, number>, total: number, playback: number, status: number}}
  *   base: the shared base chunk; icons: each icon's own code (keyed by file
  *   name without .js); total: what a page using every icon downloads;
  *   playback / status: the optional add-ons' own code.

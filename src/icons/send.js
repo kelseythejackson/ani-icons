@@ -16,7 +16,8 @@ export class AniSend extends AnimatedIcon {
   static momentary = true; // every click means "send"
   static action = true; // …and doesn't change `active`
 
-  static svg = '<g class="pl"><path part="shape" d="M21 3 3 10.5l7 3 3 7.5Z"/><path part="detail" d="M10 13.5 21 3"/></g>';
+  static svg =
+    '<g class="pl"><path class="L" d="M20.25 3.75 3.75 10.6l6.6 2.9 2.9 6.75Z"/><path part="shape" d="M20.25 3.75 3.75 10.6l6.6 2.9 2.9 6.75Z"/><path class="A" part="accent" d="M10.35 13.5 20.25 3.75"/></g>';
 
   static styles = `
 .pl{transition:transform calc(.2s / var(--_speed))}
@@ -27,11 +28,7 @@ button:focus-visible .pl{transform:translate(1.5px,-1.5px)}
    reduced motion can swap in a gentle pulse) */
 :host([active]) .pl{animation:var(--_an,ani-fly) calc(.9s / var(--_speed)) ease-in infinite}
 @keyframes ani-fly{45%{transform:translate(9px,-9px);opacity:0}46%{transform:translate(-3px,3px);opacity:0}80%{transform:none;opacity:1}}
-${reduced((h) => `
-  ${h} .pl{transition:none}
-  ${h}{--_an:ani-fade}
-`)}
-@keyframes ani-fade{50%{opacity:.35}}
+${reduced((h) => `${h} .pl{transition:none}`)}
 `;
 }
 

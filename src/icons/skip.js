@@ -17,7 +17,9 @@ export class AniSkip extends AnimatedIcon {
   static momentary = true;
   static action = true;
 
-  static svg = '<path class="t" part="shape" d="M5.5 5.5v13L15 12Z"/><path part="detail" d="M18.5 5v14"/>';
+  static svg =
+    // Bold accent: a solid triangle under the outline
+    '<g class="t"><path class="L" d="M5.68 5.68v12.64L14.92 12Z"/><path class="F" part="accent" d="M5.68 5.68v12.64L14.92 12Z"/><path part="shape" d="M5.68 5.68v12.64L14.92 12Z"/></g><path part="detail" d="M18.32 5.2v13.61"/>';
 
   static styles = `
 /* Hover and focus set the same switch --ani-nudge sets from outside */

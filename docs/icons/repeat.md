@@ -1,6 +1,6 @@
 # `<ani-repeat>`
 
-A repeat / loop toggle for media players and playlists. Turning on or off: the arrows turn half a turn. The glyph lands on itself, so the color (`--ani-active-color`) is what shows the state.
+A repeat / loop toggle for media players and playlists. Turning on or off: the arrows turn half a turn. The outline lands on itself, so the color (`--ani-active-color`) is what shows the state; the solid arrowhead swaps ends.
 
 ```js
 import 'ani-icons/repeat';
@@ -17,7 +17,7 @@ import 'ani-icons/repeat';
 | Default trigger | `click` |
 | Animates when | `active` changes: the arrows turn 180° (~0.5s, slight overshoot) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (arrows). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arrows), `accent` (top arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Repeat" |
 | Reduced motion | No turn: only the color changes |
 

@@ -15,8 +15,8 @@ export class AniEye extends AnimatedIcon {
   static defaultTrigger = 'click';
 
   static svg =
-    '<g class="eye"><path part="shape" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>' +
-    '<circle part="detail" cx="12" cy="12" r="2.5"/></g>' +
+    '<g class="eye"><path class="L" d="M2.77 12S6.17 5.68 12 5.68 21.23 12 21.23 12 17.83 18.32 12 18.32 2.77 12 2.77 12Z"/><path part="shape" d="M2.77 12S6.17 5.68 12 5.68 21.23 12 21.23 12 17.83 18.32 12 18.32 2.77 12 2.77 12Z"/>' +
+    '<circle class="F" part="accent" cx="12" cy="12" r="2.75"/></g>' +
     '<path class="sl" part="accent" d="M4 4 20 20" pathLength="100"/>';
 
   static styles = `

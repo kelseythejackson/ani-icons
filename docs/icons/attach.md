@@ -17,7 +17,7 @@ import 'ani-icons/attach';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it), keyboard focus or `--ani-nudge: 1`: the clip turns 15° (~0.4s, springy). Press: turns to 28°, springs back on release |
 | Rendered as | `<button>` with a constant label and no pressed state |
-| Parts | `shape` (clip). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (clip), `accent` (inner wire). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Attach file" |
 | Reduced motion | The clip turns without easing or overshoot |
 

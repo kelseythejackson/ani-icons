@@ -27,7 +27,7 @@ Installed with npm and imported per icon (`import 'ani-icons/heart'`); used as `
 
 ## Capabilities and Constraints
 
-- 60 icons, three kinds: toggles (state), actions (press, optional async states) and status (manual, announced).
+- 60 icons, three kinds: toggles (state), actions (press, optional async states) and indicators (manual, announced).
 - Triggers: click (default for controls), manual, and with the `ani-icons/playback` add-on hover (with a `target` ancestor), in-view and loop, plus `play()`.
 - `ani-icons/status`: pending / success / error for 13 action icons via `track(promise)`.
 - Styling with `--ani-*` custom properties and `::part()`; an Ink theme in one stylesheet.

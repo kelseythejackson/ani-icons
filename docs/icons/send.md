@@ -17,7 +17,7 @@ import 'ani-icons/send';
 | Default trigger | `click` |
 | Animates when | Hover (on devices that support it) or keyboard focus: plane nudges up and right. `active`: flies off and a new plane fades in, on a 0.9s loop |
 | Rendered as | `<button>` with a constant label and no pressed state. Clicks don't change `active` |
-| Parts | `shape` (plane), `detail` (fold line). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (plane), `accent` (fold line). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Send" |
 | Reduced motion | While `active`, the plane gently pulses in opacity instead of flying |
 

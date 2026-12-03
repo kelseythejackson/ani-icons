@@ -13,17 +13,18 @@ export class AniCalendar extends AnimatedIcon {
   static stateAttr = 'aria-expanded';
 
   static svg =
-    '<rect part="shape" x="3" y="5" width="18" height="16" rx="2"/>' +
-    '<path part="detail" d="M3 10h18"/><path class="rg" part="detail" d="M8 3v4M16 3v4"/>' +
-    '<rect class="d" part="accent" x="7" y="13.5" width="3.5" height="3.5" rx=".5"/>';
+    '<rect class="L" x="3.25" y="5" width="17.5" height="15.75" rx="3.75"/><rect part="shape" x="3.25" y="5" width="17.5" height="15.75" rx="3.75"/>' +
+    '<path part="detail" d="M3.25 10.25h17.5"/><path class="rg" part="detail" d="M8 3.25v3.5M16 3.25v3.5"/>' +
+    // Bold accent: the picked day; it pops again when the picker opens
+    '<rect class="d F" part="accent" x="6.75" y="13.25" width="4" height="4" rx="1"/>';
 
   static styles = `
-.d{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);
-  transition:calc(.3s / var(--_speed)) cubic-bezier(.3,1.6,.5,1)}
-:host([active]) .d{opacity:1;transform:none}
+.d{transform-box:fill-box;transform-origin:center}
+:host([active]) .d{animation:ani-pop calc(.3s / var(--_speed)) cubic-bezier(.3,1.6,.5,1)}
 :host([active]) .rg{animation:ani-hop calc(.35s / var(--_speed)) ease-out}
 @keyframes ani-hop{40%{transform:translateY(-1.5px)}}
-${reduced((h) => `${h} .d{transform:none;transition:opacity calc(.15s / var(--_speed))}${h} .rg{animation:none}`)}
+@keyframes ani-pop{from{transform:scale(.3)}}
+${reduced((h) => `${h} .d,${h} .rg{animation:none}`)}
 `;
 }
 

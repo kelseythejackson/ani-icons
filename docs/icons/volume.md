@@ -17,7 +17,7 @@ import 'ani-icons/volume';
 | Default trigger | `click` |
 | Animates when | `active` changes: what's leaving retracts (~0.2s), then what's coming draws in (~0.2s, after 0.15s) |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (speaker), `detail` (waves), `accent` (mute ×). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (speaker), `accent` (waves and mute ×). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Mute" |
 | Reduced motion | Swaps between waves and × instantly |
 

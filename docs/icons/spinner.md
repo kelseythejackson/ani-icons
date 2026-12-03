@@ -17,7 +17,7 @@ import 'ani-icons/spinner';
 | Default trigger | `manual` (not interactive) |
 | Animates when | Always, while connected; the `paused` attribute stops it |
 | Rendered as | `role="status"` with the label as visually hidden text, or `aria-hidden` when `label=""` |
-| Parts | `shape` (spinning arc), `detail` (track). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `detail` (track), `accent` (spinning arc). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Loading" |
 | Reduced motion | No rotation; a full ring fades gently between full and partial opacity |
 

@@ -14,8 +14,8 @@ export class AniGlobe extends AnimatedIcon {
   static stateAttr = 'aria-expanded';
 
   static svg =
-    '<circle part="shape" cx="12" cy="12" r="9"/>' +
-    '<path part="detail" d="M3 12h18"/><ellipse class="m" part="detail" cx="12" cy="12" rx="4" ry="9"/>';
+    '<circle class="L" cx="12" cy="12" r="8.75"/><circle part="shape" cx="12" cy="12" r="8.75"/>' +
+    '<path part="detail" d="M3.25 12h17.5"/><ellipse class="m A" part="accent" cx="12" cy="12" rx="3.75" ry="8.75"/>';
 
   static styles = `
 .m{transform-origin:12px 12px}

@@ -7,6 +7,24 @@ import { loadIcons } from '../../data/icons';
 import { loadDocs, docUrl } from '../../data/guide';
 import { anchorMap } from '../../lib/guide-split.mjs';
 import { href } from '../../lib/url';
+import PropertyGallery from '../../components/examples/PropertyGallery.astro';
+import ThemeScope from '../../components/examples/ThemeScope.astro';
+import PartsAnatomy from '../../components/examples/PartsAnatomy.astro';
+import PartsVaried from '../../components/examples/PartsVaried.astro';
+import PartsWholeSet from '../../components/examples/PartsWholeSet.astro';
+import PartsDoDont from '../../components/examples/PartsDoDont.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { SNIPPETS } from '../../data/snippets';
+
+// Live examples, placed where the README has <!-- docs-example: name --> markers
+const EXAMPLES: Record<string, any> = {
+  'property-gallery': PropertyGallery,
+  'theme-scope': ThemeScope,
+  'parts-anatomy': PartsAnatomy,
+  'parts-varied': PartsVaried,
+  'parts-whole-set': PartsWholeSet,
+  'parts-do-dont': PartsDoDont,
+};
 
 export async function getStaticPaths() {
   const entries = await getCollection('docs');
@@ -24,6 +42,10 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+for (const s of entry.data.segments ?? []) {
+  if ('example' in s && !(s.example in EXAMPLES)) throw new Error(`docs/${entry.id}: no component for <!-- docs-example: ${s.example} -->`);
+  if ('tabs' in s && !(s.tabs in SNIPPETS)) throw new Error(`docs/${entry.id}: no framework versions for <!-- docs-tabs: ${s.tabs} --> in data/snippets.ts`);
+}
 const { Content, headings } = await render(entry);
 const { icons } = await loadIcons();
 const docs = await loadDocs();
@@ -52,7 +74,14 @@ const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} 
       <p class="eyebrow">{entry.data.group}</p>
       <h1>{entry.data.title}</h1>
       <article class="prose">
-        <Content />
+        {entry.data.segments
+          ? entry.data.segments.map((s) => {
+              if ('html' in s) return <Fragment set:html={s.html} />;
+              if ('tabs' in s) return <div class="example"><CodeTabs tabs={[{ fw: 'html', lang: s.lang, code: s.code }, ...SNIPPETS[s.tabs]!]} label="Example" /></div>;
+              const Example = EXAMPLES[s.example];
+              return <div class="example"><Example /></div>;
+            })
+          : <Content />}
         {reducedRows.length > 0 && (
           <>
             <h2 id="reduced-motion-icon-by-icon">Reduced motion, icon by icon</h2>
@@ -89,20 +118,21 @@ const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} 
   .main { flex: 1; min-width: 0; max-width: 960px; padding: 48px 56px 96px; }
   h1 { margin: 10px 0 28px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
   .main :global(h2), .main :global(h3) { scroll-margin-top: 96px; }
+  .prose > :global(.example) { margin-top: 24px; margin-bottom: 8px; }
   .children { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
   .children a {
-    display: grid; gap: 6px; height: 100%; padding: 20px; border: 1px solid var(--line-2); border-radius: 14px;
+    display: grid; gap: 6px; height: 100%; padding: 24px; border: 1.5px solid var(--line-2); border-radius: var(--r-md);
     background: var(--surface); text-decoration: none;
   }
-  .children a:hover { border-color: var(--blue); }
-  .children strong { font-size: 18px; color: var(--navy); }
+  .children a:hover { border-color: var(--navy); }
+  .children strong { font: 800 22px/1.15 var(--display); font-variation-settings: 'opsz' 32; color: var(--navy); }
   .children span { font-size: 15px; line-height: 1.5; color: var(--muted); }
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; }
   .pager a {
-    display: grid; gap: 4px; padding: 16px 20px; border: 1px solid var(--line-2); border-radius: 14px;
-    background: var(--surface); color: var(--navy); font-weight: 800; text-decoration: none;
+    display: grid; gap: 4px; padding: 18px 24px; border: 1.5px solid var(--line-2); border-radius: 999px;
+    background: var(--surface); color: var(--navy); font-weight: 700; text-decoration: none;
   }
-  .pager a:hover { border-color: var(--blue); }
+  .pager a:hover { border-color: var(--navy); }
   .pager span { font-size: 13px; font-weight: 700; color: var(--muted); }
   .pager__next { grid-column: 2; text-align: right; }
   @media (max-width: 760px) {

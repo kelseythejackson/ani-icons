@@ -156,7 +156,7 @@ if (menuBtn && menuPanel) {
 
 // ---- Copy buttons on every code block (the playground has its own) ----
 document.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
-  if (pre.closest('.copy-code')) return; // CopyCode.astro brings its own button
+  if (pre.closest('.copy-code, .cfw')) return; // CopyCode.astro and CodeTabs.astro bring their own buttons
   const wrap = document.createElement('div');
   wrap.className = 'code-wrap';
   pre.replaceWith(wrap);
@@ -172,4 +172,106 @@ document.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
       btn.active = true;
     } catch { /* clipboard blocked: the code stays selectable */ }
   });
+});
+
+// ---- Play buttons on the docs' live examples (components/examples/) ----
+// Each [data-play] button replays every icon in its [data-play-group]. Icons shown in their on
+// state (active, or download's done) are switched off and on again, so they end as they started;
+// the rest use play() from ani-icons/playback, which plays on, hold, back to rest.
+type Playable = HTMLElement & { play?: () => Promise<void> };
+const replay = (el: Playable) => {
+  if (el.tagName === 'ANI-PROGRESS') {
+    const v = el.getAttribute('value') ?? '0';
+    el.setAttribute('value', '0'); // empty the ring, then let it ease back to its value
+    setTimeout(() => el.setAttribute('value', v), 450);
+    return;
+  }
+  const on = ['active', 'done'].find((a) => el.hasAttribute(a));
+  if (!on) { el.play?.(); return; }
+  el.removeAttribute(on);
+  setTimeout(() => el.setAttribute(on, ''), 350); // long enough for the off transition to read
+};
+document.addEventListener('click', (e) => {
+  const btn = (e.target as Element).closest('[data-play]');
+  const group = btn?.closest('[data-play-group]');
+  if (!group) return;
+  // States the icon can't play by itself (a link's hover, a focus ring): the example toggles a
+  // class for a moment instead. data-play-class="x" adds x; data-play-for sets how long (ms).
+  group.querySelectorAll<HTMLElement>('[data-play-class]').forEach((el) => {
+    const c = el.dataset.playClass!;
+    el.classList.add(c);
+    setTimeout(() => el.classList.remove(c), Number(el.dataset.playFor ?? 1200));
+  });
+  [...group.querySelectorAll<Playable>('*')].filter((el) => el.tagName.startsWith('ANI-') && !el.closest('[data-no-play]')).forEach(replay);
+});
+
+// ---- Framework tabs (CodeTabs.astro) ----
+// One choice for the whole site: picking a tab switches every block and is remembered. The panel
+// visibility is pure CSS (global.css, keyed on <html data-fw>); this keeps the tabs' ARIA in step.
+const FW_KEY = 'ani-framework';
+const currentFw = () => document.documentElement.dataset.fw ?? 'html';
+const syncFwTabs = () => {
+  const fw = currentFw();
+  document.querySelectorAll<HTMLButtonElement>('[data-cfw] [role=tab]').forEach((t) => {
+    const on = t.dataset.fw === fw;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    // Bring the selected tab into view in its own strip only (scrollIntoView would also scroll the page)
+    const strip = t.parentElement!;
+    if (on) {
+      const sr = strip.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      // 32px: the strip's fade on the right edge
+      if (tr.left < sr.left || tr.right > sr.right - 32) strip.scrollLeft += tr.left - sr.left - 8;
+    }
+  });
+};
+const setFw = (fw: string, from?: HTMLElement) => {
+  // Keep the block you clicked where it is, even if blocks above it change height
+  const before = from?.getBoundingClientRect().top;
+  document.documentElement.dataset.fw = fw;
+  try { localStorage.setItem(FW_KEY, fw); } catch { /* private mode: the choice lasts for this page */ }
+  syncFwTabs();
+  document.dispatchEvent(new CustomEvent('framework-change', { detail: fw }));
+  if (from && before != null) window.scrollBy(0, from.getBoundingClientRect().top - before);
+};
+if (document.querySelector('[data-cfw]')) syncFwTabs();
+document.addEventListener('click', (e) => {
+  const tab = (e.target as Element).closest<HTMLButtonElement>('[data-cfw] [role=tab]');
+  if (tab) setFw(tab.dataset.fw!, tab);
+});
+document.addEventListener('keydown', (e) => {
+  const tab = (e.target as Element).closest<HTMLButtonElement>('[data-cfw] [role=tab]');
+  if (!tab) return;
+  const tabs = [...tab.parentElement!.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const i = tabs.indexOf(tab);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const to = tabs[(next + tabs.length) % tabs.length]!;
+  setFw(to.dataset.fw!, to);
+  to.focus();
+});
+// Copy: the visible panel's code only, confirmed by the ani-copy check and a polite announcement
+document.addEventListener('click', async (e) => {
+  const btn = (e.target as Element).closest<HTMLButtonElement>('[data-cfw-copy]');
+  if (!btn) return;
+  const block = btn.closest('[data-cfw]')!;
+  const panel = block.querySelector<HTMLElement>(`.cfw__panel[data-fw="${currentFw()}"] pre`);
+  if (!panel) return;
+  try {
+    await navigator.clipboard.writeText(panel.innerText.replace(/\n$/, ''));
+  } catch { return; /* clipboard blocked: the code stays selectable */ }
+  const icon = btn.querySelector<Toggleable>('ani-copy');
+  const text = btn.querySelector('[data-cfw-copy-text]');
+  const status = block.querySelector('[data-cfw-status]');
+  if (icon) icon.active = true;
+  if (text) text.textContent = 'Copied';
+  btn.setAttribute('data-copied', '');
+  if (status) status.textContent = `${block.querySelector('[role=tab][aria-selected=true]')?.textContent ?? ''} code copied`;
+  setTimeout(() => {
+    if (icon) icon.active = false;
+    if (text) text.textContent = 'Copy';
+    btn.removeAttribute('data-copied');
+    if (status) status.textContent = '';
+  }, 1600);
 });

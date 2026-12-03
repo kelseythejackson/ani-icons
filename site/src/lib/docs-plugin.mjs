@@ -57,8 +57,14 @@ export default function docsPlugin({ base = '/', repo = '' } = {}) {
         const kids = root.children;
         const h1 = kids.findIndex((n) => n.type === 'heading' && n.depth === 1);
         if (h1 === -1) return;
-        if (isIcon && kids[h1 + 1]?.type === 'paragraph') ctx.removeChildAt(root, h1 + 1);
-        ctx.removeChildAt(root, h1);
+        // Collect first, then remove from the end: removals apply after this hook, so indices don't shift
+        const drop = [h1];
+        if (isIcon && kids[h1 + 1]?.type === 'paragraph') {
+          drop.push(h1 + 1);
+          // …and its usage snippets (import + tag): the icon page shows them as framework tabs
+          for (let i = h1 + 2; i < h1 + 4 && kids[i]?.type === 'code'; i++) drop.push(i);
+        }
+        for (const i of drop.reverse()) ctx.removeChildAt(root, i);
       },
       link(node, ctx) {
         const next = rewrite(node.url, page);

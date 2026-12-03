@@ -7,22 +7,20 @@
  * read, e.g. "Sends at 9:00"). Set `active` from your app.
  * Attributes: size, color, speed, label, active, trigger, motion.
  */
-import { AnimatedIcon, define, reduced } from '../base.js';
+import { AnimatedIcon, define } from '../base.js';
 
 export class AniClock extends AnimatedIcon {
   static defaultLabel = 'Scheduled';
 
   static svg =
-    '<circle part="shape" cx="12" cy="12" r="9"/>' +
-    '<path class="h" part="detail" d="M12 12V8"/><path class="n" part="detail" d="M12 12h4"/>';
+    '<circle class="L" cx="12" cy="12" r="8.75"/><circle part="shape" cx="12" cy="12" r="8.75"/>' +
+    '<path class="h" part="detail" d="M12 12V8.25"/><path class="n A" part="accent" d="M12 12h3.75"/>';
 
   static styles = `
 .n{transform-origin:12px 12px}
 /* Waiting (names via a variable so reduced motion can swap in a gentle pulse) */
 :host([active]) .n{animation:var(--_an,ani-spin) calc(1.5s / var(--_speed)) linear infinite}
 @keyframes ani-spin{to{transform:rotate(1turn)}}
-${reduced((h) => `${h}{--_an:ani-fade}`)}
-@keyframes ani-fade{50%{opacity:.35}}
 `;
 }
 

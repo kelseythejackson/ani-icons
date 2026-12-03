@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "allowJs": true, "checkJs": true, "noImplicitAny": false, "jsx": "preserve", "types": ["ani-icons/vue"] },
+  "vueCompilerOptions": { "strictTemplates": true },
+  "include": ["generated/snippets/vue/*.vue"]
+}

@@ -18,7 +18,7 @@ import 'ani-icons/menu';
 | Default trigger | `click` |
 | Animates when | `active` changes, in two steps of ~175ms each. Opening: the outer lines slide together while the middle line fades, then rotate into an ×. Closing: the exact reverse, un-rotating first, then sliding apart. Toggling again mid-slide holds the bars for one step before they return |
 | Rendered as | `<button aria-expanded="true\|false">` |
-| Parts | `shape` (all three bars). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (top and bottom bars), `accent` (middle bar). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Menu" |
 | Reduced motion | Swaps between the lines and × instantly |
 

@@ -13,8 +13,8 @@ export class AniCode extends AnimatedIcon {
   static stateAttr = 'aria-pressed';
 
   static svg =
-    '<path class="l" part="shape" d="M8 7l-5 5 5 5"/><path class="r" part="shape" d="M16 7l5 5-5 5"/>' +
-    '<path class="sl" part="detail" d="M13.5 5l-3 14" pathLength="100"/>';
+    '<path class="l" part="shape" d="M8.11 7.14 3.25 12l4.86 4.86"/><path class="r" part="shape" d="M15.89 7.14 20.75 12l-4.86 4.86"/>' +
+    '<path class="sl A" part="accent" d="M13.46 5.2l-2.92 13.61" pathLength="100"/>';
 
   static styles = `
 .l,.r{transition:transform calc(.3s / var(--_speed)) cubic-bezier(.3,1.5,.5,1)}

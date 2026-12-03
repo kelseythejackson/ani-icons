@@ -1,0 +1,63 @@
+---
+// How it works: three steps in order (pick before tune before ship), so they're numbered.
+import { href } from '../../lib/url';
+---
+
+<section class="steps-wrap" aria-labelledby="steps-title">
+  <h2 id="steps-title">Pick, tune, ship.</h2>
+  <ol class="steps">
+    <li class="step step--mint">
+      <span class="step__n" aria-hidden="true">1</span>
+      <h3>Pick</h3>
+      <p>Search by what it does: <a href={href('icons/?q=delete')}>“delete”</a> finds trash.</p>
+    </li>
+    <li class="step step--sun">
+      <span class="step__n" aria-hidden="true">2</span>
+      <h3>Tune</h3>
+      <p>Color, stroke and speed are <a href={href('docs/customizing/')}>CSS variables</a> you already know how to set.</p>
+    </li>
+    <li class="step step--cobalt">
+      <span class="step__n" aria-hidden="true">3</span>
+      <h3>Ship</h3>
+      <p>Install it, then use the tag. Or <a href={href('docs/exports/')}>export any icon</a> as SVG, PNG, GIF or Lottie.</p>
+      <div class="cmd">
+        <code>npm i ani-icons</code>
+        <ani-copy size="36" label="Copy install command" active-label="Install command copied" data-copy-code="npm i ani-icons"></ani-copy>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<style>
+  .steps-wrap { display: grid; gap: 48px; padding: clamp(64px, 8vw, 112px) var(--gutter); }
+  h2 { font-size: clamp(36px, 4.6vw, 60px); letter-spacing: -0.035em; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; margin: 0; padding: 0; list-style: none; }
+  .step { display: grid; gap: 12px; align-content: start; min-height: 300px; padding: 32px; border-radius: var(--r-lg); color: var(--on-color); }
+  .step:nth-child(2) { margin-top: 56px; }
+  .step:nth-child(3) { margin-top: 112px; }
+  .step--mint { background: var(--mint); }
+  .step--sun { background: var(--sun); }
+  .step--cobalt { background: var(--cobalt); color: #fff; --ani-focus-color: #fff; }
+  .step__n { font: 800 72px/.9 var(--display); font-variation-settings: 'opsz' 96; letter-spacing: -0.04em; }
+  h3 { margin-top: 24px; font-size: 28px; }
+  p { font-size: 18px; line-height: 1.5; max-width: 30ch; }
+  a { color: inherit; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .step :focus-visible { outline-color: currentColor; }
+  .cmd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 18px;
+    border-radius: 999px; background: #1b1446; color: #fff; --ani-active-color: var(--mint);
+  }
+  .cmd code { font-size: 15px; }
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: 1fr; }
+    .step, .step:nth-child(2), .step:nth-child(3) { min-height: 0; margin-top: 0; }
+    .step:nth-child(2) { margin-left: 16px; }
+    .step:nth-child(3) { margin-left: 32px; }
+  }
+  @media (max-width: 520px) {
+    .step { padding: 24px; }
+    .step:nth-child(2) { margin-left: 8px; }
+    .step:nth-child(3) { margin-left: 16px; }
+    .step__n { font-size: 56px; }
+  }
+</style>

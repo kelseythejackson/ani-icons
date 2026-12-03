@@ -17,7 +17,7 @@ import 'ani-icons/info';
 | Default trigger | `click` |
 | Animates when | `active` turns on: the "i" hops 2 units and settles (~0.4s) while the circle tints to 15% (~0.2s). Turning off: the tint fades |
 | Rendered as | `<button aria-expanded>` |
-| Parts | `shape` (circle, which tints), `detail` (the "i"). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (circle, which tints), `accent` (the "i"). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "More info" |
 | Reduced motion | The tint changes instantly; no hop |
 
