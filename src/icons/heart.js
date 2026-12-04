@@ -25,7 +25,7 @@ export class AniHeart extends AnimatedIcon {
 .h,.ring{transform-origin:50%}
 /* transparent, not the base fill:none: none → color can't interpolate, so the fill would snap */
 .h{fill:transparent;transition:calc(.2s / var(--_speed))}
-.ring{stroke-width:1;opacity:0}
+.ring{stroke-width:calc(var(--_sw)*.4);opacity:0}
 :host([active]) .h{fill:currentColor;
   animation:ani-pulse calc(.45s / var(--_speed)) cubic-bezier(.3,1.6,.5,1)}
 :host([active]) .ring{animation:ani-ring calc(.5s / var(--_speed)) ease-out}

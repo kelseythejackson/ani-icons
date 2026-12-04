@@ -180,7 +180,7 @@ const triggerLabel: Record<string, string> = { click: 'Click', manual: 'Manual',
       <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
       <a class="ink-card" href={href('docs/styles/')}>
         <span class="ani-ink"><Tag trigger="manual" label="" size="36" {...icon.show} {...icon.still}></Tag></span>
-        <span>The same icon in the Ink style: wrap it in <code>.ani-ink</code>.</span>
+        <span>The same icon in the Ink style: import <code>ani-icons/themes/ink.css</code>, then wrap it in <code>.ani-ink</code>.</span>
       </a>
     </aside>
   </div>

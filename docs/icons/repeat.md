@@ -1,6 +1,6 @@
 # `<ani-repeat>`
 
-A repeat / loop toggle for media players and playlists. Turning on or off: the arrows turn half a turn. The outline lands on itself, so the color (`--ani-active-color`) is what shows the state; the solid arrowhead swaps ends.
+A repeat / loop toggle for media players and playlists. Turning on or off: the arrows turn half a turn and the solid arrowhead swaps ends. While on, a dot sits in the middle of the loop, so the state shows without relying on color; `--ani-active-color` can add a color too.
 
 ```js
 import 'ani-icons/repeat';
@@ -15,15 +15,15 @@ import 'ani-icons/repeat';
 | | |
 | --- | --- |
 | Default trigger | `click` |
-| Animates when | `active` changes: the arrows turn 180° (~0.5s, slight overshoot) |
+| Animates when | `active` changes: the arrows turn 180° (~0.5s, slight overshoot) and the center dot pops in or out |
 | Rendered as | `<button aria-pressed>` |
-| Parts | `shape` (arrows), `accent` (top arrowhead). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
+| Parts | `shape` (arrows), `accent` (top arrowhead and the center dot). Colors, strokes and opacity only; see [Customizing](../../README.md#parts) |
 | Default label | "Repeat" |
-| Reduced motion | No turn: only the color changes |
+| Reduced motion | No turn: the arrows and the dot switch at once |
 
 ## Props
 
-Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = repeat on. **Set `--ani-active-color`**: on and off look alike in shape. No icon-specific additions.
+Shared attributes (`size`, `color`, `speed`, `active`, `trigger`, `label`, `disabled`, `motion`) are documented in the [main README](../../README.md#shared-api-all-icons). `active` = repeat on (the center dot shows). No icon-specific additions.
 
 ## Events
 

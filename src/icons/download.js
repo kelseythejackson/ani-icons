@@ -24,8 +24,8 @@ export class AniDownload extends AnimatedIcon {
 
   static styles = `
 .ar{transition:calc(.2s / var(--_speed))}
-/* Hidden at rest by the base .D dash */
-.ck{transition:calc(.3s / var(--_speed)) ease-out}
+/* Hidden at rest by the base .D dash. Success checks take --ani-success-color, else the accent */
+.ck{stroke:var(--ani-success-color,var(--_a));transition:calc(.3s / var(--_speed)) ease-out}
 /* Hover (where it exists) and keyboard focus: arrow nudges down */
 button:focus-visible .ar{transform:translateY(1.5px)}
 @media (hover:hover){button:hover .ar{transform:translateY(1.5px)}}

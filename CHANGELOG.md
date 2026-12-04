@@ -9,8 +9,6 @@ timing users rely on, what it announces, or its reduced-motion behavior) is
 listed under **Changed**, and is a breaking change if existing code would now
 behave differently.
 
-## [Unreleased]
-
 ## [0.2.0] - Unreleased
 
 ### Changed
@@ -37,16 +35,39 @@ behave differently.
   progress, spinner, wifi) and the "Status" category is now "Feedback", so
   "status" only means the `status` attribute and the `ani-icons/status` add-on.
   Update any code that filters on those values.
+- **Every success check follows `--ani-success-color`**, then the accent
+  color: the shared check from `ani-icons/status` and copy's, download's and
+  upload's own. Before, the shared check defaulted to the line color and the
+  others ignored the token. The shared check's default stroke now matches the
+  icons (2.5 in Line), and it gets Ink's shadow.
+- Size budgets: shared base ≤ 1960 B (from 1780), each icon ≤ 660 B (from
+  640), copy ≤ 910 B (from 870), gzipped. The extra bytes pay for the
+  accent-color and fill-layer rules, in-place hydration of server-rendered
+  icons, and the success-color rule on copy's check.
+- **Repeat shows "on" without color:** a dot pops into the middle of the loop.
+- TypeScript: `status` and `track()` (from `ani-icons/status`) are typed on
+  the 13 action icons only, since other icons ignore them. Each icon's subpath
+  (`ani-icons/heart`) now types only the class it exports.
 - `npm run export` takes `--style line|ink|both`, matching the docs' name for
   Line and Ink. The older `--theme` option and its `default` value still work.
+- **Pinned fills with the line color** (or `--ani-active-color`), like heart,
+  star and bookmark, instead of the accent color.
+- The README, demo and contributing guide quote measured sizes, and
+  `npm run size` fails if they drift from the build.
 
 ### Added
 - `--ani-accent-color`: colors every icon's accent mark. It defaults to the
   icon's color, so icons stay one color unless you set it. While an icon is
   on, `--ani-active-color` (when set) colors the accent as well.
+- `motion` and `target` JS properties, reflecting the attributes like `size`,
+  `color` and `speed` (typed `'reduce' | 'full' | null` and `string | null`).
 - `class="ani-line"`: switches back to the plain drawing inside a styled area.
 - A fill layer (`.L`) under each closed main outline, listed as `fill: true`
   in `meta.json`.
+- `ani-icons-angular`: `AniStatusDirective`, with `status`, `pendingLabel`,
+  `successLabel` and `errorLabel` inputs on the action icons.
+- `ani-icons/react`, `/vue` and `/svelte` resolve at runtime (to an empty
+  module), so an `import` written without `type` no longer fails to build.
 - TypeScript types for every subpath under `moduleResolution: "node10"`
   (older Webpack, Jest and CommonJS setups), through `typesVersions`.
 
@@ -54,6 +75,9 @@ behave differently.
 - Ink's shadow keeps its direction on icons that turn or flip: chevron,
   refresh, settings and spinner, and back, logout, undo and sidebar in
   right-to-left layouts. They now move an inner group instead of the `<svg>`.
+- The heart's burst ring scales with `--ani-stroke` like every other line.
+- Windows High Contrast: `ani-icons/status`'s success check and error color
+  switch to system colors, like the rest of the icon.
 
 ## [0.1.0] - 2026-12-01
 
@@ -117,5 +141,5 @@ First public release.
 - Size budget enforced on publish: shared base ≤ 1780 B, each icon ≤ 640 B
   (copy ≤ 870 B), gzipped.
 
-[Unreleased]: https://github.com/kelseythejackson/ani-icons/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/kelseythejackson/ani-icons/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/kelseythejackson/ani-icons/releases/tag/v0.1.0

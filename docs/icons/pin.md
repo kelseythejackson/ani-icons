@@ -1,6 +1,6 @@
 # `<ani-pin>`
 
-A pin toggle for pinning messages, tabs, notes or columns. The body is an accent outline at rest. Pinning: the pin drops in at an angle, presses down and the body fills with the accent. Unpinning: the fill fades out.
+A pin toggle for pinning messages, tabs, notes or columns. The body is an accent outline at rest. Pinning: the pin drops in at an angle, presses down and the body fills with the line color (or `--ani-active-color`), like the other icons that fill when on. Unpinning: the fill fades out.
 
 ```js
 import 'ani-icons/pin';

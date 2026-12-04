@@ -8,7 +8,7 @@ Without this package, Angular only types `$event` and template refs on custom el
 npm install ani-icons ani-icons-angular
 ```
 
-Works with Angular 17.3 and newer (tested on 17.3, 18.2, 19.2, 20.3 and 21.2, with and without zone.js). The directives are standalone; no NgModule is needed.
+Needs Angular 17.3 or newer. CI builds the wrapper and compiles the examples below with Angular 19.2 (strict templates); other versions, and apps without zone.js, haven't been tested yet. The directives are standalone; no NgModule is needed.
 
 **On Angular 17 or 18**, components aren't standalone by default, so add `standalone: true` to any component that lists `ANI_ICONS` in `imports` (Angular 19 made it the default). To use the directives from an NgModule instead, put `ANI_ICONS` in the module's `imports`.
 
@@ -153,6 +153,21 @@ Everything from `AniToggleIconDirective`, where `active` means downloading (or u
 | Input | Type | Description |
 | --- | --- | --- |
 | `paused` | `boolean` (bare attribute works) | Freezes the animation |
+
+### Async states on action icons: `AniStatusDirective`
+
+On `<ani-cart>`, `<ani-comment>`, `<ani-copy>`, `<ani-download>`, `<ani-link>`, `<ani-location>`, `<ani-refresh>`, `<ani-rocket>`, `<ani-send>`, `<ani-share>`, `<ani-sparkle>`, `<ani-trash>` and `<ani-upload>`, alongside each icon's own directive. Import `ani-icons/status` once for these to take effect.
+
+| Input | Type | Description |
+| --- | --- | --- |
+| `status` | `'pending' \| 'success' \| 'error' \| null` | The operation's state; `null` returns to rest |
+| `pendingLabel`, `successLabel`, `errorLabel` | `string \| null` | Announcements, overriding each icon's defaults ("Sending…", "Sent", "Couldn't send") |
+
+```html
+<ani-send [status]="state()" successLabel="Message sent"></ani-send>
+```
+
+For a promise, `el.track(promise)` on a template ref does the same with no state of your own.
 
 ## Notes
 

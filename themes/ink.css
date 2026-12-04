@@ -44,6 +44,10 @@
 :where(ani-alert, ani-attach, ani-back, ani-bell, ani-bookmark, ani-calendar, ani-camera, ani-cart, ani-check, ani-chevron, ani-clock, ani-close, ani-code, ani-comment, ani-copy, ani-download, ani-edit, ani-external, ani-eye, ani-filter, ani-flag, ani-folder, ani-fullscreen, ani-globe, ani-heart, ani-home, ani-info, ani-link, ani-location, ani-lock, ani-logout, ani-mail, ani-menu, ani-mic, ani-more, ani-pin, ani-play, ani-plus, ani-progress, ani-refresh, ani-repeat, ani-rocket, ani-search, ani-send, ani-settings, ani-share, ani-shield, ani-sidebar, ani-skip, ani-sort, ani-sparkle, ani-spinner, ani-star, ani-theme, ani-thumbs, ani-trash, ani-undo, ani-upload, ani-volume, ani-wifi)::part(svg) {
   filter: var(--_ink) drop-shadow(calc(var(--ani-size, 24px) * .055 * var(--_ink-k, 1)) calc(var(--ani-size, 24px) * .065 * var(--_ink-k, 1)) 0 var(--ani-ink, #141414));
 }
+/* The same shadow on the success check that ani-icons/status draws over the action icons without one of their own */
+:where(ani-cart, ani-comment, ani-link, ani-location, ani-refresh, ani-rocket, ani-send, ani-share, ani-sparkle, ani-trash)::part(status) {
+  filter: var(--_ink) drop-shadow(calc(var(--ani-size, 24px) * .055) calc(var(--ani-size, 24px) * .065) 0 var(--ani-ink, #141414));
+}
 
 /* ---- Per-icon adjustments ---- */
 /* Hand-placed tilts, matching the Figma board */
@@ -56,6 +60,7 @@
 :where(ani-heart, ani-download, ani-edit, ani-logout, ani-thumbs, ani-flag) { --_ink-tilt: 5deg; }
 :where(ani-copy, ani-bookmark, ani-pin, ani-attach, ani-rocket, ani-shield) { --_ink-tilt: 6deg; }
 :where(ani-bell) { --_ink-tilt: 7deg; }
+/* ani-theme has no tilt, on purpose */
 
 /* Close parallel lines (the paperclip's loops, the Wi-Fi arcs): a full-size shadow fills the
    gaps between them, so these get a slightly thinner line and about half the offset */

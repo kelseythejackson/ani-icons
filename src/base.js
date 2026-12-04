@@ -29,8 +29,10 @@ button.w{cursor:pointer;border-radius:var(--ani-focus-radius,4px);-webkit-tap-hi
 button:focus-visible{outline:2px solid var(--ani-focus-color,Highlight);outline-offset:2px}
 button:disabled{cursor:not-allowed;opacity:.4}
 svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;
-  stroke-width:var(--ani-stroke,var(--_face-stroke,2.5));stroke-linecap:round;stroke-linejoin:round;
+  --_sw:var(--ani-stroke,var(--_face-stroke,2.5));stroke-width:var(--_sw);stroke-linecap:round;stroke-linejoin:round;
   --_a:var(--ani-accent-color,currentColor)}
+/* --_sw: the resolved stroke width, for strokes drawn thinner than the line (heart's burst ring) and the
+   status add-on's check */
 /* Bold accent: each icon's one accent element (.A line, .F solid, .H solid arrowhead).
    Matches the line unless --ani-accent-color is set */
 .A,.H{stroke:var(--_a)}
@@ -204,7 +206,7 @@ export class AnimatedIcon extends HTMLElement {
   }
 }
 
-// Generated reflected properties: booleans (active, disabled) and strings (size, color, speed).
+// Generated reflected properties: booleans (active, disabled) and strings (size, color, speed, motion, target).
 const proto = AnimatedIcon.prototype;
 for (const p of ['active', 'disabled']) {
   Object.defineProperty(proto, p, {
@@ -212,7 +214,7 @@ for (const p of ['active', 'disabled']) {
     set(v) { this.toggleAttribute(p, !!v); },
   });
 }
-for (const p of ['size', 'color', 'speed']) {
+for (const p of ['size', 'color', 'speed', 'motion', 'target']) {
   Object.defineProperty(proto, p, {
     get() { return this.getAttribute(p); },
     set(v) { v == null ? this.removeAttribute(p) : this.setAttribute(p, v); },

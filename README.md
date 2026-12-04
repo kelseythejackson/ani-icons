@@ -1,6 +1,6 @@
 # ani-icons
 
-Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**under 2 KB gzipped**) is downloaded once, then each icon adds **at most 660 B**. The one exception is `<ani-copy>` (882 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 12.5 KB.
+Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**2.0 KB gzipped**) is downloaded once, then each icon adds **at most 657 B**. The one exception is `<ani-copy>` (902 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 13.0 KB.
 
 <!-- docs-tabs: intro -->
 ```html
@@ -68,7 +68,7 @@ const match = meta.icons.find((i) => i.keywords.includes('delete')); // → { na
 | `size` | number (px) or CSS length | `24px` | Width and height |
 | `color` | CSS color | `currentColor` | Stroke and fill color |
 | `speed` | number | `1` | Animation speed multiplier (`2` is twice as fast) |
-| `active` | boolean | `false` | On, pressed, or expanded state |
+| `active` | boolean | `false` | The icon's "on" state. What that means depends on its kind: toggles are on, pressed or expanded; action icons are busy or held open; indicators show what they report (check and alert appear, wifi is connecting, clock is waiting) |
 | `trigger` | `"click"` \| `"manual"` \| `"hover"` \| `"in-view"` \| `"loop"` | per icon | `click` renders a toggle `<button>`; `manual` is presentational and app-driven. The last three are [playback modes](#playback-hover-in-view-loop) |
 | `target` | CSS selector | — | With `trigger="hover"`: the closest ancestor matching it drives the hover (e.g. `".card"`) |
 | `label` | string | per icon | Accessible name. `label=""` makes a non-interactive icon decorative |
@@ -112,14 +112,18 @@ import 'ani-icons/playback';
 
 ### Async states: pending, success, error
 
-The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 2 KB gzipped, only on pages that use it):
+The action icons (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload) can show an operation's progress: busy while it runs, then a check or an error, then back to rest. Import the add-on once (about 2.1 KB gzipped, only on pages that use it):
 
 <!-- docs-tabs: async-track -->
 ```js
 import 'ani-icons/status';
 
 sendIcon.addEventListener('ani-toggle', async () => {
-  const res = await sendIcon.track(fetch('/api/messages', { method: 'POST', body })); // the response, as usual
+  try {
+    const res = await sendIcon.track(fetch('/api/messages', { method: 'POST', body })); // the response, as usual
+  } catch (err) {
+    // the icon has already shown the error; your code still decides what else to do
+  }
 });
 ```
 
@@ -138,7 +142,8 @@ sendIcon.addEventListener('ani-toggle', async () => {
 - **`el.track(work, opts)`** takes a promise or a function. It sets `pending`, then `success` or `error`, and returns to rest after `reset` ms (default 2000; `false` keeps the final state). It returns the same promise, so errors still reach your code. A newer call takes over from an older one.
 - **`status` attribute / property** sets a state directly. Remove it to return to rest.
 - **Announcement text:** per call (`track(p, { success: 'Message sent', error: 'Not sent: you\'re offline' })`) or with `pending-label`, `success-label` and `error-label` attributes. Decorative icons (`label=""`) stay silent.
-- **Styling:** `--ani-success-color` (the shared check; default the icon's color) and `--ani-error-color`, and `::part(status)` for the shared check. Reduced motion: the glyph swaps instantly and errors don't shake.
+- **Styling:** `--ani-success-color` colors every success check, the shared one and copy's, download's and upload's own (default: the accent color), and `--ani-error-color` the error. `::part(status)` targets the shared check. In Ink, the shared check gets the same shadow as the icon. Reduced motion: the glyph swaps instantly and errors don't shake.
+- **Download and upload** also have a `done` attribute: the finished look on its own, with no announcement. With the add-on, use `status` or `track()` instead; `success` sets `done` for you and announces it.
 - Other icons ignore `status`: a toggle's state is `active`.
 
 ### Server rendering (SSR) and no-JS fallback
@@ -249,6 +254,7 @@ There are two ways to customize the icons, from simplest to most specific: **CSS
 ### CSS custom properties (theme-wide or per instance)
 
 ```css
+/* Sample values; the defaults are in the table below */
 :root {
   --ani-size: 20px;
   --ani-color: currentColor;
@@ -292,7 +298,7 @@ Attributes take precedence over inherited variables. In React, the bundled typin
 
 ### Parts
 
-Every icon labels its pieces with the same three part names, so one stylesheet can theme the whole set:
+Every icon labels its pieces with the same three content parts (`shape`, `detail` and `accent`), plus `svg` and `wrapper` for the containers, so one stylesheet can theme the whole set. `accent` has two roles: the icon's accent mark, and flourishes that appear only during an animation.
 
 | Part | What it is | Examples |
 | --- | --- | --- |
@@ -331,7 +337,7 @@ The set comes in two styles that work like the faces of a typeface: every icon e
 | Style | Turn it on | Costs | What it changes |
 | --- | --- | --- | --- |
 | **Line** | nothing (the default) | nothing | Clean, even strokes |
-| **Ink** | `import 'ani-icons/themes/ink.css'`, then `class="ani-ink"` | a stylesheet, about 750 B gzipped; no JavaScript | Bold black ink, paper inside the outlines, a solid offset shadow and a slight hand-placed tilt. For high-contrast, graphic UI |
+| **Ink** | `import 'ani-icons/themes/ink.css'`, then `class="ani-ink"` | a stylesheet, about 1.8 KB gzipped; no JavaScript | Bold black ink, paper inside the outlines, a solid offset shadow and a slight hand-placed tilt. For high-contrast, graphic UI |
 
 "Style" is the one name for Line and Ink everywhere: in these docs, the `ani-line` / `ani-ink` classes and the export script's `--style` option. Only the stylesheet's path says `themes/`, an older name kept so imports don't break.
 
@@ -345,7 +351,7 @@ The set comes in two styles that work like the faces of a typeface: every icon e
 </nav>
 ```
 
-- **One style at a time.** The nearest `ani-line` or `ani-ink` class wins; styles never stack. Put one style class on an element.
+- **One style at a time.** The nearest `ani-line` or `ani-ink` class wins; styles never stack. Put one style class on an element. (`ani-ink-invert`, below, isn't a style: it's a modifier that goes alongside `ani-ink`.)
 - **The fill layer.** Icons with a closed main outline (the heart, the bell, the folder…: `fill: true` in `meta.json`) have a fill layer under it, the same in both styles: empty in Line, paper in Ink.
 - **Colors are the same in both styles.** `--ani-accent-color` colors the accent at rest and while on (unless `--ani-active-color` is set), and `--ani-active-color` colors the lines and the accent while an icon is on, whichever style it's in.
 - **Your rules always win.** Ink's selectors have zero specificity (`:where()`), and a `color` attribute or `--ani-color` still sets the line color.
@@ -393,10 +399,10 @@ The set comes in two styles that work like the faces of a typeface: every icon e
 | `<ani-upload>` | click | `<button>`, label "Upload", no pressed state | Arrow rises out of the tray while `active`; check when `done` ([docs](docs/icons/upload.md)) |
 | `<ani-share>` | click | `<button>`, label "Share", no pressed state | Links draw out and the nodes pop while `active` ([docs](docs/icons/share.md)) |
 | `<ani-undo>` | click | `<button>`, label "Undo", no pressed state | Swings back on hover/press; flips in RTL; `--ani-nudge` for use inside your own button ([docs](docs/icons/undo.md)) |
-| `<ani-pin>` | click | `<button aria-pressed>`, label "Pin" | Drops in, presses down and fills; `--ani-active-color` ([docs](docs/icons/pin.md)) |
+| `<ani-pin>` | click | `<button aria-pressed>`, label "Pin" | A pushpin (for the map pin, see `<ani-location>`): drops in, presses down and fills; `--ani-active-color` ([docs](docs/icons/pin.md)) |
 | `<ani-lock>` | click | `<button aria-pressed>`, label "Lock" | Shackle drops shut with a bounce; lifts when unlocked ([docs](docs/icons/lock.md)) |
 | `<ani-filter>` | click | `<button aria-pressed>`, label "Filter" | Funnel fills with a small squeeze ([docs](docs/icons/filter.md)) |
-| `<ani-theme>` | click | `<button aria-pressed>`, label "Dark theme" | Sun turns away as a moon turns in; `active` = dark ([docs](docs/icons/theme.md)) |
+| `<ani-theme>` | click | `<button aria-pressed>`, label "Dark theme" | A light/dark switch, not a style picker: sun turns away as a moon turns in; `active` = dark ([docs](docs/icons/theme.md)) |
 | `<ani-star>` | click | `<button aria-pressed>`, label "Favorite" | Fills, twirls one point round and pops ([docs](docs/icons/star.md)) |
 | `<ani-plus>` | click | `<button aria-expanded>`, label "Add" | + spins 135° into × ([docs](docs/icons/plus.md)) |
 | `<ani-volume>` | click | `<button aria-pressed>`, label "Mute" | Waves retract and an × draws in when muted ([docs](docs/icons/volume.md)) |
@@ -409,7 +415,7 @@ The set comes in two styles that work like the faces of a typeface: every icon e
 | `<ani-more>` | click | `<button aria-expanded>`, label "More options" | ⋯ turns to ⋮ as the dots pop ([docs](docs/icons/more.md)) |
 | `<ani-mic>` | click | `<button aria-pressed>`, label "Mute microphone" | A slash draws through when muted ([docs](docs/icons/mic.md)) |
 | `<ani-folder>` | click | `<button aria-expanded>`, label "Folder" | Front panel tips forward and fills when open ([docs](docs/icons/folder.md)) |
-| `<ani-thumbs>` | click | `<button aria-pressed>`, label "Helpful" | Tilts up with a bounce and fills ([docs](docs/icons/thumbs.md)) |
+| `<ani-thumbs>` | click | `<button aria-pressed>`, label "Helpful" | A thumbs-up: tilts up with a bounce and fills ([docs](docs/icons/thumbs.md)) |
 | `<ani-code>` | click | `<button aria-pressed>`, label "Show code" | Brackets spread and the slash redraws ([docs](docs/icons/code.md)) |
 | `<ani-comment>` | click | `<button>`, label "Comment", no pressed state | Dots bounce like a typing indicator while `active` ([docs](docs/icons/comment.md)) |
 | `<ani-link>` | click | `<button>`, label "Copy link", no pressed state | Halves pull apart and snap together while `active` ([docs](docs/icons/link.md)) |
@@ -417,19 +423,19 @@ The set comes in two styles that work like the faces of a typeface: every icon e
 | `<ani-close>` | click | `<button>`, label "Close", no pressed state | × turns a quarter turn on hover, pinches on press ([docs](docs/icons/close.md)) |
 | `<ani-info>` | click | `<button aria-expanded>`, label "More info" | The "i" hops and the circle tints when open ([docs](docs/icons/info.md)) |
 | `<ani-sort>` | click | `<button aria-pressed>`, label "Descending" | Bars swap lengths and the arrow dips; `active` = descending ([docs](docs/icons/sort.md)) |
-| `<ani-location>` | click | `<button>`, label "Use my location", no pressed state | Pin bounces with a pulse ring while `active` ([docs](docs/icons/location.md)) |
+| `<ani-location>` | click | `<button>`, label "Use my location", no pressed state | A map pin: bounces with a pulse ring while `active` ([docs](docs/icons/location.md)) |
 | `<ani-calendar>` | click | `<button aria-expanded>`, label "Choose date" | Rings hop and a picked day pops in when open ([docs](docs/icons/calendar.md)) |
 | `<ani-camera>` | click | `<button>`, label "Take photo", no pressed state | Lens zooms on hover; the shutter snaps on press ([docs](docs/icons/camera.md)) |
 | `<ani-mail>` | click | `<button>`, label "Email", no pressed state | Flap flips open on hover; `--ani-nudge` for use inside links ([docs](docs/icons/mail.md)) |
 | `<ani-sidebar>` | click | `<button aria-expanded>`, label "Sidebar" | Divider slides out and the panel tints; mirrors in RTL ([docs](docs/icons/sidebar.md)) |
 | `<ani-flag>` | click | `<button aria-pressed>`, label "Flag" | Waves and fills when flagged ([docs](docs/icons/flag.md)) |
-| `<ani-repeat>` | click | `<button aria-pressed>`, label "Repeat" | Arrows turn half a turn; color shows the state ([docs](docs/icons/repeat.md)) |
+| `<ani-repeat>` | click | `<button aria-pressed>`, label "Repeat" | Arrows turn half a turn; a center dot shows it's on ([docs](docs/icons/repeat.md)) |
 | `<ani-wifi>` | manual | `role="img"`, label "Wi-Fi" | Arcs light up inside out while `active` (connecting) ([docs](docs/icons/wifi.md)) |
-| `<ani-sparkle>` | click | `<button>`, label "Generate", no pressed state | Twinkles while `active` (generating) ([docs](docs/icons/sparkle.md)) |
+| `<ani-sparkle>` | click | `<button>`, label "Generate", no pressed state | A four-point sparkle: twinkles while `active` (generating) ([docs](docs/icons/sparkle.md)) |
 | `<ani-home>` | click | `<button>`, label "Home", no pressed state | Door swings open on hover; `--ani-nudge` for nav links ([docs](docs/icons/home.md)) |
 | `<ani-globe>` | click | `<button aria-expanded>`, label "Language" | Meridian sweeps round when opened ([docs](docs/icons/globe.md)) |
 | `<ani-clock>` | manual | `role="img"`, label "Scheduled" | Minute hand sweeps while `active` (waiting) ([docs](docs/icons/clock.md)) |
-| `<ani-skip>` | click | `<button>`, label "Next", no pressed state | Triangle nudges toward the bar on hover ([docs](docs/icons/skip.md)) |
+| `<ani-skip>` | click | `<button>`, label "Next", no pressed state | Skip to next (triangle and bar): the triangle nudges toward the bar on hover ([docs](docs/icons/skip.md)) |
 | `<ani-shield>` | click | `<button aria-pressed>`, label "Protection" | Check draws in and the shield pulses when on ([docs](docs/icons/shield.md)) |
 | `<ani-rocket>` | click | `<button>`, label "Deploy", no pressed state | A flame lights and flickers and it shakes while `active` (deploying) ([docs](docs/icons/rocket.md)) |
 
@@ -591,9 +597,12 @@ Angular doesn't type-check property bindings on custom elements, so values like 
 **For fully typed bindings, use the companion package [`ani-icons-angular`](angular/README.md).** Its standalone directives declare real inputs and outputs on the `<ani-*>` tags, so `strictTemplates` checks every binding and `[(active)]` two-way binding works. It also removes the need for `CUSTOM_ELEMENTS_SCHEMA`. It supports Angular 17.3 and newer, in standalone components or NgModules:
 
 ```ts
+import { Component, signal } from '@angular/core';
 import { ANI_ICONS } from 'ani-icons-angular';
+import 'ani-icons/menu'; // the directives type the tags; importing the icon registers it
 
 @Component({
+  selector: 'app-nav',
   standalone: true, // the default from Angular 19; required on 17.3 and 18
   imports: [ANI_ICONS],
   template: `<ani-menu [(active)]="open"></ani-menu>`,
@@ -602,6 +611,8 @@ export class NavComponent {
   open = signal(false);
 }
 ```
+
+**Which event name?** With the directives, listen with `(aniToggle)`: it's the directive's typed output. Without them (the `CUSTOM_ELEMENTS_SCHEMA` example above), listen to the DOM event itself, `(ani-toggle)`. Both fire for the same click; use one, not both.
 
 ## Troubleshooting
 

@@ -22,7 +22,8 @@ export class AniPin extends AnimatedIcon {
 .b{fill:transparent;transition:fill calc(.2s / var(--_speed))}
 /* Pivot on the needle's tip, where the pin meets the board */
 .p{transform-origin:12px 20.25px}
-:host([active]) .b{fill:var(--_a)}
+/* Pinned: filled with the line color, like the other icons that fill when on (heart, star, bookmark…) */
+:host([active]) .b{fill:currentColor}
 /* Pinning: comes in tilted and raised, presses down past rest, settles */
 :host([active]) .p{animation:ani-push calc(.45s / var(--_speed)) cubic-bezier(.3,1.4,.5,1)}
 @keyframes ani-push{from{transform:translateY(-3px) rotate(-25deg)}55%{transform:translateY(1px) scaleY(.92)}}

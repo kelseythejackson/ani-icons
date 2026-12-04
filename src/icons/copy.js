@@ -22,11 +22,12 @@ export class AniCopy extends AnimatedIcon {
     '<rect class="F" part="accent" x="11.5" y="11.5" width="6.25" height="6.25" rx="1"/></g>' +
     '<path class="k A D" part="accent" d="M6 12.5l4 4 8-9" pathLength="100"/>';
 
+  // The check is a success check: it takes --ani-success-color, else the accent (like ani-icons/status's)
   static styles = `
 /* Going back to "copy": check undraws at once, sheets return after a beat */
 .s{transform-origin:center;transform-box:fill-box;transition:calc(.2s / var(--_speed)) calc(.1s / var(--_speed))}
 /* Hidden at rest by the base .D dash */
-.k{transition:stroke-dashoffset calc(.2s / var(--_speed))}
+.k{stroke:var(--ani-success-color,var(--_a));transition:stroke-dashoffset calc(.2s / var(--_speed))}
 /* Copied: sheets shrink away, then the check draws in */
 :host([active]) .s{opacity:0;transform:scale(.6);transition-delay:0s}
 :host([active]) .k{stroke-dashoffset:0;transition:stroke-dashoffset calc(.25s / var(--_speed)) calc(.12s / var(--_speed))}

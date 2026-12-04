@@ -31,7 +31,7 @@ define('ani-leaf', AniLeaf);
 
 Checklist for a new icon:
 1. Add `src/icons/<name>.js` and export it from `src/index.js`.
-2. Add a `./<name>` entry to `package.json#exports`; the class and tag to `types/index.d.ts`; the tag to `types/react.d.ts`, `types/vue.d.ts` and `types/svelte.d.ts`; and the tag to the Angular directive's selector in `angular/src/lib/icons.ts`.
+2. Add a `./<name>` entry to `package.json#exports` (types: `./types/icons/<name>.d.ts`, a copy of any other icon's with the name changed); the class and tag to `types/index.d.ts`; the tag to `types/react.d.ts`, `types/vue.d.ts` and `types/svelte.d.ts`; and the tag to the Angular directive's selector in `angular/src/lib/icons.ts`.
 3. Add it to `meta.json` (kind, category, keywords).
 4. Copy `docs/ICON_TEMPLATE.md` to `docs/icons/<name>.md` and add a row to the Icons table in [README.md](README.md#icons).
 5. Add it to the icon lists in `themes/ink.css` (both `:where(…)` lists of every icon, and a tilt). If its main outline is closed, give it a fill layer: a copy of that shape with class `L` (plus the shape's own classes, so it moves with it, but no `part`), first in the shape's group; then set `"fill": true` in `meta.json`.
@@ -49,7 +49,7 @@ Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, ke
 npm install
 npm run dev      # serves the repo: http://localhost:5190/demo/ (playground) and /demo/review.html (review sheet)
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
-npm run size     # fails if the shared base exceeds 1900 B or any icon's own code exceeds 640 B (copy: 870 B), gzip
+npm run size     # fails if the shared base exceeds 1960 B or any icon's own code exceeds 660 B (copy: 910 B), gzip
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)

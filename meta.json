@@ -50,7 +50,7 @@
     { "name": "share", "tag": "ani-share", "kind": "action", "category": "Social", "fill": true, "keywords": ["send", "link", "social", "network", "export", "invite", "forward"] },
     { "name": "shield", "tag": "ani-shield", "kind": "toggle", "category": "Security", "fill": true, "keywords": ["security", "protected", "two-factor", "2fa", "safe", "verified", "privacy"] },
     { "name": "sidebar", "tag": "ani-sidebar", "kind": "toggle", "category": "Navigation", "fill": true, "keywords": ["panel", "drawer", "layout", "collapse", "expand", "navigation", "split view"] },
-    { "name": "skip", "tag": "ani-skip", "kind": "action", "category": "Media", "fill": true, "keywords": ["next", "next track", "forward", "skip ahead", "previous", "player"] },
+    { "name": "skip", "tag": "ani-skip", "kind": "action", "category": "Media", "fill": true, "keywords": ["next", "next track", "forward", "skip ahead", "player"] },
     { "name": "sort", "tag": "ani-sort", "kind": "toggle", "category": "Data", "keywords": ["order", "ascending", "descending", "sort by", "table", "column", "arrange"] },
     { "name": "sparkle", "tag": "ani-sparkle", "kind": "action", "category": "Actions", "keywords": ["ai", "generate", "magic", "assistant", "suggest", "stars", "auto"] },
     { "name": "spinner", "tag": "ani-spinner", "kind": "indicator", "category": "Feedback", "keywords": ["loading", "loader", "busy", "pending", "wait", "indeterminate"] },

@@ -56,6 +56,13 @@
   // rendered as an image (the PNG/GIF/video exports): dots must be filled circles
   check('no dot drawn as a tiny stroked circle (r < 1)', () => { const bad = names.filter((n) => /<circle[^>]* r="0?\.\d+"/.test(customElements.get('ani-' + n).svg)); return { ok: !bad.length, got: bad.join(', ') || 'none' }; });
   check(`custom elements: all ${names.length} defined`, () => { const got = names.filter((n) => customElements.get('ani-' + n)).length; return { ok: got === names.length, got }; });
+  check('motion and target are reflected properties', () => {
+    const el = document.createElement('ani-heart');
+    el.motion = 'reduce'; el.target = '.card';
+    const set = el.getAttribute('motion') + ' ' + el.getAttribute('target');
+    el.motion = null;
+    return { ok: set === 'reduce .card' && !el.hasAttribute('motion') && el.target === '.card', got: `${set}, motion after null: ${el.getAttribute('motion')}` };
+  });
   check('constructable stylesheets adopted', () => { const got = document.querySelector('#rest ani-heart').shadowRoot.adoptedStyleSheets.length; return { ok: got === 1, got }; });
 
   // Inline --ani-* variables set by hand survive the icon's own updates. Attributes still win, and

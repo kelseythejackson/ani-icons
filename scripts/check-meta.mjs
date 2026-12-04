@@ -3,7 +3,8 @@
 // contract that keeps Line and Ink interchangeable (like the faces of a font):
 //  - fill: true exactly where the icon's drawing has a fill layer (.L)
 //  - themes/ink.css covers every icon
-// And that the README's CDN snippet pins the version in package.json.
+// And that the README's CDN snippet pins the version in package.json, and that each icon's
+// subpath has its own type file (types/icons/<name>.d.ts) exporting only its class.
 import { readFileSync, readdirSync } from 'node:fs';
 
 const KINDS = new Set(['toggle', 'action', 'indicator']);
@@ -31,6 +32,21 @@ for (const i of meta.icons) {
   if (!!i.fill !== layered) problems.push(`${i.name}: fill is ${!!i.fill} but the drawing ${layered ? 'has' : 'has no'} fill layer (.L)`);
   if (!new RegExp(`\\b${i.tag}\\b`).test(ink)) problems.push(`${i.name}: missing from themes/ink.css`);
 }
+
+const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+for (const { name } of meta.icons) {
+  const cls = `Ani${name[0].toUpperCase()}${name.slice(1)}`;
+  const file = `types/icons/${name}.d.ts`;
+  if (pkg.exports[`./${name}`]?.types !== `./${file}`) problems.push(`package.json: exports["./${name}"].types should be "./${file}"`);
+  let dts = '';
+  try { dts = readFileSync(file, 'utf8'); } catch { problems.push(`${file} is missing`); continue; }
+  if (!dts.includes(`export { ${cls} } from '../index.js'`)) problems.push(`${file}: should export only ${cls} from '../index.js'`);
+}
+
+// ani-icons/status: the icons typed with status/track() are exactly the ones the add-on drives
+const statusRuntime = [...readFileSync('src/status.js', 'utf8').matchAll(/^  'ANI-([A-Z]+)': \{/gm)].map((m) => m[1].toLowerCase()).sort();
+const statusTyped = [...readFileSync('types/status.d.ts', 'utf8').matchAll(/interface Ani(\w+) extends AniStatusMembers/g)].map((m) => m[1].toLowerCase()).sort();
+if (statusRuntime.join() !== statusTyped.join()) problems.push(`types/status.d.ts types status/track() on [${statusTyped}], but src/status.js drives [${statusRuntime}]`);
 
 // The CDN snippet is copied as-is, so a stale pin would load an older release than the README describes
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

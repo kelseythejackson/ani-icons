@@ -12,6 +12,7 @@
  */
 import { Directive, ElementRef, booleanAttribute, inject, input, model, output } from '@angular/core';
 import type { AniToggleEvent, AniTrigger } from 'ani-icons';
+import type { AniStatus } from 'ani-icons/status';
 
 /** Number (px) or any CSS length. */
 export type AniIconSize = number | string;
@@ -206,6 +207,33 @@ export class AniSpinnerDirective extends AniIconBase {
 }
 
 /**
+ * The async states from ani-icons/status, on the 13 action icons that have them. It sits alongside
+ * each icon's own directive (Angular applies both), so it only adds these inputs. Import
+ * 'ani-icons/status' once for them to take effect.
+ *
+ *   <ani-send [status]="sending() ? 'pending' : null" successLabel="Message sent"></ani-send>
+ */
+@Directive({
+  selector: 'ani-cart, ani-comment, ani-copy, ani-download, ani-link, ani-location, ani-refresh, ani-rocket, ani-send, ani-share, ani-sparkle, ani-trash, ani-upload',
+  host: {
+    '[attr.status]': 'status()',
+    '[attr.pending-label]': 'pendingLabel()',
+    '[attr.success-label]': 'successLabel()',
+    '[attr.error-label]': 'errorLabel()',
+  },
+})
+export class AniStatusDirective {
+  /** 'pending' | 'success' | 'error', or null for rest. */
+  readonly status = input<AniStatus | null>(null);
+  /** Announcement while pending (default per icon, e.g. "Sending…"). */
+  readonly pendingLabel = input<string | null>(null);
+  /** Announcement on success (default per icon, e.g. "Sent"). */
+  readonly successLabel = input<string | null>(null);
+  /** Announcement on error (default per icon, e.g. "Couldn't send"). */
+  readonly errorLabel = input<string | null>(null);
+}
+
+/**
  * Everything, for a standalone component's or an NgModule's `imports` array.
  *
  * Typed as an explicit *mutable tuple* on purpose:
@@ -221,6 +249,7 @@ export const ANI_ICONS: [
   typeof AniProgressDirective,
   typeof AniDownloadDirective,
   typeof AniSpinnerDirective,
+  typeof AniStatusDirective,
 ] = [
   AniToggleIconDirective,
   AniPlayDirective,
@@ -229,4 +258,5 @@ export const ANI_ICONS: [
   AniProgressDirective,
   AniDownloadDirective,
   AniSpinnerDirective,
+  AniStatusDirective,
 ];

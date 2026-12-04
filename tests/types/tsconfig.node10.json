@@ -1,5 +1,13 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "module": "commonjs", "moduleResolution": "node10", "ignoreDeprecations": "6.0", "jsx": "preserve" },
-  "files": ["node10.ts"]
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "ignoreDeprecations": "6.0",
+    "jsx": "preserve"
+  },
+  "files": [
+    "node10.ts",
+    "subpaths.ts"
+  ]
 }

@@ -193,8 +193,7 @@ import 'ani-icons/status';
   selector: 'app-download',
   standalone: true, // the default from Angular 19
   imports: [ANI_ICONS],
-  // status isn't a directive input yet, so bind the attribute; null removes it
-  template: \`<ani-download [attr.status]="busy() ? 'pending' : null"></ani-download>\`,
+  template: \`<ani-download [status]="busy() ? 'pending' : null"></ani-download>\`,
 })
 export class DownloadComponent {
   busy = input(false);

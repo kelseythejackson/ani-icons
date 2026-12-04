@@ -48,6 +48,12 @@ for (const { name, kind } of meta.icons) {
   if (hasStatus(name)) all.push({ id: `play-${name}-status`, tabs: snippets([{ tag, attrs: [['status', 'pending']] }], [...imp, 'ani-icons/status']) });
 }
 
+// The README's own Angular examples (### Angular), compiled with the site's Angular snippets
+const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+const ngSection = readme.slice(readme.indexOf('\n### Angular\n'), readme.indexOf('\n## ', readme.indexOf('\n### Angular\n')));
+const readmeNg = [...ngSection.matchAll(/```ts\n([\s\S]*?)```/g)].map((m) => m[1]).filter((c) => c.includes('@Component'));
+if (!readmeNg.length) throw new Error('README.md: no Angular @Component examples found under ### Angular');
+
 // ---- Write one file per snippet and framework ----
 for (const dir of [gen, ngDir]) rmSync(dir, { recursive: true, force: true });
 const ext = { react: 'jsx', vue: 'vue', svelte: 'svelte' };
@@ -62,6 +68,7 @@ for (const { id, tabs } of all) {
     files++;
   }
 }
+readmeNg.forEach((code, i) => { writeFileSync(new URL(`readme-${i + 1}.ts`, ngDir), code); files++; });
 // Angular: compile from inside angular/, where @angular/* and ani-icons are installed
 writeFileSync(new URL('tsconfig.json', ngDir), JSON.stringify({
   compilerOptions: {

@@ -35,6 +35,10 @@ export declare class AnimatedIcon extends HTMLElement {
   color: string | null;
   /** Speed multiplier as a string, e.g. "2" = twice as fast. */
   speed: string | null;
+  /** Overrides the OS reduced-motion setting for this instance. `null` follows the OS. */
+  motion: 'reduce' | 'full' | null;
+  /** With trigger "hover": a CSS selector; the closest matching ancestor drives the hover. */
+  target: string | null;
   /** Flip `active` (no-op when disabled). Returns the new state. */
   toggle(force?: boolean): boolean;
 }

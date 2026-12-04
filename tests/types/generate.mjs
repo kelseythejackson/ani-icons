@@ -23,11 +23,16 @@ import type {} from 'ani-icons/status';
 import type {} from 'ani-icons/playback';
 ${names.map((n) => `const ${n}: ${Cls(n)} = document.createElement('ani-${n}');`).join('\n')}
 heart.active = true; heart.toggle(); heart.label = 'Like';
+heart.motion = 'reduce'; heart.motion = null; heart.target = '.card';
+// @ts-expect-error not a motion value
+heart.motion = 'slow';
 heart.addEventListener('ani-toggle', (e) => { const on: boolean = e.detail.active; void on; });
 const ev: AniToggleEvent = new CustomEvent('ani-toggle', { detail: { active: true } });
 progress.value = 50;
-// ani-icons/status and ani-icons/playback augment every icon
+// ani-icons/status adds status and track() to the action icons only; playback augments every icon
 send.status = 'pending';
+// @ts-expect-error heart isn't an action icon: track() would do nothing
+void heart.track(fetch('/'));
 void send.track(fetch('/'), { success: 'Sent', reset: false });
 void heart.play();
 // @ts-expect-error not a status
