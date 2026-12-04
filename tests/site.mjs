@@ -29,6 +29,7 @@ async function pages(dir = DIST) {
     if (d.isDirectory()) out.push(...(await pages(join(dir, d.name))));
     else if (d.name === 'index.html')
       out.push('/' + relative(DIST, dir).split(sep).join('/') + (dir === DIST ? '' : '/'));
+    else if (d.name === '404.html' && dir === DIST) out.push('/404.html'); // GitHub Pages' not-found page
   }
   return out.map((p) => p.replace(/^\/\//, '/'));
 }

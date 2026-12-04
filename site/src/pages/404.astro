@@ -1,0 +1,49 @@
+---
+// Not found. GitHub Pages serves this for any missing URL (as 404.html); links use the site's base path.
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+---
+
+<Base title="Page not found · ani-icons" description="This page doesn't exist.">
+  <main id="main" class="missing">
+    <ani-search size="72" trigger="manual" label=""></ani-search>
+    <h1>That page isn't here.</h1>
+    <p>The link may be old, or the address mistyped. Every icon and every docs page starts from one of these:</p>
+    <div class="missing__actions">
+      <a class="btn btn--primary" href={href('icons/')}>
+        Browse the icons
+      </a>
+      <a class="btn" href={href('docs/')}>
+        Read the docs
+      </a>
+      <a class="btn" href={href()}>
+        Home
+      </a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: clamp(64px, 10vw, 128px) var(--gutter);
+  }
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: -0.03em;
+  }
+  p {
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .missing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+</style>
