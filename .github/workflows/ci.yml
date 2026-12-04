@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Formatting
+        run: npm run format:check
       - run: npm run build
       - name: Size budgets
         run: npm run size
