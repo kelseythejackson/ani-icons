@@ -44,10 +44,10 @@ Importing an icon module registers its tag (a deliberate side effect, declared i
 Each icon is a standard ES module whose shared code loads through relative imports, so it works straight from a CDN. Pin the version you tested with:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/ani-icons@0.2.0/dist/icons/heart.js"></script>
-<!-- or every icon: .../ani-icons@0.2.0/dist/index.js -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/ani-icons@0.1.0/dist/icons/heart.js"></script>
+<!-- or every icon: .../ani-icons@0.1.0/dist/index.js -->
 <!-- optional Ink style: -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ani-icons@0.2.0/themes/ink.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ani-icons@0.1.0/themes/ink.css">
 
 <ani-heart label="Like post"></ani-heart>
 ```

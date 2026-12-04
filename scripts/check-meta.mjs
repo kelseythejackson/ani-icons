@@ -77,6 +77,13 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 for (const [, v] of readFileSync('README.md', 'utf8').matchAll(/ani-icons@([\w.-]+)/g)) {
   if (v !== version) problems.push(`README.md: CDN snippet pins ani-icons@${v}, but package.json is ${version}`);
 }
+// The release being prepared is the changelog's newest entry, and the Angular wrapper accepts it
+const top = /^## \[([^\]]+)\]/m.exec(readFileSync('CHANGELOG.md', 'utf8'))?.[1];
+if (top !== version) problems.push(`CHANGELOG.md: newest entry is ${top}, but package.json is ${version}`);
+const peer = JSON.parse(readFileSync('angular/package.json', 'utf8')).peerDependencies?.['ani-icons'] ?? '';
+const [major, minor] = version.split('.');
+if (!peer.split('||').some((r) => r.trim() === `^${major}.${minor}.0`))
+  problems.push(`angular/package.json: peer range "${peer}" doesn't include ani-icons ^${major}.${minor}.0`);
 
 if (problems.length) {
   console.error(`✗ meta.json:\n  - ${problems.join('\n  - ')}`);

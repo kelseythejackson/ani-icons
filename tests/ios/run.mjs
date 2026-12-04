@@ -2,7 +2,7 @@
 // icon. macOS with Xcode only, so it isn't part of CI: run it by hand before a release.
 //
 //   npm run check:ios                              all icons, both renderers, iPhone 17 Pro
-//   npm run check:ios -- --device "iPhone 16e" --limit 1.5
+//   npm run check:ios -- --device "iPhone 16e" --limit 1.5 --ink-limit 2.5
 //
 // Steps:
 //   1. Export (headless Chrome, the package's own ani-icons/export): every icon's Lottie file at
@@ -13,7 +13,7 @@
 //      devices, and Main Thread), taking a screenshot each time.
 //   3. Compare each cell with its reference: a pixel differs when its darkness on white differs
 //      by more than 64 (the rule tests/lottie.html uses). Fails if any file's worst frame differs
-//      on more than --limit % of painted pixels (default 1).
+//      on more than --limit % of painted pixels (default 1; Ink files --ink-limit, default 2).
 //
 // Needs: npm run build first; Xcode (xcode-select pointing at Xcode.app, not the Command Line
 // Tools); an installed Google Chrome or Playwright Chromium. Output goes to tests/ios/out/.
@@ -35,6 +35,12 @@ for (let i = 2; i < process.argv.length; i++) {
 }
 const DEVICE = args.device ?? 'iPhone 17 Pro';
 const LIMIT = +(args.limit ?? 1);
+// Ink files get more room: the offset-copy shadow doubles the edge length, and lottie-ios anti-aliases
+// edges a touch heavier than Chromium (bell-ink: same centroid and shape, 0.7% more ink, 1.07% of pixels
+// off). A real error is far above it: the same file shifted 1 px differs on ~9%. tests/lottie.html
+// allows Skottie 2.5% for the same shadow.
+const INK_LIMIT = +(args['ink-limit'] ?? 2);
+const limitFor = (file) => (file.endsWith('-ink') ? INK_LIMIT : LIMIT);
 const INK = ['bell', 'heart', 'wifi', 'attach']; // the Ink theme's shadow is drawn as an offset copy: check a few
 const CELL = 56,
   SCALE = 3,
@@ -236,7 +242,7 @@ try {
   );
   await writeFile(
     join(OUT, 'result.json'),
-    JSON.stringify({ device: device.name, lottie, limit: LIMIT, result }, null, 1),
+    JSON.stringify({ device: device.name, lottie, limit: LIMIT, inkLimit: INK_LIMIT, result }, null, 1),
   );
 
   const byFile = {};
@@ -246,14 +252,15 @@ try {
     .sort((a, b) => b.max - a.max);
   const fmt = (r) =>
     ENGINES.map((k) => `${k} ${r.e[k].pct.toFixed(2).padStart(5)}% (frame ${r.e[k].frame})`).join('   ');
-  for (const r of rows.slice(0, 8)) console.log(`  ${r.max > LIMIT ? '✗' : '✓'} ${r.file.padEnd(12)} ${fmt(r)}`);
-  const over = rows.filter((r) => r.max > LIMIT);
+  for (const r of rows.slice(0, 8))
+    console.log(`  ${r.max > limitFor(r.file) ? '✗' : '✓'} ${r.file.padEnd(12)} ${fmt(r)}`);
+  const over = rows.filter((r) => r.max > limitFor(r.file));
   for (const r of over.slice(8)) console.log(`  ✗ ${r.file.padEnd(12)} ${fmt(r)}`);
   failed = over.length > 0;
   console.log(
     failed
-      ? `\n${over.length} of ${rows.length} files differ on more than ${LIMIT}% of painted pixels. Screenshots: tests/ios/out/shots/`
-      : `\nAll ${rows.length} files within ${LIMIT}% in both renderers (lottie-ios ${lottie}, ${device.name}).`,
+      ? `\n${over.length} of ${rows.length} files differ on more than ${LIMIT}% of painted pixels (Ink: ${INK_LIMIT}%). Screenshots: tests/ios/out/shots/`
+      : `\nAll ${rows.length} files within ${LIMIT}% (Ink: ${INK_LIMIT}%) in both renderers (lottie-ios ${lottie}, ${device.name}).`,
   );
 } catch (e) {
   failed = true;
