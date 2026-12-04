@@ -82,6 +82,8 @@
   --r-md: 24px;
   --r-sm: 14px;
   --gutter: clamp(16px, 6vw, 120px);
+  /* Desktop nav and footer: 24px from the window edge until the 90rem page is wider than that, then 0 */
+  --bar-gutter: clamp(0px, 24px - (100vw - 90rem) / 2, 24px);
 
   /* Library defaults for the whole site. --ani-active-color is left at the library
      default (the icon's color); pages opt into a "liked" color where that's the point. */
@@ -113,7 +115,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  margin: 0;
+  max-width: 90rem;
+  margin: 0 auto;
   font: 400 17px/1.6 var(--font);
   color: var(--navy);
   background: var(--bg);

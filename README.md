@@ -2,23 +2,6 @@
 
 Tiny, accessible, animated SVG icons as **Web Components**. They work in plain HTML, React, Vue, Svelte, and Angular, with zero runtime dependencies. A shared base (**2.0 KB gzipped**) is downloaded once, then each icon adds **at most 657 B**. The one exception is `<ani-copy>` (902 B), which carries extra behavior: an auto-revert timer and its own screen-reader announcement. All sixty icons together come to about 13.0 KB.
 
-<!-- docs-tabs: intro -->
-```html
-<script type="module">import 'ani-icons/heart';</script>
-<ani-heart size="32" color="crimson"></ani-heart>
-```
-
-## Why this stack
-
-| Choice | Why | Tradeoff |
-| --- | --- | --- |
-| **Inline SVG + CSS animations** | GPU-friendly transforms and opacity, no animation runtime, themeable with `currentColor` and CSS variables, honors `prefers-reduced-motion` in pure CSS | Complex timelines (sequencing, physics) are harder than in GSAP or Framer Motion |
-| **Web Components (Shadow DOM)** | One implementation for every framework; styles can't leak in or out | React 18 passes non-string props as attributes (React 19 is fine). Server rendering needs `ani-icons/ssr` (declarative shadow DOM); without it, icons appear only once JS runs |
-| **Constructable stylesheets** | One parsed stylesheet per icon type, shared by every instance | Evergreen browsers only (by design) |
-| Not Lottie (on the web) | ~60 KB player, JSON from After Effects, hard to recolor or theme | For native apps, `toLottie()` exports each icon as Lottie (see [Lottie](#lottie-for-native-apps)) |
-
-Target: the last 2 versions of Chrome, Edge, Firefox, and Safari.
-
 ## Install and import
 
 ```sh
@@ -38,6 +21,12 @@ import { AniHeart } from 'ani-icons';
 ```
 
 Importing an icon module registers its tag (a deliberate side effect, declared in `package.json#sideEffects`).
+
+<!-- docs-tabs: intro -->
+```html
+<script type="module">import 'ani-icons/heart';</script>
+<ani-heart size="32" color="crimson"></ani-heart>
+```
 
 ### From a CDN (no build step)
 
@@ -60,6 +49,17 @@ Each icon is a standard ES module whose shared code loads through relative impor
 import meta from 'ani-icons/meta.json' with { type: 'json' };
 const match = meta.icons.find((i) => i.keywords.includes('delete')); // → { name: 'trash', tag: 'ani-trash', … }
 ```
+
+## Why this stack
+
+| Choice | Why | Tradeoff |
+| --- | --- | --- |
+| **Inline SVG + CSS animations** | GPU-friendly transforms and opacity, no animation runtime, themeable with `currentColor` and CSS variables, honors `prefers-reduced-motion` in pure CSS | Complex timelines (sequencing, physics) are harder than in GSAP or Framer Motion |
+| **Web Components (Shadow DOM)** | One implementation for every framework; styles can't leak in or out | React 18 passes non-string props as attributes (React 19 is fine). Server rendering needs `ani-icons/ssr` (declarative shadow DOM); without it, icons appear only once JS runs |
+| **Constructable stylesheets** | One parsed stylesheet per icon type, shared by every instance | Evergreen browsers only (by design) |
+| Not Lottie (on the web) | ~60 KB player, JSON from After Effects, hard to recolor or theme | For native apps, `toLottie()` exports each icon as Lottie (see [Lottie](#lottie-for-native-apps)) |
+
+Target: the last 2 versions of Chrome, Edge, Firefox, and Safari.
 
 ## Shared API (all icons)
 

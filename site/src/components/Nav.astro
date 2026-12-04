@@ -111,7 +111,9 @@ const outside = [
     padding: 0 var(--gutter);
     background: var(--nav-bg);
     backdrop-filter: blur(14px);
+    /* The line runs the full window width while the page is capped at 90rem (outset paints, it doesn't scroll) */
     border-bottom: 1.5px solid var(--line);
+    border-image: linear-gradient(var(--line) 0 0) 0 0 1 / 0 0 1.5px / 0 100vw;
   }
   .logo {
     display: flex;
@@ -334,6 +336,9 @@ const outside = [
     }
   }
   @media (min-width: 1081px) {
+    .nav {
+      padding-inline: var(--bar-gutter); /* desktop: lines up with the 90rem page edges, small gutter when narrower */
+    }
     .menu-panel {
       display: none !important;
     }
