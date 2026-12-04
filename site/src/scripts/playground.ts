@@ -3,7 +3,7 @@
 import { toSVG, toPNG, toGIF, toAPNG, toWebP, toLottie } from 'ani-icons/export';
 import { snippets, type El } from '../lib/frameworks';
 import { highlight } from '../lib/highlight';
-type State = { label: string; attrs: Record<string, string | null> };
+import type { State } from '../data/icons';
 
 const root = document.querySelector<HTMLElement>('[data-playground]');
 if (root) init(root);

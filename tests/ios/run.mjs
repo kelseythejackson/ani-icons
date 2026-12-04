@@ -17,12 +17,12 @@
 //
 // Needs: npm run build first; Xcode (xcode-select pointing at Xcode.app, not the Command Line
 // Tools); an installed Google Chrome or Playwright Chromium. Output goes to tests/ios/out/.
-import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
+import { writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { extname, resolve, join } from 'node:path';
+import { resolve, join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { staticServer, listen } from '../../scripts/static-server.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const ROOT = resolve(HERE, '../..');
@@ -53,29 +53,11 @@ if (!xcode.includes('Xcode')) {
 }
 
 // ---- A static server for the repo, and a page with the built package ----
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const PAGE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/themes/ink.css">
 <style>body{margin:0;color:#1c2554;background:#fff}.ani-ink{color:#141414}</style><div id="stage"></div>
 <script type="module">import '/dist/index.js'; import * as ex from '/dist/export.js'; window.ex = ex; window.__ready = true;</script>`;
-const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (path == '/__page') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
-  const file = resolve(ROOT, '.' + path);
-  try {
-    if (!file.startsWith(ROOT)) throw new Error('outside root');
-    const body = await readFile(file);
-    res
-      .writeHead(200, {
-        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
-      })
-      .end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const server = staticServer(ROOT, { pages: { '/__page': PAGE } });
+const base = await listen(server);
 const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 const page = await browser.newPage();
 await page.goto(base + '/__page');

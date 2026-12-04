@@ -23,11 +23,11 @@ Node 22 or newer (`.nvmrc`); npm only, no other package manager or Python.
 ```bash
 nvm use            # or any Node >= 22
 npm ci
-npm run setup      # typings checkers (tests/types), Angular (angular/) and the test browsers
+npm run setup      # typings checkers (tests/types), Angular (angular/), the docs site (site/) and the test browsers
 npm run build
 ```
 
-`npm --prefix site ci` once before working on the docs site. Its optional build settings are in `site/.env.example`; the library reads no environment variables.
+The docs site's optional build settings are in `site/.env.example`; the library reads no environment variables.
 
 ## Commands
 
@@ -35,7 +35,7 @@ npm run build
 | --- | --- |
 | `npm run dev` | Serves the repo at http://localhost:5190/demo/ (playground) and `/demo/review.html` |
 | `npm run build` | `dist/`: minified ESM, one file per icon plus a shared chunk |
-| `npm run check` | lint, build, size budgets, metadata check: fast, run it after every change |
+| `npm run check` | lint, knip, build, size budgets, metadata check: fast, run it after every change |
 | `npm run format` | Prettier on the code (not Markdown, HTML, `themes/` or `meta.json`: see `.prettierignore`) |
 | `npm test` | Browser tests; subset: `npm test -- --engines chromium --pages core,status` |
 | `npm run typecheck` | React, Vue, Svelte, DOM and Angular typings, and the README's code examples |
@@ -47,9 +47,10 @@ npm run build
 - **Size budgets fail the build** (`scripts/size.mjs`). Don't raise one without a stated reason in the comment beside it. The README, demo and CONTRIBUTING quote measured sizes; when they drift, `npm run size` prints the exact wording to use.
 - **Public API:** tag names, attributes, JS properties, `--ani-*` custom properties, `::part()` names and `meta.json` fields. Changing one is a breaking change: log it in CHANGELOG.md under the unreleased version. `--_*` properties and class names inside the shadow DOM are private.
 - **Adding an icon:** follow every step of "Adding an icon" in CONTRIBUTING.md (exports, types, Angular selector, `meta.json`, docs page, Ink lists, site data, test lists).
-- **Lint and format:** ESLint errors fail CI; its complexity and nesting warnings mark code to split or test before it grows. Run `npm run format` before finishing. `==` is allowed on purpose in `src/` (bytes); don't convert it.
+- **Lint and format:** any ESLint error or warning fails `npm run lint`. Complexity limits are per file in `eslint.config.js`, capped at today's level: never raise one; lower it when you simplify that file. Run `npm run format` before finishing. `==` is allowed on purpose in `src/` (bytes); don't convert it.
 - **Icon CSS:** style shapes by class, never by element type. Durations are `calc(<base> / var(--_speed))`, and every motion has a `reduced()` alternative.
 - **Accessibility is the product:** interactive icons are real buttons with the right ARIA state; keep labels, live regions, focus and forced-colors support working.
+- **No dead code:** `npm run knip` fails on unused files, exports and dependencies. If something is used where knip can't see (an HTML page, a string), mark the export `/** @public <who uses it> */` or add a commented ignore in `knip.jsonc`.
 - **Facts live in one place.** If something must be written in two places, add a check that they match (see `check-meta.mjs` and `size.mjs`) instead of trusting both.
 - **Copy:** US spelling (color, center, gray). Don't invent proof (users, stars, benchmarks) or mention pricing.
 - **Never run `npm publish`.** Don't commit, push or create branches unless asked.

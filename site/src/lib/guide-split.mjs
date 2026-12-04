@@ -8,8 +8,8 @@ import { resolve } from 'node:path';
 
 // From the site's root (Astro's working directory), not import.meta.url: pages get bundled
 // into dist/.prerender, which would move the relative path.
-export const README = resolve(process.cwd(), '../README.md');
-export const ANGULAR_README = resolve(process.cwd(), '../angular/README.md');
+const README = resolve(process.cwd(), '../README.md');
+const ANGULAR_README = resolve(process.cwd(), '../angular/README.md');
 const repoFile = (rel) => resolve(process.cwd(), '..', rel);
 
 /** docs/*.md files that are part of a docs page (via `append` or `replace`) → that page's id. */
@@ -144,7 +144,7 @@ export const PAGES = [
 const ELSEWHERE = { icons: 'icons/', contributing: null };
 
 /** github-slugger's rules for the characters these headings use (checked against the rendered ids). */
-export const slugify = (text) =>
+const slugify = (text) =>
   text
     .toLowerCase()
     .trim()
@@ -223,7 +223,7 @@ function reshape(lines, shift) {
 }
 
 /** The README (and the Angular README) as one Markdown body per page. */
-export function splitPages() {
+function splitPages() {
   const md = readFileSync(README, 'utf8');
   const lines = md.split('\n');
   const map = anchorMap(md);
@@ -272,7 +272,7 @@ const EXAMPLE = /^<!-- docs-example: ([a-z-]+) -->$/;
 /** `<!-- docs-tabs: name -->` before a code block: the site shows it with framework tabs (data/snippets.ts) */
 const TABS = /^<!-- docs-tabs: ([a-z-]+) -->$/;
 const MARKER = /^<!-- docs-(?:example|tabs): [a-z-]+ -->$/;
-export function segmentsOf(body) {
+function segmentsOf(body) {
   const out = [];
   let chunk = [];
   const flush = () => {

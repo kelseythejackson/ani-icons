@@ -413,23 +413,25 @@
     "test": "node tests/run.mjs",
     "typecheck": "node tests/types/run.mjs",
     "check:ios": "node tests/ios/run.mjs",
-    "setup": "npm ci --prefix tests/types && npm ci --prefix angular && npm run test:setup",
+    "setup": "npm ci --prefix tests/types && npm ci --prefix angular && npm ci --prefix site && npm run test:setup",
     "test:setup": "playwright-core install chromium firefox webkit",
-    "check": "npm run lint && npm run build && npm run size && npm run check:meta",
+    "check": "npm run lint && npm run knip && npm run build && npm run size && npm run check:meta",
     "check:all": "npm run check && npm test && npm run typecheck",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "knip": "knip"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "canvaskit-wasm": "^0.42.0",
-    "esbuild": "0.24.2",
+    "esbuild": "0.28.2",
     "eslint": "^10.16.0",
     "gifenc": "^1.0.3",
     "globals": "^17.15.0",
+    "knip": "^6.51.0",
     "lottie-web": "^5.13.0",
-    "playwright-core": "^1.65.1",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2"
   }

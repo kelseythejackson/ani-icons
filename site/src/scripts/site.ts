@@ -199,7 +199,7 @@ if (menuBtn && menuPanel) {
 
 // ---- Copy buttons on every code block (the playground has its own) ----
 document.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
-  if (pre.closest('.copy-code, .cfw')) return; // CopyCode.astro and CodeTabs.astro bring their own buttons
+  if (pre.closest('.cfw')) return; // CodeTabs.astro brings its own button
   const wrap = document.createElement('div');
   wrap.className = 'code-wrap';
   pre.replaceWith(wrap);

@@ -120,7 +120,7 @@ const META: Record<string, Meta> = {
  *  - to: attributes to set (null removes); `style` sets inline CSS
  *  - loop: the motion repeats; the strip shows one cycle
  */
-export type Motion = {
+type Motion = {
   label: string;
   from?: Record<string, string>;
   to: Record<string, string | null>;

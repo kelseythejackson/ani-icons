@@ -12,7 +12,7 @@ export const FRAMEWORKS = [
   { id: 'svelte', label: 'Svelte', lang: 'svelte' },
   { id: 'angular', label: 'Angular', lang: 'angular-ts' },
 ] as const;
-export type FrameworkId = (typeof FRAMEWORKS)[number]['id'];
+type FrameworkId = (typeof FRAMEWORKS)[number]['id'];
 export type Tab = { fw: FrameworkId; lang: string; code: string };
 
 /** One icon element: its tag, attributes (true = a bare boolean attribute) and inline style. */
@@ -106,7 +106,10 @@ export function snippets(els: El[], imports: string[]): Tab[] {
   });
 }
 
-/** Parses the first <ani-*> element out of an HTML snippet (the icon docs' usage line). */
+/**
+ * Parses the first <ani-*> element out of an HTML snippet (the icon docs' usage line).
+ * @public tests/types/snippets.mjs uses it to compile every icon page's snippets
+ */
 export function parseEl(html: string): El | null {
   const m = html.match(/<(ani-[a-z]+)([^>]*)>/);
   if (!m) return null;

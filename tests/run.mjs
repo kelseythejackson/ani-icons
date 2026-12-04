@@ -7,10 +7,10 @@
 //
 // Needs `npm run build` first. Browsers: `npx playwright-core install chromium firefox webkit`
 // (CI does this); locally an installed Google Chrome is used if Playwright's Chromium isn't.
-import { createServer } from 'node:http';
-import { readFile, readdir } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { readdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright-core';
+import { staticServer, listen } from '../scripts/static-server.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const args = Object.fromEntries(
@@ -31,33 +31,8 @@ const PAGES = (
 const ENGINES = (args.engines ?? 'chromium,firefox,webkit').split(',');
 const TIMEOUT = 300_000;
 
-const TYPES = {
-  '.js': 'text/javascript',
-  '.mjs': 'text/javascript',
-  '.css': 'text/css',
-  '.html': 'text/html',
-  '.json': 'application/json',
-  '.wasm': 'application/wasm',
-  '.svg': 'image/svg+xml',
-};
-const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  try {
-    const file = resolve(ROOT, '.' + path);
-    if (!file.startsWith(ROOT)) throw new Error('outside root');
-    const body = await readFile(file);
-    res
-      .writeHead(200, {
-        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
-      })
-      .end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const server = staticServer(ROOT);
+const base = await listen(server);
 
 const launchers = {
   chromium: async () => {

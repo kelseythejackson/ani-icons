@@ -49,14 +49,15 @@ Node 22 or newer (`.nvmrc`). Agents: see [AGENTS.md](AGENTS.md).
 
 ```bash
 npm ci
-npm run setup    # once: typings checkers, Angular wrapper and test browsers
+npm run setup    # once: typings checkers, Angular wrapper, docs site and test browsers
 npm run dev      # serves the repo: http://localhost:5190/demo/ (playground) and /demo/review.html (review sheet)
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
 npm run size     # fails if the shared base exceeds 1960 B or any icon's own code exceeds 660 B (copy: 910 B), gzip
-npm run lint     # ESLint (errors fail CI; complexity warnings are debt to pay down, not ignore)
+npm run lint     # ESLint; any warning fails. Per-file complexity limits in eslint.config.js only go down
+npm run knip     # unused files, exports and dependencies (see knip.jsonc for the known exceptions)
 npm run format   # Prettier on the code; Markdown, HTML, themes/ and meta.json are formatted by hand (CI fails on unformatted code)
 git config blame.ignoreRevsFile .git-blame-ignore-revs   # once: git blame skips the formatting commit
-npm run check    # lint + build + size + check:meta; npm run check:all adds the browser tests and typings
+npm run check    # lint + knip + build + size + check:meta; npm run check:all adds the browser tests and typings
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (`npm run setup` installs them)

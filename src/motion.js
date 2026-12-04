@@ -6,6 +6,7 @@
 // The state that shows the motion, for icons where that isn't `active`. Icons whose styles
 // read --ani-nudge (back, undo, edit, external, logout: hover motions with an outside switch)
 // are found by that, so they needn't be listed.
+/** @public demo/review.html imports it */
 export const ON = { 'ANI-DOWNLOAD': 'done', 'ANI-UPLOAD': 'done', 'ANI-PROGRESS': 'value' };
 // Hidden at rest: in-view reveals them, and exported animations start on their shown state
 export const REVEAL = ['ANI-CHECK', 'ANI-ALERT'];

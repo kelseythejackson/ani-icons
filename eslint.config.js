@@ -35,10 +35,33 @@ export default [
       // against the size budgets; the comparisons are between values of known type.
       'prefer-const': 'error',
       'no-var': 'error',
-      // Debt signals: warnings, so they show up without blocking. Split or test before growing these.
+      // Debt limits. `npm run lint` fails on any warning, so new code stays under these.
       complexity: ['warn', 15],
       'max-depth': ['warn', 4],
       'max-params': ['warn', 5],
     },
+  },
+  // Known exceptions, each capped at today's level: it can't get worse, and when you simplify
+  // one, lower its number (or delete the entry) in the same change.
+  {
+    // An SVG path parser and the spec's arc-to-cubic math: they branch on every SVG command and
+    // take the spec's own parameters. tests/export.html and tests/lottie.html check them frame by frame.
+    files: ['src/export.js'],
+    rules: { complexity: ['warn', 26], 'max-params': ['warn', 9] },
+  },
+  {
+    // Shipped runtime under tight size budgets (base: 2 B spare, status: 5 B): splitting costs bytes
+    files: ['src/ssr.js', 'src/status.js'],
+    rules: { complexity: ['warn', 23] },
+  },
+  {
+    // Build-time Markdown transform; fine to split when it next changes
+    files: ['site/src/lib/docs-plugin.mjs'],
+    rules: { complexity: ['warn', 22] },
+  },
+  {
+    // Loops over browsers × pages × icons × formats
+    files: ['scripts/export-assets.mjs', 'tests/run.mjs', 'tests/ios/run.mjs'],
+    rules: { 'max-depth': ['warn', 7] },
   },
 ];

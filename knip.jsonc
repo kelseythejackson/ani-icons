@@ -1,0 +1,42 @@
+// knip: unused files, exports and dependencies. `npm run knip`; CI fails on anything it finds.
+// Each ignore below is a known false positive, with the reason. Add one only with a reason.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["src/index.js", "src/icons/*.js", "src/{base,playback,status,ssr,export}.js", "scripts/*.mjs"],
+      "project": ["src/**/*.js", "scripts/**/*.mjs", "tests/**/*.mjs"],
+      "ignoreDependencies": [
+        // Loaded by <script> tags in tests/lottie.html, which knip doesn't read
+        "canvaskit-wasm",
+        "lottie-web",
+        // Optional peers: types/react.d.ts, vue.d.ts and svelte.d.ts reference them for users who have them
+        "@types/react",
+        "svelte",
+        "vue",
+      ],
+      // A system tool for npm run export's video formats (documented in the README)
+      "ignoreBinaries": ["ffmpeg"],
+      // Generated into dist/ by the build (scripts/ssr-data.mjs); src/ssr.js is only used from there
+      "ignoreUnresolved": ["./ssr-data.js"],
+    },
+    "site": {
+      "entry": ["src/pages/**/*.astro", "src/scripts/*.ts"],
+      "project": ["src/**/*.{astro,ts,mjs}"],
+      // A JSDoc type import; satteri comes with @astrojs/markdown-satteri
+      "ignoreDependencies": ["satteri"],
+    },
+    "tests/types": {
+      // Read by tsc through the tsconfig.*.json files, or run by run.mjs
+      "entry": ["generate.mjs", "snippets.mjs", "node10.ts", "subpaths.ts"],
+      // The type checkers run.mjs spawns (tsc, vue-tsc, svelte-check) and the types they check
+      "ignoreDependencies": [".*"],
+    },
+    "angular": {
+      "entry": ["src/public-api.ts"],
+      // Not imported by the source. Possibly unneeded: remove it only if `npm --prefix angular run build`
+      // and `npm run typecheck` still pass without it
+      "ignoreDependencies": ["@angular/common"],
+    },
+  },
+}
