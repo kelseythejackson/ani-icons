@@ -69,7 +69,7 @@ const page = await browser.newPage();
 await page.goto(base + '/__page');
 await page.waitForFunction(() => window.__ready);
 
-let failed = false;
+let failed;
 try {
   // ---- 1. Export ----
   step('Exporting Lottie files and reference frames');
@@ -151,7 +151,7 @@ try {
 
   // ---- 3. Compare ----
   step('Comparing with the live icons');
-  const result = await page.evaluate(async ({ pages, ENGINES, CELL, SCALE, PER_PAGE }) => {
+  const result = await page.evaluate(async ({ pages, ENGINES, CELL, SCALE }) => {
     const S = CELL * SCALE;
     const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
     const pixels = (img, sx, sy) => { const c = new OffscreenCanvas(S, S), x = c.getContext('2d'); x.drawImage(img, sx, sy, S, S, 0, 0, S, S); return x.getImageData(0, 0, S, S).data; };
@@ -172,7 +172,7 @@ try {
       }
     }
     return Object.values(worst);
-  }, { pages, ENGINES, CELL, SCALE, PER_PAGE });
+  }, { pages, ENGINES, CELL, SCALE });
   await writeFile(join(OUT, 'result.json'), JSON.stringify({ device: device.name, lottie, limit: LIMIT, result }, null, 1));
 
   const byFile = {};

@@ -115,7 +115,7 @@ export function renderIcon(name, attrs = {}) {
 function parseAttrs(src) {
   /** @type {Attrs} */
   const attrs = {};
-  for (const [, k, dq, sq, uq] of src.matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
+  for (const [, k, dq, sq, uq] of src.matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
     const raw = dq ?? sq ?? uq;
     attrs[k.toLowerCase()] = raw == null ? true : raw.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   }

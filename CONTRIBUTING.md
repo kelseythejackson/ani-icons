@@ -45,14 +45,20 @@ Conventions: file `src/icons/<name>.js`, class `Ani<Name>`, tag `ani-<name>`, ke
 
 ## Development
 
+Node 22 or newer (`.nvmrc`). Agents: see [AGENTS.md](AGENTS.md).
+
 ```bash
-npm install
+npm ci
+npm run setup    # once: typings checkers, Angular wrapper and test browsers
 npm run dev      # serves the repo: http://localhost:5190/demo/ (playground) and /demo/review.html (review sheet)
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
 npm run size     # fails if the shared base exceeds 1960 B or any icon's own code exceeds 660 B (copy: 910 B), gzip
+npm run lint     # ESLint (errors fail CI; complexity warnings are debt to pay down, not ignore)
+npm run format   # Prettier on the code; Markdown, HTML, themes/ and meta.json are formatted by hand
+npm run check    # lint + build + size + check:meta; npm run check:all adds the browser tests and typings
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
-npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (npm ci --prefix tests/types once)
+npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (`npm run setup` installs them)
 npm run check:ios   # every icon's Lottie file in lottie-ios, in the iOS Simulator, against the live icon (macOS + Xcode; see below)
 npm run export   # every icon as SVG, PNG, GIF, APNG, WebP, Lottie, MP4, WebM and MOV → exports/ (see [Static and animated files](README.md#static-and-animated-files-svg-png-gif-apng-webp-video) in the README)
 npm --prefix site run dev   # docs site at http://localhost:4321
@@ -72,7 +78,7 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
 | `tests/styles.html` | the style contract: Line and Ink keep the same structure, fill layer and token behavior; the nearest style wins |
 
-Install the browsers once with `npx playwright-core install chromium firefox webkit` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
+Install the browsers once with `npm run test:setup` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
 
 **iOS.** `npm run check:ios` (after `npm run build`) exports every icon's Lottie file, builds `tests/ios/LottieCheck` (a small UIKit app on lottie-ios, version pinned in its `Package.resolved`), runs it in the iOS Simulator in both renderers, and compares each frame with the live icon. It fails if any file differs on more than 1% of painted pixels (`--limit`); pick another simulator with `--device "iPhone 16e"`. It needs macOS with Xcode selected (`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`), takes about two minutes, and writes screenshots to `tests/ios/out/`. It isn't in CI, so run it before each release.
 

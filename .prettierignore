@@ -1,0 +1,18 @@
+# Built or generated
+dist/
+exports/
+tests/types/generated/
+tests/ios/out/
+angular/.snippets-check/
+site/.astro/
+package-lock.json
+
+# Shipped or measured byte for byte: the README quotes ink.css's gzip size
+themes/
+
+# One icon per line on purpose, so a diff shows one icon
+meta.json
+
+# Prose and hand-laid pages: Markdown tables and HTML whitespace are formatted by hand
+*.md
+*.html

@@ -58,7 +58,7 @@ if (sn.status === 0) {
 // Angular: the wrapper's directives list their tags by hand; every icon needs one
 const meta = JSON.parse(readFileSync(new URL('../../meta.json', import.meta.url), 'utf8'));
 const ng = readFileSync(new URL('../../angular/src/lib/icons.ts', import.meta.url), 'utf8');
-const selectors = new Set([...ng.matchAll(/selector: '([^']+)'/g)].flatMap((m) => m[1].split(/,\s*/)));
+const selectors = new Set([...ng.matchAll(/selector:\s*'([^']+)'/g)].flatMap((m) => m[1].split(/,\s*/)));
 const missing = meta.icons.map((i) => i.tag).filter((t) => !selectors.has(t));
 report(`Angular directives cover every icon${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`, !missing.length, '');
 

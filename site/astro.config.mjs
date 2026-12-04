@@ -3,6 +3,12 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import docsPlugin from './src/lib/docs-plugin.mjs';
 import pkg from '../package.json' with { type: 'json' };
+import { existsSync } from 'node:fs';
+
+// Astro doesn't load .env into its own config, so read site/.env here (see .env.example).
+// Variables already set in the shell win.
+const envFile = new URL('./.env', import.meta.url);
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 // Set BASE to a sub-path when deploying somewhere like GitHub Pages (e.g. '/ani-icons/').
 const BASE = process.env.BASE ?? '/';

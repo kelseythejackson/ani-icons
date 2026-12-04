@@ -1,5 +1,5 @@
 {
-  "$comment": "Icon metadata for search, design tools and code assistants. Import with `import meta from 'ani-icons/meta.json'`. kind: toggle (has an on/off state), action (does something when pressed), status (shows state the app sets). fill: the icon has a fill layer under its main outline (paper in Ink, empty in Line). Checked against src/icons by scripts/check-meta.mjs.",
+  "$comment": "Icon metadata for search, design tools and code assistants. Import with `import meta from 'ani-icons/meta.json'`. kind: toggle (has an on/off state), action (does something when pressed), indicator (shows state the app sets). fill: the icon has a fill layer under its main outline (paper in Ink, empty in Line). Checked against src/icons by scripts/check-meta.mjs.",
   "version": 1,
   "icons": [
     { "name": "alert", "tag": "ani-alert", "kind": "indicator", "category": "Feedback", "fill": true, "keywords": ["error", "warning", "danger", "failure", "problem", "attention", "triangle"] },

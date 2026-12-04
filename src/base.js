@@ -108,6 +108,7 @@ export class AnimatedIcon extends HTMLElement {
   connectedCallback() {
     // Hydrate server-rendered markup (ani-icons/ssr) in place, so animations already
     // running don't restart; otherwise render.
+    // eslint-disable-next-line no-cond-assign -- caches the wrapper and branches in one expression (bytes count here)
     (this._w ||= this.shadowRoot.querySelector('.w')) ? this.#sync() : this.#render();
     AnimatedIcon.h?.(this);
   }

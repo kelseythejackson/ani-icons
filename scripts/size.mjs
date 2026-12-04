@@ -13,7 +13,7 @@ const PLAYBACK_BUDGET = 1320; // +20 B for upload and undo in the motion map (24
 // Optional ani-icons/status add-on (pending / success / error, track(), shared check + shake
 // styles); only pages that import it pay. Code plus ~25 B per async icon (measured: 5 → 12 icons added 172 B) (its row of
 // announcements), so adding an async icon doesn't need a budget change but code growth still fails.
-const STATUS_ICONS = (readFileSync(new URL('../src/status.js', import.meta.url), 'utf8').match(/^  'ANI-[A-Z]+': \{/gm) ?? []).length;
+const STATUS_ICONS = (readFileSync(new URL('../src/status.js', import.meta.url), 'utf8').match(/^ {2}'ANI-[A-Z]+': \{/gm) ?? []).length;
 const STATUS_BUDGET = 1760 + 25 * STATUS_ICONS; // +20 B for Windows High Contrast (system colors for the check and the error)
 const ICON_BUDGET = 660; // raised from 640 for the fill layer (.L) under each main outline, and from 614 when every icon gained ::part() names
 // Per-icon exceptions. Keep each one justified; everything else gets ICON_BUDGET.

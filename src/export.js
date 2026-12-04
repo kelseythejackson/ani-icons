@@ -25,7 +25,7 @@
 // The ESM build: the package's "browser" field points at CommonJS, which would make esbuild
 // add interop helpers to a chunk every entry (even the base) imports.
 import { GIFEncoder, quantize, applyPalette } from 'gifenc/dist/gifenc.esm.js';
-import { ON, REVEAL, set, animations, remaining, flush } from './motion.js';
+import { REVEAL, set, animations, remaining, flush } from './motion.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const PAINT = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity'];
@@ -585,7 +585,7 @@ function arcToCubics(x1, y1, rx, ry, phi, large, sweep, x2, y2) {
   const cxp = (co * rx * y1p) / ry, cyp = (-co * ry * x1p) / rx;
   const cx = c * cxp - s * cyp + (x1 + x2) / 2, cy = s * cxp + c * cyp + (y1 + y2) / 2;
   const ang = (ux, uy, vx, vy) => { const a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); return a; };
-  let t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
   let dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
   if (!sweep && dt > 0) dt -= 2 * Math.PI;
   if (sweep && dt < 0) dt += 2 * Math.PI;
@@ -682,7 +682,7 @@ function geometry(el) {
 function bezier(sub, m) {
   const tx = m ? (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f] : (x, y) => [x, y];
   const v = [tx(sub.x, sub.y)], i = [[0, 0]], o = [];
-  let segs = sub.segs;
+  const segs = sub.segs;
   const last = segs[segs.length - 1];
   const wraps = sub.closed && last && Math.hypot(last[4] - sub.x, last[5] - sub.y) < 1e-6;
   for (let k = 0; k < segs.length; k++) {
@@ -726,7 +726,7 @@ function trimOf(el, cs) {
 function paint(v, opacity) {
   const m = /rgba?\(([^)]+)\)/.exec(v);
   if (!m) return null;
-  const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+  const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
   return { c: [r3(p[0] / 255), r3(p[1] / 255), r3(p[2] / 255)], a: (p.length > 3 ? p[3] : 1) * opacity };
 }
 

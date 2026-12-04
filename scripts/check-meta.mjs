@@ -38,13 +38,13 @@ for (const { name } of meta.icons) {
   const cls = `Ani${name[0].toUpperCase()}${name.slice(1)}`;
   const file = `types/icons/${name}.d.ts`;
   if (pkg.exports[`./${name}`]?.types !== `./${file}`) problems.push(`package.json: exports["./${name}"].types should be "./${file}"`);
-  let dts = '';
+  let dts;
   try { dts = readFileSync(file, 'utf8'); } catch { problems.push(`${file} is missing`); continue; }
   if (!dts.includes(`export { ${cls} } from '../index.js'`)) problems.push(`${file}: should export only ${cls} from '../index.js'`);
 }
 
 // ani-icons/status: the icons typed with status/track() are exactly the ones the add-on drives
-const statusRuntime = [...readFileSync('src/status.js', 'utf8').matchAll(/^  'ANI-([A-Z]+)': \{/gm)].map((m) => m[1].toLowerCase()).sort();
+const statusRuntime = [...readFileSync('src/status.js', 'utf8').matchAll(/^ {2}'ANI-([A-Z]+)': \{/gm)].map((m) => m[1].toLowerCase()).sort();
 const statusTyped = [...readFileSync('types/status.d.ts', 'utf8').matchAll(/interface Ani(\w+) extends AniStatusMembers/g)].map((m) => m[1].toLowerCase()).sort();
 if (statusRuntime.join() !== statusTyped.join()) problems.push(`types/status.d.ts types status/track() on [${statusTyped}], but src/status.js drives [${statusRuntime}]`);
 
