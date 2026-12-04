@@ -146,7 +146,7 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
     color: inherit;
   }
   .card-f--cobalt :not(pre) > code {
-    background: rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.1); /* white text on it: 4.9:1 (0.16 gave 4.4, under AA) */
   }
   .demo {
     display: flex;
@@ -245,7 +245,7 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
   }
   @media (max-width: 900px) {
     .cards {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr); /* not 1fr: that can't shrink below the widest demo */
     }
   }
   @media (max-width: 520px) {
@@ -259,6 +259,9 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
     .ring {
       margin-left: 0;
       width: 100%;
+    }
+    .demo--aria {
+      flex-wrap: wrap; /* on small phones the code sample goes under the icon */
     }
     .demo--aria code {
       font-size: 13px;

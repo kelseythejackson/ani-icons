@@ -159,4 +159,15 @@ import { href } from '../../lib/url';
       font-size: 56px;
     }
   }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    /* The box grows to 44px; the padding keeps the drawing at 36px */
+    .cmd ani-copy {
+      width: 44px;
+      height: 44px;
+    }
+    .cmd ani-copy::part(wrapper) {
+      padding: 4px;
+    }
+  }
 </style>

@@ -2,7 +2,7 @@
  * Typings for `import 'ani-icons/status'`: async states for the action icons
  * (cart, comment, copy, download, link, location, refresh, rocket, send, share, sparkle, trash, upload).
  */
-import type {} from './index';
+import type {} from './index.js';
 
 /** pending → success or error. `null` = at rest. */
 export type AniStatus = 'pending' | 'success' | 'error';
@@ -32,7 +32,7 @@ export interface AniStatusMembers {
 }
 
 // Only the 13 action icons get these, so `heart.track(p)` is a type error instead of a silent no-op
-declare module './index' {
+declare module './index.js' {
   interface AniCart extends AniStatusMembers {}
   interface AniComment extends AniStatusMembers {}
   interface AniCopy extends AniStatusMembers {}

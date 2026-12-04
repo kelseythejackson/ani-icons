@@ -173,4 +173,15 @@ const name = (fw: string) => FRAMEWORKS.find((f) => f.id === fw)?.label ?? fw;
       clip-path: inset(50%);
     }
   }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    .cfw__tabs [role='tab'],
+    .cfw__copy {
+      min-height: 44px;
+    }
+    .cfw__copy {
+      min-width: 44px;
+      justify-content: center;
+    }
+  }
 </style>

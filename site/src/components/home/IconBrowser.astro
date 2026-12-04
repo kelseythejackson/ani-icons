@@ -122,6 +122,7 @@ const categories = [...new Set(icons.map((i) => i.category))]
   }
   .find input {
     flex: 1;
+    align-self: stretch;
     min-width: 0;
     border: 0;
     outline: 0;
@@ -266,6 +267,26 @@ const categories = [...new Set(icons.map((i) => i.category))]
     }
     .browse__all {
       justify-self: stretch;
+    }
+  }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    /* The box grows to 44px; the padding keeps the drawing at 36px */
+    .tile > :first-child {
+      width: 44px;
+      height: 44px;
+    }
+    .tile > :first-child::part(wrapper) {
+      padding: 4px;
+    }
+    /* The name is a 44px row too (the tile's gap moves into it), so the two targets don't crowd */
+    .tile {
+      gap: 0;
+    }
+    .tile a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
   }
 </style>

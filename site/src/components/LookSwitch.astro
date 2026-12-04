@@ -32,7 +32,7 @@ const ACCENTS = [
     {ACCENTS.map((a, i) => (
       <button
         type="button"
-        aria-pressed={String(i === 0)}
+        aria-pressed={i === 0 ? 'true' : 'false'}
         data-accent={a.id}
         data-color={a.id === 'line' ? '' : a.color}
         title={`Accent: ${a.label}`}
@@ -143,6 +143,17 @@ const ACCENTS = [
     }
     .accents button {
       padding-inline: 10px;
+    }
+  }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    .looks button,
+    .accents button {
+      min-height: 44px;
+    }
+    .accents button {
+      min-width: 44px;
+      justify-content: center;
     }
   }
 </style>

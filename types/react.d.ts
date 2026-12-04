@@ -73,7 +73,7 @@ import type {
   AniSkip,
   AniShield,
   AniRocket,
-} from './index';
+} from './index.js';
 
 /** React 19 takes real booleans; React 18 needs '' (present) or undefined (absent). */
 type BoolAttr = boolean | '';

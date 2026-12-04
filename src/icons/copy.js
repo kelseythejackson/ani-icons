@@ -48,10 +48,13 @@ ${reduced((h) => `${h} .s,${h} .k{transition:none}`)}
   // A repeat copy while the check is showing changes no attribute, so it's
   // handled here: restart the timer, and clear then restore the live text so
   // screen readers announce it again.
+  // (`active` is generated on the base prototype in base.js, so `super` reaches it; the checker can't see that)
   get active() {
+    // @ts-expect-error -- see above
     return super.active;
   }
   set active(v) {
+    // @ts-expect-error -- see above
     if (!v || !super.active) super.active = v;
     else if (this._l?.textContent) {
       this.#arm();

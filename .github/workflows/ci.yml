@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Type check the source (checkJs)
+        run: npm run lint:types
       - name: Formatting
         run: npm run format:check
       - run: npm run build
@@ -33,6 +35,8 @@ jobs:
         run: npm run size
       - name: Icon metadata
         run: npm run check:meta
+      - name: Package exports and types (publint, attw)
+        run: npm run check:package
       - name: Install browsers
         run: npx playwright-core install --with-deps chromium firefox webkit
       - name: Browser tests (Chromium, Firefox, WebKit)
@@ -88,6 +92,19 @@ jobs:
       - name: Build (builds the package first, then every page with server-rendered icons)
         run: npm run build
         working-directory: site
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+      - name: Accessibility and mobile layout (axe, sideways scroll, 44px touch targets)
+        run: node tests/site.mjs
+      - name: Lighthouse (performance, layout shift, best practices, SEO)
+        run: npm run test:lighthouse
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          if-no-files-found: ignore
 
   angular:
     name: Angular wrapper

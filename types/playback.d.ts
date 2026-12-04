@@ -2,9 +2,9 @@
  * Typings for `import 'ani-icons/playback'`: adds play() to every icon and the
  * trigger="hover" | "in-view" | "loop" modes (see AniTrigger).
  */
-import type {} from './index';
+import type {} from './index.js';
 
-declare module './index' {
+declare module './index.js' {
   interface AnimatedIcon {
     /**
      * Plays the icon's motion once: to its "on" state, a short hold, and back to rest.

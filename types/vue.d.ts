@@ -74,7 +74,7 @@ import type {
   AniSkip,
   AniShield,
   AniRocket,
-} from './index';
+} from './index.js';
 
 /**
  * Booleans: once the element is defined, Vue sets the `active` property, so

@@ -28,7 +28,7 @@
     },
     "tests/types": {
       // Read by tsc through the tsconfig.*.json files, or run by run.mjs
-      "entry": ["generate.mjs", "snippets.mjs", "node10.ts", "subpaths.ts"],
+      "entry": ["generate.mjs", "snippets.mjs", "node10.ts", "node16.ts", "subpaths.ts"],
       // The type checkers run.mjs spawns (tsc, vue-tsc, svelte-check) and the types they check
       "ignoreDependencies": [".*"],
     },

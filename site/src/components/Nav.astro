@@ -29,7 +29,7 @@ const outside = [
 ---
 
 <header class="nav">
-  <a class="logo" href={href()} aria-label="ani-icons home">
+  <a class="logo" href={href()}>
     <span class="mark">
       <ani-heart
         trigger="manual"
@@ -39,8 +39,7 @@ const outside = [
         style="--ani-active-color: var(--on-color); color: var(--on-color)"
       ></ani-heart>
     </span>
-    <span class="name">ani-icons</span>
-    <span class="ver">v{pkg.version}</span>
+    <span class="name">ani-icons</span> <span class="ver">v{pkg.version}</span>
   </a>
   <nav class="links" aria-label="Main">
     {links.map((l) => (
@@ -65,7 +64,7 @@ const outside = [
     Install
   </a>
   <!-- Narrow screens: the links above are hidden, so they live in this disclosure -->
-  <ani-menu class="menu-btn" size="40" label="Menu" data-menu-btn></ani-menu>
+  <ani-menu class="menu-btn" size="44" label="Menu" data-menu-btn></ani-menu>
   <nav class="menu-panel" aria-label="Menu" hidden data-menu-panel>
     <ul>
       <li>
@@ -116,8 +115,11 @@ const outside = [
   }
   .logo {
     display: flex;
+    flex: none; /* the search box gives way when the row is tight, not the logo */
     align-items: center;
     gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
     text-decoration: none;
   }
   /* Brand mark: ink heart on a bubblegum tile, in both themes */
@@ -189,6 +191,7 @@ const outside = [
   }
   .search input {
     flex: 1;
+    align-self: stretch; /* the whole pill height is the input, not just its text line */
     min-width: 0;
     border: 0;
     outline: 0;
@@ -301,6 +304,25 @@ const outside = [
     }
   }
   @media (max-width: 1080px) {
+    /* The menu button joins the row here: tighten it, and let search shrink, so nothing pushes off-screen */
+    .nav {
+      gap: 16px;
+    }
+    .nav > :global([data-theme-toggle]) {
+      margin-left: 0;
+    }
+    .search {
+      flex: 1 1 260px;
+      width: auto;
+      min-width: 0;
+      max-width: 260px;
+    }
+    .links {
+      flex: none;
+    }
+    kbd {
+      display: none; /* room for the placeholder; the / shortcut still works */
+    }
     .links a:nth-child(n + 3) {
       display: none;
     }
@@ -348,8 +370,14 @@ const outside = [
     }
   }
   @media (max-width: 400px) {
+    /* Only the mark shows; the name stays for screen readers, so the link keeps its name */
     .name {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -357,6 +385,12 @@ const outside = [
     .logo:hover .mark,
     .install:hover {
       transform: none;
+    }
+  }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    .search {
+      height: 47px; /* 44px input inside the 1.5px border */
     }
   }
 </style>

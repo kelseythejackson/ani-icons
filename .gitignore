@@ -7,3 +7,4 @@ tests/types/generated/
 tests/ios/out/
 tests/ios/LottieCheck/*.json
 angular/.snippets-check/
+.lighthouseci/

@@ -89,7 +89,7 @@ function watch(el, loop) {
     (entries) => {
       for (const { target: t, isIntersecting } of entries) {
         visible.set(t, isIntersecting);
-        if (isIntersecting && t.trigger == 'in-view') {
+        if (isIntersecting && /** @type {AnimatedIcon} */ (t).trigger == 'in-view') {
           io.unobserve(t);
           if (REVEAL.includes(t.tagName))
             set(t, 1); // animates in, or appears instantly with reduced motion

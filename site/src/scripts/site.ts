@@ -333,3 +333,33 @@ document.addEventListener('click', async (e) => {
     if (status) status.textContent = '';
   }, 1600);
 });
+
+// ---- Wide tables: a scrolling wrapper that keyboards can reach ----
+// On narrow screens a table can be wider than the page. It scrolls inside a wrapper (so the table
+// keeps its own semantics), and while it actually scrolls, the wrapper is a labeled, focusable
+// region, so keyboard users can scroll it with the arrow keys (WCAG 2.1.1).
+const scrollers = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const el = target as HTMLElement;
+    if (el.scrollWidth > el.clientWidth + 1) {
+      el.tabIndex = 0;
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', el.dataset.label!);
+    } else {
+      el.removeAttribute('tabindex');
+      el.removeAttribute('role');
+      el.removeAttribute('aria-label');
+    }
+  }
+});
+document.querySelectorAll<HTMLTableElement>('.prose table').forEach((table, i) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'table-scroll';
+  // Named after the section it's in, e.g. "Table: Customizing"
+  let h: Element | null = table.previousElementSibling;
+  while (h && !/^H[2-4]$/.test(h.tagName)) h = h.previousElementSibling;
+  wrap.dataset.label = `Table${h ? `: ${h.textContent!.trim()}` : ` ${i + 1}`}`;
+  table.replaceWith(wrap);
+  wrap.append(table);
+  scrollers.observe(wrap);
+});

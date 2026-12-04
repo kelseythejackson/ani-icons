@@ -3,6 +3,36 @@
    nav toggle, which sets data-theme on <html> (see ThemeToggle.astro). Text pairs are WCAG AA (≥ 4.5:1).
    The four play colors (cobalt, sunflower, bubblegum, mint) keep their hue in both themes; text on
    them is always --on-color (ink), except cobalt, which takes white. */
+
+/* Fallback faces sized like the web fonts, so text doesn't reflow (layout shift) when they load.
+   Overrides measured from the fontsource files against Arial / Courier New with @capsizecss/unpack:
+   size-adjust = (font avg width / em) ÷ (fallback's); the others = font metric / em ÷ size-adjust.
+   Liberation Sans and Mono share Arial's and Courier New's metrics (Linux). Re-measure if a font changes. */
+@font-face {
+  font-family: 'Figtree fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 99.6%;
+  ascent-override: 95.39%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Bricolage fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 100.04%;
+  ascent-override: 92.96%;
+  descent-override: 26.99%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono fallback';
+  src: local('Courier New'), local('Liberation Mono');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -44,9 +74,9 @@
   --paper-line: light-dark(#e6e6e0, #2e2e2c);
   --paper-ink: light-dark(#141414, #f2f2ee);
 
-  --display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
-  --font: 'Figtree Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display: 'Bricolage Grotesque Variable', 'Bricolage fallback', system-ui, sans-serif;
+  --font: 'Figtree Variable', 'Figtree fallback', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'JetBrains Mono fallback', ui-monospace, monospace;
   --r-xl: 48px;
   --r-lg: 32px;
   --r-md: 24px;
@@ -318,6 +348,12 @@ pre.code {
 .prose li + li {
   margin-top: 6px;
 }
+/* Long inline code (option lists, API calls) breaks rather than widening a phone screen. Not in
+   tables: there it would let columns shrink by breaking property names mid-word. */
+.prose p > code,
+.prose li > code {
+  overflow-wrap: anywhere;
+}
 .prose strong {
   color: var(--navy);
   font-weight: 700;
@@ -366,9 +402,28 @@ pre.code {
 .prose thead:not(:has(th:empty)) + tbody tr:first-child td {
   border-top: 1px solid var(--row-line);
 }
-/* Narrow screens: let wide tables scroll sideways instead of widening the page */
+/* Narrow screens: wide tables scroll sideways instead of widening the page. With JavaScript, inside
+   a .table-scroll wrapper (site.ts makes it focusable while it scrolls); without, the table itself. */
+.table-scroll {
+  overflow-x: auto;
+  border-radius: 20px;
+}
+.table-scroll:focus-visible {
+  outline-offset: 2px;
+}
 @media (max-width: 760px) {
-  .prose table {
+  /* Three or more columns squeezed into a phone make rows hundreds of pixels tall; give them room and scroll */
+  .table-scroll table:has(th:nth-child(3)) {
+    min-width: 640px;
+  }
+  /* A first cell with two names ("--ani-focus-color / --ani-focus-radius") wraps between them */
+  .prose td:first-child {
+    white-space: normal;
+  }
+  .prose td:first-child code {
+    white-space: nowrap;
+  }
+  html:not(.js) .prose table {
     display: block;
     overflow-x: auto;
   }
@@ -423,4 +478,21 @@ html.js .cfw__name {
 html:not(.js) .cfw__tabs,
 html:not(.js) .cfw__copy {
   display: none;
+}
+
+/* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes). Component-scoped
+   controls set theirs in their own <style>, in the same media query. */
+@media (pointer: coarse) {
+  .seg button,
+  .ex-play {
+    min-height: 44px;
+  }
+  /* The 32px box grows to 44px; the padding keeps the drawing at 18px */
+  .code-wrap ani-copy {
+    width: 44px;
+    height: 44px;
+  }
+  .code-wrap ani-copy::part(wrapper) {
+    padding: 13px;
+  }
 }

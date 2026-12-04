@@ -74,7 +74,7 @@ import type {
   AniSkip,
   AniShield,
   AniRocket,
-} from './index';
+} from './index.js';
 
 /** null / undefined remove the attribute (safe before the element upgrades). */
 type BoolProp = boolean | null | undefined;

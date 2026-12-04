@@ -407,7 +407,7 @@
     "build": "node scripts/build.mjs",
     "size": "node scripts/size.mjs",
     "dev": "node scripts/serve.mjs",
-    "prepublishOnly": "npm run build && npm run size && npm run check:meta",
+    "prepublishOnly": "npm run check",
     "check:meta": "node scripts/check-meta.mjs",
     "export": "node scripts/export-assets.mjs",
     "test": "node tests/run.mjs",
@@ -415,14 +415,20 @@
     "check:ios": "node tests/ios/run.mjs",
     "setup": "npm ci --prefix tests/types && npm ci --prefix angular && npm ci --prefix site && npm run test:setup",
     "test:setup": "playwright-core install chromium firefox webkit",
-    "check": "npm run lint && npm run knip && npm run build && npm run size && npm run check:meta",
-    "check:all": "npm run check && npm test && npm run typecheck",
+    "check": "npm run lint && npm run lint:types && npm run knip && npm run build && npm run size && npm run check:meta && npm run check:package",
+    "check:all": "npm run check && npm test && npm run typecheck && npm run test:site && npm run test:lighthouse",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "knip": "knip"
+    "knip": "knip",
+    "test:site": "npm --prefix site run build && node tests/site.mjs",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints themes/ink.css",
+    "lint:types": "tsc -p tsconfig.check.json",
+    "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "canvaskit-wasm": "^0.42.0",
     "esbuild": "0.28.2",
@@ -433,6 +439,8 @@
     "lottie-web": "^5.13.0",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "publint": "^0.3.25",
+    "typescript": "6.0.3"
   }
 }

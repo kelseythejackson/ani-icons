@@ -51,7 +51,8 @@ ${reduced((h) => `${h} .a{transition:none}`)}
     if (!w) return;
     // Percentage, clamped to 0–100
     const pct = Math.min(100, Math.max(0, (this.value / (+this.getAttribute('max') || 100)) * 100));
-    w.firstChild.lastChild.style.strokeDashoffset = pct ? 100 - pct : 101; // svg > .a (arc); 101 = fully hidden, no cap dot
+    /** @type {SVGElement} */ (w.firstChild.lastChild).style.strokeDashoffset =
+      /** @type {*} the DOM makes it a string */ (pct ? 100 - pct : 101); // svg > .a (arc); 101 = fully hidden, no cap dot
     if (w.hasAttribute('aria-hidden')) return; // label="" → decorative
     // Reported as a percentage: aria-valuemin/max default to 0/100 for progressbar,
     // and screen readers announce progress as a percentage anyway.

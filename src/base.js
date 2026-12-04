@@ -78,7 +78,10 @@ export class AnimatedIcon extends HTMLElement {
   static defaultLabel = '';
   /** Default trigger: "click" (toggle button) or "manual" (app-controlled). */
   static defaultTrigger = 'manual';
-  /** ARIA state reflected from `active` when interactive; null = action button, no state. */
+  /**
+   * ARIA state reflected from `active` when interactive; null = action button, no state.
+   * @type {string | null}
+   */
   static stateAttr = 'aria-pressed';
   /** Role used when non-interactive and labelled: "img", or a live region ("status", "alert"). */
   static role = 'img';
@@ -154,7 +157,7 @@ export class AnimatedIcon extends HTMLElement {
       `<${tag} class="w" part="wrapper"${interactive ? ' type="button"' : ''}>` +
       `<svg viewBox="0 0 24 24" part="svg" aria-hidden="true">${this.constructor.svg}</svg>` +
       `<span class="sr"></span></${tag}>`;
-    this._w = this.shadowRoot.firstElementChild;
+    this._w = /** @type {HTMLButtonElement} */ (this.shadowRoot.firstElementChild);
     this.#sync();
   }
 

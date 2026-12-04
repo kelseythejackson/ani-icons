@@ -54,10 +54,11 @@ npm run dev      # serves the repo: http://localhost:5190/demo/ (playground) and
 npm run build    # minified ESM in dist/, one file per icon plus a shared chunk
 npm run size     # fails if the shared base exceeds 1960 B or any icon's own code exceeds 660 B (copy: 910 B), gzip
 npm run lint     # ESLint; any warning fails. Per-file complexity limits in eslint.config.js only go down
+npm run lint:types  # TypeScript checks src/ (checkJs; tsconfig.check.json). Comment-only JSDoc fixes, so the build doesn't change
 npm run knip     # unused files, exports and dependencies (see knip.jsonc for the known exceptions)
 npm run format   # Prettier on the code; Markdown, HTML, themes/ and meta.json are formatted by hand (CI fails on unformatted code)
 git config blame.ignoreRevsFile .git-blame-ignore-revs   # once: git blame skips the formatting commit
-npm run check    # lint + knip + build + size + check:meta; npm run check:all adds the browser tests and typings
+npm run check    # lint + lint:types + knip + build + size + check:meta + check:package (publint, attw); check:all adds the tests below
 npm run check:meta  # fails if meta.json and src/icons/ disagree (every icon needs a kind, category and keywords)
 npm test         # the pages in tests/ in Chromium, Firefox and WebKit (see below)
 npm run typecheck   # the React 18/19, Vue, Svelte and DOM typings against each framework's checker (`npm run setup` installs them)
@@ -79,6 +80,10 @@ npm --prefix site run dev   # docs site at http://localhost:4321
 | `tests/export.html` | static SVG/PNG match the live icon; hidden strokes paint nothing; animated frames; GIF/APNG/WebP decode, loop and match |
 | `tests/lottie.html` | every icon's Lottie file, frame by frame in lottie-web and Skia's Skottie, against the live icon |
 | `tests/styles.html` | the style contract: Line and Ink keep the same structure, fill layer and token behavior; the nearest style wins |
+
+**Docs site.** `npm run test:site` builds the site and checks every page in Chromium: axe (WCAG 2.0–2.2 A and AA) in light and dark at desktop and phone sizes, no sideways scrolling at 320, 375 and 768 px, and controls of at least 44×44 px on touch screens (text links excepted). Then `npm run test:lighthouse` runs Lighthouse on five representative pages (three runs each): performance ≥ 0.9, layout shift ≤ 0.05, accessibility, best practices and SEO, with the thresholds and their reasons in `lighthouserc.yml`. CI runs both on every push and keeps the Lighthouse reports.
+
+**Type-checking the source.** `npm run lint:types` runs TypeScript over `src/` at its default (non-strict) level: wrong property names, wrong argument types, misused DOM APIs. Fix what it finds with JSDoc comments (`/** @type {X} */ (expr)`), which the build strips, so sizes don't change. What `src/` adds at runtime where a declaration would cost bytes (the generated `active`/`disabled` properties, optional statics, the add-ons' methods) is described in `scripts/checkjs.d.ts`; add to it when you add something like that. Strict mode is the next step: it reports about 370 more, mostly possible nulls and untyped parameters, so turn it on one file at a time when you work on that file.
 
 Install the browsers once with `npm run test:setup` (an installed Google Chrome works too). Run a subset with `npm test -- --engines chromium --pages core,ssr`.
 

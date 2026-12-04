@@ -72,6 +72,9 @@ behave differently.
   (older Webpack, Jest and CommonJS setups), through `typesVersions`.
 
 ### Fixed
+- TypeScript under `moduleResolution: "node16"` / `"nodenext"`: `track()` (from
+  `ani-icons/status`), `play()` (from `ani-icons/playback`) and the React, Vue
+  and Svelte typings resolve. Their imports inside the package lacked `.js`.
 - Ink's shadow keeps its direction on icons that turn or flip: chevron,
   refresh, settings and spinner, and back, logout, undo and sidebar in
   right-to-left layouts. They now move an inner group instead of the `<svg>`.

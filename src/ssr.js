@@ -15,6 +15,7 @@
  * stylesheet), about 1.5–2.5 KB per icon before compression; repeated copies
  * compress very well over gzip/brotli.
  */
+// @ts-ignore -- generated next to the built file (dist/ssr-data.js) by scripts/ssr-data.mjs
 import data from './ssr-data.js';
 
 /** @typedef {Record<string, string | number | boolean | null | undefined>} Attrs */

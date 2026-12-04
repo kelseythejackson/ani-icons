@@ -704,4 +704,22 @@ const triggerLabel: Record<string, string> = {
       grid-template-columns: 1fr;
     }
   }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    .crumb a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .range input {
+      height: 44px;
+    }
+    .stage__play,
+    .play__export button,
+    .simulate button {
+      min-height: 44px;
+    }
+  }
 </style>

@@ -35,6 +35,8 @@ for (const [name, cmd, args] of [
   ['React 18 (tsc)', 'tsc', ['-p', 'tsconfig.react18.json']],
   // Older setups ignore "exports": every subpath must also resolve through "typesVersions"
   ['moduleResolution node10 (tsc)', 'tsc', ['-p', 'tsconfig.node10.json']],
+  // Node's ESM resolution: relative imports inside the .d.ts files need extensions
+  ['moduleResolution nodenext (tsc)', 'tsc', ['-p', 'tsconfig.node16.json']],
   ['Vue 3 (vue-tsc, strictTemplates)', 'vue-tsc', ['-p', 'tsconfig.vue.json']],
   [
     'Svelte 5 (svelte-check)',

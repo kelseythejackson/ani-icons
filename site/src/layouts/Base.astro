@@ -182,4 +182,12 @@ const { title, description = 'Tiny, accessible, animated SVG icons as Web Compon
       gap: 32px 48px;
     }
   }
+  /* Touch screens: controls at least 44×44 px (desktop keeps the design's sizes) */
+  @media (pointer: coarse) {
+    .footer__logo {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
 </style>

@@ -88,6 +88,7 @@ function cssMatrix(cs, box) {
  * A basic-shape clip-path in the element's fill box → an SVG shape in user space.
  * polygon() (play's halves) and inset() (bookmark's rising fill). Returns null for
  * anything else, and an empty shape when the inset clips everything away.
+ * @returns {[string, Record<string, string | number>] | null}
  */
 function clipShape(clip, b) {
   let m = /^polygon\((?:(?:nonzero|evenodd),\s*)?(.*)\)$/.exec(clip);
@@ -314,7 +315,6 @@ export async function toFrames(
   el,
   { size, scale = 1, fps = 30, reduced = false, background = null, hold = 700, pause = 600, startShown = true } = {},
 ) {
-  /** @type {ImageData[]} */
   let px = 0;
   const { frames, shownAt } = await timeline(el, { size, fps, reduced, hold, pause }, async (copy, css) => {
     px = Math.round(css * scale);
@@ -782,6 +782,7 @@ function parsePath(d) {
     y = 0,
     sx = 0,
     sy = 0,
+    /** @type {{ x: number, y: number, segs: any[], closed: boolean } | null} */
     cur = null,
     lc = null,
     lq = null;
