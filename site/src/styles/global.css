@@ -367,7 +367,8 @@ pre.code {
   border-radius: 20px;
   font-size: 15px;
 }
-.prose th {
+/* Column headers. Row headers (<th scope="row"> in tbody) are styled as body cells below. */
+.prose thead th {
   text-align: left;
   padding: 12px 20px;
   background: var(--bg-2);
@@ -377,18 +378,19 @@ pre.code {
   white-space: nowrap;
 }
 /* The header fill follows the table's rounded corners (radius minus the 1.5px border) */
-.prose th:first-child {
+.prose thead th:first-child {
   border-top-left-radius: 18.5px;
 }
-.prose th:last-child {
+.prose thead th:last-child {
   border-top-right-radius: 18.5px;
 }
-.prose td {
+.prose tbody :is(td, th) {
   padding: 13px 20px;
   border-top: 1px solid var(--row-line);
   vertical-align: top;
+  text-align: left;
 }
-.prose td:first-child {
+.prose tbody :is(td, th):first-child {
   white-space: nowrap;
   color: var(--navy);
   font-weight: 600;
@@ -396,10 +398,10 @@ pre.code {
 .prose thead:has(th:empty) {
   display: none;
 }
-.prose tbody tr:first-child td {
+.prose tbody tr:first-child :is(td, th) {
   border-top: 0;
 }
-.prose thead:not(:has(th:empty)) + tbody tr:first-child td {
+.prose thead:not(:has(th:empty)) + tbody tr:first-child :is(td, th) {
   border-top: 1px solid var(--row-line);
 }
 /* Narrow screens: wide tables scroll sideways instead of widening the page. With JavaScript, inside
@@ -417,10 +419,10 @@ pre.code {
     min-width: 640px;
   }
   /* A first cell with two names ("--ani-focus-color / --ani-focus-radius") wraps between them */
-  .prose td:first-child {
+  .prose tbody :is(td, th):first-child {
     white-space: normal;
   }
-  .prose td:first-child code {
+  .prose tbody :is(td, th):first-child code {
     white-space: nowrap;
   }
   html:not(.js) .prose table {
