@@ -9,7 +9,7 @@ timing users rely on, what it announces, or its reduced-motion behavior) is
 listed under **Changed**, and is a breaking change if existing code would now
 behave differently.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-03
 
 First public release.
 
