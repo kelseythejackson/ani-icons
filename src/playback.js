@@ -61,35 +61,58 @@ function hover(el) {
   let focus = 0;
   const update = () => set(el, over || focus);
   const on = {
-    pointerenter: () => { over = 1; update(); },
-    pointerleave: () => { over = 0; update(); },
-    focusin: () => { focus = 1; update(); },
-    focusout: (e) => { focus = host.contains(e.relatedTarget) ? 1 : 0; update(); },
+    pointerenter: () => {
+      over = 1;
+      update();
+    },
+    pointerleave: () => {
+      over = 0;
+      update();
+    },
+    focusin: () => {
+      focus = 1;
+      update();
+    },
+    focusout: (e) => {
+      focus = host.contains(e.relatedTarget) ? 1 : 0;
+      update();
+    },
   };
   for (const k in on) host.addEventListener(k, on[k]);
-  return () => { for (const k in on) host.removeEventListener(k, on[k]); };
+  return () => {
+    for (const k in on) host.removeEventListener(k, on[k]);
+  };
 }
 
 function watch(el, loop) {
-  io ||= new IntersectionObserver((entries) => {
-    for (const { target: t, isIntersecting } of entries) {
-      visible.set(t, isIntersecting);
-      if (isIntersecting && t.trigger == 'in-view') {
-        io.unobserve(t);
-        if (REVEAL.includes(t.tagName)) set(t, 1); // animates in, or appears instantly with reduced motion
-        else if (!reduced(t)) play(t);
+  io ||= new IntersectionObserver(
+    (entries) => {
+      for (const { target: t, isIntersecting } of entries) {
+        visible.set(t, isIntersecting);
+        if (isIntersecting && t.trigger == 'in-view') {
+          io.unobserve(t);
+          if (REVEAL.includes(t.tagName))
+            set(t, 1); // animates in, or appears instantly with reduced motion
+          else if (!reduced(t)) play(t);
+        }
       }
-    }
-  }, { threshold: 0.5 });
+    },
+    { threshold: 0.5 },
+  );
   io.observe(el);
   let alive = 1;
-  if (loop) (async () => {
-    while (alive) {
-      if (visible.get(el) && !document.hidden && !reduced(el)) await play(el);
-      await wait(GAP / speed(el));
-    }
-  })();
-  return () => { alive = 0; io.unobserve(el); visible.delete(el); };
+  if (loop)
+    (async () => {
+      while (alive) {
+        if (visible.get(el) && !document.hidden && !reduced(el)) await play(el);
+        await wait(GAP / speed(el));
+      }
+    })();
+  return () => {
+    alive = 0;
+    io.unobserve(el);
+    visible.delete(el);
+  };
 }
 
 // Called by the base class on connect, disconnect and every trigger change.
@@ -102,15 +125,23 @@ function hook(el) {
   if (mode == 'hover' || mode == 'in-view' || mode == 'loop') {
     set(el, 0);
     const undo = mode == 'hover' ? hover(el) : watch(el, mode == 'loop');
-    teardown.set(el, () => { undo(); set(el, 0); });
+    teardown.set(el, () => {
+      undo();
+      set(el, 0);
+    });
   }
 }
 // Chained, so other add-ons (ani-icons/status) keep theirs
 const prev = AnimatedIcon.h;
-AnimatedIcon.h = (el) => { prev?.(el); hook(el); };
+AnimatedIcon.h = (el) => {
+  prev?.(el);
+  hook(el);
+};
 
 /** Play the motion once. Resolves when the icon is back at rest. No-op on click-mode controls. */
-AnimatedIcon.prototype.play = function () { return play(this); };
+AnimatedIcon.prototype.play = function () {
+  return play(this);
+};
 
 // Icons already on the page before this module loaded
 // Icons already on the page before this module loaded (only this module's hook)

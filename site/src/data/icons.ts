@@ -29,9 +29,15 @@ interface Meta {
 
 // Labels: the first names the rest state, the second what `active` means for this icon. A plain
 // "Off" is the rest state when "on" has no natural opposite; busy icons rest at "Idle".
-const onOff = (off: string, on: string): State[] => [{ label: off, attrs: { active: null } }, { label: on, attrs: { active: '' } }];
+const onOff = (off: string, on: string): State[] => [
+  { label: off, attrs: { active: null } },
+  { label: on, attrs: { active: '' } },
+];
 /** Action icons: the async states from ani-icons/status. */
-const statusStates: State[] = ['Idle', 'Pending', 'Success', 'Error'].map((label, i) => ({ label, attrs: { status: i ? label.toLowerCase() : null } }));
+const statusStates: State[] = ['Idle', 'Pending', 'Success', 'Error'].map((label, i) => ({
+  label,
+  attrs: { status: i ? label.toLowerCase() : null },
+}));
 
 const META: Record<string, Meta> = {
   heart: { states: onOff('Off', 'Liked') },
@@ -90,7 +96,13 @@ const META: Record<string, Meta> = {
   mail: {},
   home: {},
   skip: {},
-  spinner: { states: [{ label: 'Spinning', attrs: { paused: null } }, { label: 'Paused', attrs: { paused: '' } }], still: { paused: '' } },
+  spinner: {
+    states: [
+      { label: 'Spinning', attrs: { paused: null } },
+      { label: 'Paused', attrs: { paused: '' } },
+    ],
+    still: { paused: '' },
+  },
   check: { states: onOff('Hidden', 'Success'), show: { active: '' } },
   alert: { states: onOff('Hidden', 'Error'), show: { active: '' } },
   progress: {
@@ -108,7 +120,12 @@ const META: Record<string, Meta> = {
  *  - to: attributes to set (null removes); `style` sets inline CSS
  *  - loop: the motion repeats; the strip shows one cycle
  */
-export type Motion = { label: string; from?: Record<string, string>; to: Record<string, string | null>; loop?: boolean };
+export type Motion = {
+  label: string;
+  from?: Record<string, string>;
+  to: Record<string, string | null>;
+  loop?: boolean;
+};
 
 const activate = (label: string): Motion => ({ label, to: { active: '' } });
 
@@ -199,7 +216,12 @@ export type Icon = Meta & {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** Inline Markdown → HTML for the intro: `code` and [links](…) (links become plain text). */
 const inline = (md: string) =>
-  md.split(/(`[^`]+`)/).map((p) => (p.startsWith('`') ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')))).join('');
+  md
+    .split(/(`[^`]+`)/)
+    .map((p) =>
+      p.startsWith('`') ? `<code>${esc(p.slice(1, -1))}</code>` : esc(p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')),
+    )
+    .join('');
 
 let cache: Promise<{ icons: Icon[]; sizes: ReturnType<typeof measure> }> | undefined;
 
@@ -211,11 +233,21 @@ export function loadIcons() {
     const sizes = measure(resolve(process.cwd(), '../dist'));
     const docIds = new Set(entries.map((e) => e.id));
     const problems = [
-      ...[...docIds].filter((id) => !META[id]).map((id) => `docs/icons/${id}.md has no entry in site/src/data/icons.ts`),
-      ...Object.keys(META).filter((id) => !docIds.has(id)).map((id) => `site/src/data/icons.ts lists "${id}" but docs/icons/${id}.md is missing`),
-      ...Object.keys(META).filter((id) => !pkgMeta.icons.some((m) => m.name === id)).map((id) => `meta.json has no entry for "${id}" (run node scripts/check-meta.mjs)`),
-      ...Object.keys(META).filter((id) => !MOTION[id]).map((id) => `site/src/data/icons.ts: "${id}" has no MOTION entry`),
-      ...Object.keys(META).filter((id) => sizes.icons[id] == null).map((id) => `dist/icons/${id}.js is missing (run npm run build in the package)`),
+      ...[...docIds]
+        .filter((id) => !META[id])
+        .map((id) => `docs/icons/${id}.md has no entry in site/src/data/icons.ts`),
+      ...Object.keys(META)
+        .filter((id) => !docIds.has(id))
+        .map((id) => `site/src/data/icons.ts lists "${id}" but docs/icons/${id}.md is missing`),
+      ...Object.keys(META)
+        .filter((id) => !pkgMeta.icons.some((m) => m.name === id))
+        .map((id) => `meta.json has no entry for "${id}" (run node scripts/check-meta.mjs)`),
+      ...Object.keys(META)
+        .filter((id) => !MOTION[id])
+        .map((id) => `site/src/data/icons.ts: "${id}" has no MOTION entry`),
+      ...Object.keys(META)
+        .filter((id) => sizes.icons[id] == null)
+        .map((id) => `dist/icons/${id}.js is missing (run npm run build in the package)`),
     ];
     const icons = entries.map((entry): Icon => {
       const body = entry.body ?? '';
@@ -234,18 +266,29 @@ export function loadIcons() {
         motion: MOTION[entry.id]!,
         ...pick(entry.id),
         // Read from the icon's own CSS: icons without an [active] style never show the active color
-        activeColor: /:host\(\[active\]/.test(readFileSync(resolve(process.cwd(), `../src/icons/${entry.id}.js`), 'utf8')),
+        activeColor: /:host\(\[active\]/.test(
+          readFileSync(resolve(process.cwd(), `../src/icons/${entry.id}.js`), 'utf8'),
+        ),
         // Icons with an accent part, or that paint with the accent token (play), take --ani-accent-color
-        accent: /part="accent"|var\(--_a\)/.test(readFileSync(resolve(process.cwd(), `../src/icons/${entry.id}.js`), 'utf8')),
+        accent: /part="accent"|var\(--_a\)/.test(
+          readFileSync(resolve(process.cwd(), `../src/icons/${entry.id}.js`), 'utf8'),
+        ),
         entry,
       };
     });
     // The README names the icons --ani-active-color doesn't affect; keep that list true to the source
-    const readmeRow = readFileSync(resolve(process.cwd(), '../README.md'), 'utf8').match(/^\| `--ani-active-color` \|.*$/m)?.[0] ?? '';
+    const readmeRow =
+      readFileSync(resolve(process.cwd(), '../README.md'), 'utf8').match(/^\| `--ani-active-color` \|.*$/m)?.[0] ?? '';
     const noActive = icons.filter((i) => !i.activeColor).map((i) => i.id);
-    const named = new Set([...readmeRow.matchAll(/\b([a-z]+)\b/g)].map((m) => m[1]).filter((w) => icons.some((i) => i.id === w)));
-    for (const id of noActive) if (!named.has(id)) problems.push(`README.md: the --ani-active-color row should name "${id}" (it has no on state)`);
-    for (const id of named) if (!noActive.includes(id)) problems.push(`README.md: the --ani-active-color row names "${id}", which does have an on state`);
+    const named = new Set(
+      [...readmeRow.matchAll(/\b([a-z]+)\b/g)].map((m) => m[1]).filter((w) => icons.some((i) => i.id === w)),
+    );
+    for (const id of noActive)
+      if (!named.has(id))
+        problems.push(`README.md: the --ani-active-color row should name "${id}" (it has no on state)`);
+    for (const id of named)
+      if (!noActive.includes(id))
+        problems.push(`README.md: the --ani-active-color row names "${id}", which does have an on state`);
     if (problems.length) throw new Error(`Icon docs and site metadata disagree:\n  - ${problems.join('\n  - ')}`);
     return { icons: icons.sort((a, b) => a.id.localeCompare(b.id)), sizes };
   })());

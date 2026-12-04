@@ -28,7 +28,10 @@ function applyFilter() {
     // Names and keywords from the package's meta.json, so "delete" finds trash and "password" finds eye
     const words = `${tile.dataset.icon} ${tile.dataset.keywords ?? ''}`.split(/[\s-]+/);
     const category = categorySelect?.value ?? '';
-    const ok = (kind === 'all' || tile.dataset.kind === kind) && (!category || tile.dataset.category === category) && terms.every((t) => words.some((w) => w.startsWith(t)));
+    const ok =
+      (kind === 'all' || tile.dataset.kind === kind) &&
+      (!category || tile.dataset.category === category) &&
+      terms.every((t) => words.some((w) => w.startsWith(t)));
     tile.hidden = !ok;
     if (ok) shown++;
   });
@@ -43,23 +46,38 @@ function applyFilter() {
 
 if (grid && input) {
   const q = new URLSearchParams(location.search).get('q');
-  if (q) { input.value = q; applyFilter(); document.getElementById('icons')?.scrollIntoView(); }
+  if (q) {
+    input.value = q;
+    applyFilter();
+    document.getElementById('icons')?.scrollIntoView();
+  }
   // Bring the grid into view once, when a search starts, not on every keystroke
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let scrolled = false;
   input.addEventListener('input', () => {
     applyFilter();
-    if (!input.value) { scrolled = false; return; }
+    if (!input.value) {
+      scrolled = false;
+      return;
+    }
     if (scrolled) return;
     scrolled = true;
-    document.getElementById('icons')?.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    document
+      .getElementById('icons')
+      ?.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   });
   form?.addEventListener('submit', (e) => e.preventDefault());
 }
 
 document.addEventListener('keydown', (e) => {
   const t = e.target as HTMLElement;
-  if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) {
+  if (
+    e.key === '/' &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) &&
+    !t.isContentEditable
+  ) {
     e.preventDefault();
     input?.focus();
   }
@@ -72,10 +90,14 @@ document.addEventListener('keydown', (e) => {
 // ---- Category filter (?category= deep links work too) ----
 if (categorySelect) {
   const c = new URLSearchParams(location.search).get('category');
-  if (c && [...categorySelect.options].some((o) => o.value === c)) { categorySelect.value = c; applyFilter(); }
+  if (c && [...categorySelect.options].some((o) => o.value === c)) {
+    categorySelect.value = c;
+    applyFilter();
+  }
   categorySelect.addEventListener('change', () => {
     const url = new URL(location.href);
-    if (categorySelect.value) url.searchParams.set('category', categorySelect.value); else url.searchParams.delete('category');
+    if (categorySelect.value) url.searchParams.set('category', categorySelect.value);
+    else url.searchParams.delete('category');
     history.replaceState(null, '', url);
     applyFilter();
   });
@@ -128,12 +150,23 @@ document.querySelector('[data-copy-install]')?.addEventListener('ani-toggle', (e
 // ---- Highlight the current section in the icon page's table of contents ----
 const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.toc li a')];
 if (tocLinks.length && 'IntersectionObserver' in window) {
-  const targets = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
-  const io = new IntersectionObserver((entries) => {
-    const visible = entries.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-    if (!visible) return;
-    tocLinks.forEach((a) => (a.hash.slice(1) === visible.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  }, { rootMargin: '-80px 0px -70% 0px' });
+  const targets = tocLinks
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter(Boolean) as HTMLElement[];
+  const io = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((en) => en.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (!visible) return;
+      tocLinks.forEach((a) =>
+        a.hash.slice(1) === visible.target.id
+          ? a.setAttribute('aria-current', 'true')
+          : a.removeAttribute('aria-current'),
+      );
+    },
+    { rootMargin: '-80px 0px -70% 0px' },
+  );
   targets.forEach((t) => io.observe(t));
 }
 
@@ -142,11 +175,21 @@ type Toggleable = HTMLElement & { active: boolean };
 const menuBtn = document.querySelector<Toggleable>('[data-menu-btn]');
 const menuPanel = document.querySelector<HTMLElement>('[data-menu-panel]');
 if (menuBtn && menuPanel) {
-  const setOpen = (open: boolean) => { menuBtn.active = open; menuPanel.hidden = !open; };
-  menuBtn.addEventListener('ani-toggle', (e) => { menuPanel.hidden = !(e as CustomEvent).detail.active; });
-  menuPanel.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
+  const setOpen = (open: boolean) => {
+    menuBtn.active = open;
+    menuPanel.hidden = !open;
+  };
+  menuBtn.addEventListener('ani-toggle', (e) => {
+    menuPanel.hidden = !(e as CustomEvent).detail.active;
+  });
+  menuPanel.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) setOpen(false);
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menuPanel.hidden) { setOpen(false); menuBtn.focus(); }
+    if (e.key === 'Escape' && !menuPanel.hidden) {
+      setOpen(false);
+      menuBtn.focus();
+    }
   });
   // Close when focus or a click leaves the header
   document.addEventListener('click', (e) => {
@@ -170,7 +213,9 @@ document.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
     try {
       await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ''));
       btn.active = true;
-    } catch { /* clipboard blocked: the code stays selectable */ }
+    } catch {
+      /* clipboard blocked: the code stays selectable */
+    }
   });
 });
 
@@ -187,7 +232,10 @@ const replay = (el: Playable) => {
     return;
   }
   const on = ['active', 'done'].find((a) => el.hasAttribute(a));
-  if (!on) { el.play?.(); return; }
+  if (!on) {
+    el.play?.();
+    return;
+  }
   el.removeAttribute(on);
   setTimeout(() => el.setAttribute(on, ''), 350); // long enough for the off transition to read
 };
@@ -202,7 +250,9 @@ document.addEventListener('click', (e) => {
     el.classList.add(c);
     setTimeout(() => el.classList.remove(c), Number(el.dataset.playFor ?? 1200));
   });
-  [...group.querySelectorAll<Playable>('*')].filter((el) => el.tagName.startsWith('ANI-') && !el.closest('[data-no-play]')).forEach(replay);
+  [...group.querySelectorAll<Playable>('*')]
+    .filter((el) => el.tagName.startsWith('ANI-') && !el.closest('[data-no-play]'))
+    .forEach(replay);
 });
 
 // ---- Framework tabs (CodeTabs.astro) ----
@@ -219,7 +269,8 @@ const syncFwTabs = () => {
     // Bring the selected tab into view in its own strip only (scrollIntoView would also scroll the page)
     const strip = t.parentElement!;
     if (on) {
-      const sr = strip.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      const sr = strip.getBoundingClientRect(),
+        tr = t.getBoundingClientRect();
       // 32px: the strip's fade on the right edge
       if (tr.left < sr.left || tr.right > sr.right - 32) strip.scrollLeft += tr.left - sr.left - 8;
     }
@@ -229,7 +280,11 @@ const setFw = (fw: string, from?: HTMLElement) => {
   // Keep the block you clicked where it is, even if blocks above it change height
   const before = from?.getBoundingClientRect().top;
   document.documentElement.dataset.fw = fw;
-  try { localStorage.setItem(FW_KEY, fw); } catch { /* private mode: the choice lasts for this page */ }
+  try {
+    localStorage.setItem(FW_KEY, fw);
+  } catch {
+    /* private mode: the choice lasts for this page */
+  }
   syncFwTabs();
   document.dispatchEvent(new CustomEvent('framework-change', { detail: fw }));
   if (from && before != null) window.scrollBy(0, from.getBoundingClientRect().top - before);
@@ -260,14 +315,17 @@ document.addEventListener('click', async (e) => {
   if (!panel) return;
   try {
     await navigator.clipboard.writeText(panel.innerText.replace(/\n$/, ''));
-  } catch { return; /* clipboard blocked: the code stays selectable */ }
+  } catch {
+    return; /* clipboard blocked: the code stays selectable */
+  }
   const icon = btn.querySelector<Toggleable>('ani-copy');
   const text = btn.querySelector('[data-cfw-copy-text]');
   const status = block.querySelector('[data-cfw-status]');
   if (icon) icon.active = true;
   if (text) text.textContent = 'Copied';
   btn.setAttribute('data-copied', '');
-  if (status) status.textContent = `${block.querySelector('[role=tab][aria-selected=true]')?.textContent ?? ''} code copied`;
+  if (status)
+    status.textContent = `${block.querySelector('[role=tab][aria-selected=true]')?.textContent ?? ''} code copied`;
   setTimeout(() => {
     if (icon) icon.active = false;
     if (text) text.textContent = 'Copy';

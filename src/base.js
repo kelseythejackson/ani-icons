@@ -65,8 +65,7 @@ svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:curre
  * @param {(host: string) => string} rules  receives the :host selector prefix
  */
 export const reduced = (rules) =>
-  `@media (prefers-reduced-motion:reduce){${rules(':host(:not([motion=full]))')}}` +
-  rules(':host([motion=reduce])');
+  `@media (prefers-reduced-motion:reduce){${rules(':host(:not([motion=full]))')}}` + rules(':host([motion=reduce])');
 
 const sheets = new WeakMap(); // one CSSStyleSheet per icon class, shared by all instances
 
@@ -121,17 +120,26 @@ export class AnimatedIcon extends HTMLElement {
     if (!this._w || oldVal == val) return;
     // A removed size / color / speed takes its variable with it (a no-op for other attributes)
     val || this.style.removeProperty('--ani-' + name);
-    if (name == 'trigger') this.#render(), AnimatedIcon.h?.(this); // switches button <-> span
+    if (name == 'trigger')
+      (this.#render(), AnimatedIcon.h?.(this)); // switches button <-> span
     else this.#sync();
   }
 
   // ---- Reflected properties (attribute is the source of truth) ----
   // active, disabled, size, color, speed are generated below the class.
-  get trigger() { return this.getAttribute('trigger') || this.constructor.defaultTrigger; }
-  set trigger(v) { this.setAttribute('trigger', v); }
+  get trigger() {
+    return this.getAttribute('trigger') || this.constructor.defaultTrigger;
+  }
+  set trigger(v) {
+    this.setAttribute('trigger', v);
+  }
   /** `null` → default label; `""` → decorative (hidden from assistive tech). */
-  get label() { return this.getAttribute('label') ?? this.constructor.defaultLabel; }
-  set label(v) { v == null ? this.removeAttribute('label') : this.setAttribute('label', v); }
+  get label() {
+    return this.getAttribute('label') ?? this.constructor.defaultLabel;
+  }
+  set label(v) {
+    v == null ? this.removeAttribute('label') : this.setAttribute('label', v);
+  }
 
   /** Toggle `active` (respecting `disabled`). Returns the new state. */
   toggle(force) {
@@ -199,7 +207,10 @@ export class AnimatedIcon extends HTMLElement {
     const active = this.constructor.momentary || !this.active;
     // Cancelable so apps can run in "controlled" mode: preventDefault() and set `active` yourself.
     const ev = new CustomEvent('ani-toggle', {
-      bubbles: true, composed: true, cancelable: true, detail: { active },
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+      detail: { active },
     });
     // Optional `static action = true`: clicks fire the event but leave `active`
     // alone (the app owns it). Also undeclared here to save bytes.
@@ -211,14 +222,22 @@ export class AnimatedIcon extends HTMLElement {
 const proto = AnimatedIcon.prototype;
 for (const p of ['active', 'disabled']) {
   Object.defineProperty(proto, p, {
-    get() { return this.hasAttribute(p); },
-    set(v) { this.toggleAttribute(p, !!v); },
+    get() {
+      return this.hasAttribute(p);
+    },
+    set(v) {
+      this.toggleAttribute(p, !!v);
+    },
   });
 }
 for (const p of ['size', 'color', 'speed', 'motion', 'target']) {
   Object.defineProperty(proto, p, {
-    get() { return this.getAttribute(p); },
-    set(v) { v == null ? this.removeAttribute(p) : this.setAttribute(p, v); },
+    get() {
+      return this.getAttribute(p);
+    },
+    set(v) {
+      v == null ? this.removeAttribute(p) : this.setAttribute(p, v);
+    },
   });
 }
 

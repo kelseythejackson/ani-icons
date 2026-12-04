@@ -42,7 +42,10 @@ export interface AniFrameOptions {
  * back → pause; one cycle for icons that repeat (spinner); icons hidden at rest
  * (check, alert) start on their shown state.
  */
-export function toFrames(el: HTMLElement, opts?: AniFrameOptions): Promise<{ width: number; height: number; fps: number; frames: ImageData[] }>;
+export function toFrames(
+  el: HTMLElement,
+  opts?: AniFrameOptions,
+): Promise<{ width: number; height: number; fps: number; frames: ImageData[] }>;
 
 /** Animated GIF, looping. On white by default (GIF transparency is on/off only); `background: null` for transparent. */
 export function toGIF(el: HTMLElement, opts?: AniFrameOptions): Promise<Blob>;
@@ -59,7 +62,13 @@ export function toWebP(el: HTMLElement, opts?: AniFrameOptions & { quality?: num
 
 /** A Lottie (Bodymovin) animation, as JSON-ready data. `JSON.stringify` it to save. */
 export interface AniLottie {
-  v: string; fr: number; ip: number; op: number; w: number; h: number; nm: string;
+  v: string;
+  fr: number;
+  ip: number;
+  op: number;
+  w: number;
+  h: number;
+  nm: string;
   layers: unknown[];
   /** "rest", "on", "off" (none for the always-moving spinner). */
   markers: { tm: number; cm: 'rest' | 'on' | 'off'; dr: number }[];
@@ -74,4 +83,7 @@ export interface AniLottie {
  * Lottie players). The Ink theme's drop shadow becomes an offset copy.
  * @param opts  `size`: composition size in px (default: rendered size); `fps`, `reduced`, `hold`, `pause` as for the other animated formats
  */
-export function toLottie(el: HTMLElement, opts?: { size?: number; fps?: number; reduced?: boolean; hold?: number; pause?: number }): Promise<AniLottie>;
+export function toLottie(
+  el: HTMLElement,
+  opts?: { size?: number; fps?: number; reduced?: boolean; hold?: number; pause?: number },
+): Promise<AniLottie>;

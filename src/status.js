@@ -58,7 +58,10 @@ ${reduced((h) => `${h} .ani-ok path{transition:none}${h} .w[data-s=success]>svg:
 `;
 let sheet;
 const css = () => {
-  if (!sheet) { sheet = new CSSStyleSheet(); sheet.replaceSync(STATUS_CSS); }
+  if (!sheet) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(STATUS_CSS);
+  }
   return sheet;
 };
 
@@ -71,8 +74,12 @@ const observer = new MutationObserver((records) => records.forEach((r) => apply(
 
 /** The status as an attribute-backed property. */
 Object.defineProperty(AnimatedIcon.prototype, 'status', {
-  get() { return STATES.includes(this.getAttribute('status')) ? this.getAttribute('status') : null; },
-  set(v) { v ? this.setAttribute('status', v) : this.removeAttribute('status'); },
+  get() {
+    return STATES.includes(this.getAttribute('status')) ? this.getAttribute('status') : null;
+  },
+  set(v) {
+    v ? this.setAttribute('status', v) : this.removeAttribute('status');
+  },
   configurable: true,
 });
 
@@ -85,19 +92,28 @@ function apply(el) {
   if (!root.adoptedStyleSheets.includes(css())) root.adoptedStyleSheets = [...root.adoptedStyleSheets, css()];
   const status = el.status;
   const mine = owned.get(el) ?? new Set();
-  const want = new Set(status == 'pending' && cfg.pending ? [cfg.pending] : status == 'success' && cfg.success ? [cfg.success] : []);
+  const want = new Set(
+    status == 'pending' && cfg.pending ? [cfg.pending] : status == 'success' && cfg.success ? [cfg.success] : [],
+  );
   for (const a of mine) if (!want.has(a)) el.removeAttribute(a);
   for (const a of want) el.setAttribute(a, '');
   owned.set(el, want);
   // The shared check, for icons without one of their own (added once per render)
-  if (!cfg.success && !w.querySelector('.ani-ok')) w.insertAdjacentHTML('beforeend', '<svg class="ani-ok" part="status" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="100"/></svg>');
+  if (!cfg.success && !w.querySelector('.ani-ok'))
+    w.insertAdjacentHTML(
+      'beforeend',
+      '<svg class="ani-ok" part="status" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="100"/></svg>',
+    );
   status == 'pending' ? w.setAttribute('aria-busy', 'true') : w.removeAttribute('aria-busy');
   // Styles key off the wrapper (data-s) rather than :host([status]), so reduced-motion rules can target it
   status ? w.setAttribute('data-s', status) : w.removeAttribute('data-s');
   // Leaving success: let the glyph pop back in
   if (shown.get(el) == 'success' && !status && !cfg.success) {
     w.classList.add('ani-back');
-    setTimeout(() => w.classList.remove('ani-back'), 400 / (parseFloat(getComputedStyle(el).getPropertyValue('--_speed')) || 1));
+    setTimeout(
+      () => w.classList.remove('ani-back'),
+      400 / (parseFloat(getComputedStyle(el).getPropertyValue('--_speed')) || 1),
+    );
   }
   if (shown.get(el) != status) announce(el, status, cfg);
   shown.set(el, status);
@@ -123,7 +139,10 @@ function announce(el, status, cfg) {
 
 /** Ignore clicks while pending (a second send/delete/download), before the icon handles them. */
 function guard(e) {
-  if (this.status == 'pending') { e.stopImmediatePropagation(); e.preventDefault(); }
+  if (this.status == 'pending') {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
 }
 
 /**
@@ -142,9 +161,15 @@ AnimatedIcon.prototype.track = function (work, { reset = 2000, ...labels } = {})
   const end = (status) => {
     if (calls.get(this) != call) return; // a newer track() call owns the icon now
     this.status = status;
-    if (reset !== false) setTimeout(() => { if (calls.get(this) == call && this.status == status) this.status = null; }, reset);
+    if (reset !== false)
+      setTimeout(() => {
+        if (calls.get(this) == call && this.status == status) this.status = null;
+      }, reset);
   };
-  done.then(() => end('success'), () => end('error'));
+  done.then(
+    () => end('success'),
+    () => end('error'),
+  );
   return done;
 };
 
@@ -163,7 +188,10 @@ function hook(el) {
 }
 // Chained, so other add-ons (ani-icons/playback) keep theirs
 const prev = AnimatedIcon.h;
-AnimatedIcon.h = (el) => { prev?.(el); hook(el); };
+AnimatedIcon.h = (el) => {
+  prev?.(el);
+  hook(el);
+};
 
 // Icons already on the page before this module loaded (only this module's hook: the others ran already)
 for (const el of document.querySelectorAll('*')) if (el instanceof AnimatedIcon) hook(el);

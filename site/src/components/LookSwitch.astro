@@ -4,7 +4,10 @@
 // Applies to every [data-look-target] on the page. All switches share one remembered choice
 // each, so the icons page and each icon's page stay in step.
 // `only` renders just one of the two switches (the icon page puts each in its playground controls).
-interface Props { class?: string; only?: 'looks' | 'accents' }
+interface Props {
+  class?: string;
+  only?: 'looks' | 'accents';
+}
 const { class: cls, only } = Astro.props;
 const ACCENTS = [
   { id: 'line', label: 'Same as icon', color: 'currentColor' },
@@ -14,17 +17,32 @@ const ACCENTS = [
 ];
 ---
 
-{only !== 'accents' && <div class:list={['seg', 'looks', cls]} role="group" aria-label="Icon style" data-looks>
-  <button type="button" aria-pressed="true" data-look="line">Line</button>
-  <button type="button" aria-pressed="false" data-look="ink">Ink</button>
-</div>}
-{only !== 'looks' && <div class:list={['seg', 'accents', cls]} role="group" aria-label="Accent color" data-accents>
-  {ACCENTS.map((a, i) => (
-    <button type="button" aria-pressed={String(i === 0)} data-accent={a.id} data-color={a.id === 'line' ? '' : a.color} title={`Accent: ${a.label}`}>
-      <span class="dot" style={`background:${a.color}`} aria-hidden="true"></span><span class="name">{a.label}</span>
+{only !== 'accents' && (
+  <div class:list={['seg', 'looks', cls]} role="group" aria-label="Icon style" data-looks>
+    <button type="button" aria-pressed="true" data-look="line">
+      Line
     </button>
-  ))}
-</div>}
+    <button type="button" aria-pressed="false" data-look="ink">
+      Ink
+    </button>
+  </div>
+)}
+{only !== 'looks' && (
+  <div class:list={['seg', 'accents', cls]} role="group" aria-label="Accent color" data-accents>
+    {ACCENTS.map((a, i) => (
+      <button
+        type="button"
+        aria-pressed={String(i === 0)}
+        data-accent={a.id}
+        data-color={a.id === 'line' ? '' : a.color}
+        title={`Accent: ${a.label}`}
+      >
+        <span class="dot" style={`background:${a.color}`} aria-hidden="true"></span>
+        <span class="name">{a.label}</span>
+      </button>
+    ))}
+  </div>
+)}
 
 <script>
   const LOOK_KEY = 'ani-icons:look';
@@ -32,7 +50,9 @@ const ACCENTS = [
   const LOOKS = ['line', 'ink'];
   const targets = () => document.querySelectorAll<HTMLElement>('[data-look-target]');
   const press = (sel: string, attr: string, v: string) =>
-    document.querySelectorAll<HTMLButtonElement>(`${sel} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === v)));
+    document
+      .querySelectorAll<HTMLButtonElement>(`${sel} button`)
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === v)));
   const changed = () => document.dispatchEvent(new CustomEvent('ani-look'));
 
   function setLook(look: string) {
@@ -47,17 +67,31 @@ const ACCENTS = [
   }
 
   function setAccent(id: string) {
-    const btn = document.querySelector<HTMLButtonElement>(`[data-accents] [data-accent="${id}"]`) ?? document.querySelector<HTMLButtonElement>('[data-accents] [data-accent]');
+    const btn =
+      document.querySelector<HTMLButtonElement>(`[data-accents] [data-accent="${id}"]`) ??
+      document.querySelector<HTMLButtonElement>('[data-accents] [data-accent]');
     if (!btn) return;
     const color = btn.dataset.color ?? '';
-    targets().forEach((t) => (color ? t.style.setProperty('--ani-accent-color', color) : t.style.removeProperty('--ani-accent-color')));
+    targets().forEach((t) =>
+      color ? t.style.setProperty('--ani-accent-color', color) : t.style.removeProperty('--ani-accent-color'),
+    );
     press('[data-accents]', 'data-accent', btn.dataset.accent!);
     changed();
   }
 
   // Storage can be unavailable (private windows, blocked site data), so every access is guarded
-  const read = (k: string, fallback: string) => { try { return localStorage.getItem(k) ?? fallback; } catch { return fallback; } };
-  const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+  const read = (k: string, fallback: string) => {
+    try {
+      return localStorage.getItem(k) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const write = (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {}
+  };
   const savedLook = read(LOOK_KEY, 'line');
   setLook(savedLook);
   // The old Cobalt style lives on as the Cobalt accent
@@ -82,12 +116,33 @@ const ACCENTS = [
 </script>
 
 <style>
-  .looks button, .accents button { min-height: 36px; }
-  .accents button { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .looks button,
+  .accents button {
+    min-height: 36px;
+  }
+  .accents button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
   /* Narrow screens: the swatches alone, named by their title and aria label */
   @media (max-width: 640px) {
-    .accents .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .accents button { padding-inline: 10px; }
+    .accents .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .accents button {
+      padding-inline: 10px;
+    }
   }
 </style>

@@ -48,7 +48,9 @@ ${reduced((h) => `${h} .s,${h} .k{transition:none}`)}
   // A repeat copy while the check is showing changes no attribute, so it's
   // handled here: restart the timer, and clear then restore the live text so
   // screen readers announce it again.
-  get active() { return super.active; }
+  get active() {
+    return super.active;
+  }
   set active(v) {
     if (!v || !super.active) super.active = v;
     else if (this._l?.textContent) {

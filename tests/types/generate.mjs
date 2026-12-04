@@ -8,8 +8,10 @@ const names = meta.icons.map((i) => i.name);
 const Cls = (n) => 'Ani' + n[0].toUpperCase() + n.slice(1);
 // Icons with their own props (and no `active` / `ani-toggle` for spinner and progress)
 const EXTRA = {
-  download: { done: true }, upload: { done: true },
-  play: { 'active-label': 'Pause' }, chevron: { direction: 'right' },
+  download: { done: true },
+  upload: { done: true },
+  play: { 'active-label': 'Pause' },
+  chevron: { direction: 'right' },
   copy: { duration: 2000, 'active-label': 'Copied' },
 };
 const PASSIVE = { spinner: { paused: true }, progress: { value: 40, max: 80 } };
@@ -18,7 +20,9 @@ mkdirSync(new URL('./generated/', import.meta.url), { recursive: true });
 const out = (file, text) => writeFileSync(new URL('./generated/' + file, import.meta.url), text);
 
 // ---- Plain DOM: tag map, element classes, add-on augmentations ----
-out('dom.ts', `import type { ${names.map(Cls).join(', ')}, AniToggleEvent } from 'ani-icons';
+out(
+  'dom.ts',
+  `import type { ${names.map(Cls).join(', ')}, AniToggleEvent } from 'ani-icons';
 import type {} from 'ani-icons/status';
 import type {} from 'ani-icons/playback';
 ${names.map((n) => `const ${n}: ${Cls(n)} = document.createElement('ani-${n}');`).join('\n')}
@@ -38,15 +42,24 @@ void heart.play();
 // @ts-expect-error not a status
 send.status = 'done';
 void ev;
-`);
+`,
+);
 
 // ---- React (19 takes booleans, 18 takes '' / undefined) ----
 const jsx = (bool) => {
   const B = (v) => (bool ? (v ? '' : ' active={false}') : '');
-  const attr = (k, v) => (v === true ? (bool ? ` ${k}` : ` ${k}=""`) : typeof v == 'number' ? ` ${k}={${v}}` : ` ${k}="${v}"`);
+  const attr = (k, v) =>
+    v === true ? (bool ? ` ${k}` : ` ${k}=""`) : typeof v == 'number' ? ` ${k}={${v}}` : ` ${k}="${v}"`;
   const tag = (n) => {
-    if (PASSIVE[n]) return `<ani-${n} size={24} label="x"${Object.entries(PASSIVE[n]).map(([k, v]) => attr(k, v)).join('')} />`;
-    return `<ani-${n} size={24} speed={1.5} label="x"${attr('active', true)} trigger="click" motion="full" status="pending" pending-label="Busy"${Object.entries(EXTRA[n] ?? {}).map(([k, v]) => attr(k, v)).join('')} onani-toggle={on} style={{ '--ani-color': 'red', '--ani-size': 32 }} />`;
+    if (PASSIVE[n])
+      return `<ani-${n} size={24} label="x"${Object.entries(PASSIVE[n])
+        .map(([k, v]) => attr(k, v))
+        .join('')} />`;
+    return `<ani-${n} size={24} speed={1.5} label="x"${attr('active', true)} trigger="click" motion="full" status="pending" pending-label="Busy"${Object.entries(
+      EXTRA[n] ?? {},
+    )
+      .map(([k, v]) => attr(k, v))
+      .join('')} onani-toggle={on} style={{ '--ani-color': 'red', '--ani-size': 32 }} />`;
   };
   void B;
   return `import type {} from 'ani-icons/react';
@@ -79,10 +92,19 @@ out('react18.tsx', jsx(false));
 
 // ---- Vue (vue-tsc with strictTemplates) ----
 const vueAttr = (k, v) => (v === true ? ` :${k}="true"` : typeof v == 'number' ? ` :${k}="${v}"` : ` ${k}="${v}"`);
-const vueTag = (n) => PASSIVE[n]
-  ? `<ani-${n} size="24" label="x"${Object.entries(PASSIVE[n]).map(([k, v]) => vueAttr(k, v)).join('')} />`
-  : `<ani-${n} size="24" label="x" :active="true" trigger="click" motion="full" status="pending"${Object.entries(EXTRA[n] ?? {}).map(([k, v]) => vueAttr(k, v)).join('')} @ani-toggle="on" />`;
-out('App.vue', `<script setup lang="ts">
+const vueTag = (n) =>
+  PASSIVE[n]
+    ? `<ani-${n} size="24" label="x"${Object.entries(PASSIVE[n])
+        .map(([k, v]) => vueAttr(k, v))
+        .join('')} />`
+    : `<ani-${n} size="24" label="x" :active="true" trigger="click" motion="full" status="pending"${Object.entries(
+        EXTRA[n] ?? {},
+      )
+        .map(([k, v]) => vueAttr(k, v))
+        .join('')} @ani-toggle="on" />`;
+out(
+  'App.vue',
+  `<script setup lang="ts">
 import type {} from 'ani-icons/vue';
 import type { AniToggleEvent } from 'ani-icons';
 const on = (e: AniToggleEvent) => { const a: boolean = e.detail.active; void a; };
@@ -97,14 +119,24 @@ ${names.map((n) => '  ' + vueTag(n)).join('\n')}
   <!-- @vue-expect-error not a direction -->
   <ani-chevron direction="up" />
 </template>
-`);
+`,
+);
 
 // ---- Svelte 5 (svelte-check) ----
 const svAttr = (k, v) => (v === true ? ` ${k}={true}` : typeof v == 'number' ? ` ${k}={${v}}` : ` ${k}="${v}"`);
-const svTag = (n) => PASSIVE[n]
-  ? `<ani-${n} size={24} label="x"${Object.entries(PASSIVE[n]).map(([k, v]) => svAttr(k, v)).join('')}></ani-${n}>`
-  : `<ani-${n} size={24} label="x" active={true} trigger="click" motion="full" status="pending"${Object.entries(EXTRA[n] ?? {}).map(([k, v]) => svAttr(k, v)).join('')} onani-toggle={on}></ani-${n}>`;
-out('App.svelte', `<script lang="ts">
+const svTag = (n) =>
+  PASSIVE[n]
+    ? `<ani-${n} size={24} label="x"${Object.entries(PASSIVE[n])
+        .map(([k, v]) => svAttr(k, v))
+        .join('')}></ani-${n}>`
+    : `<ani-${n} size={24} label="x" active={true} trigger="click" motion="full" status="pending"${Object.entries(
+        EXTRA[n] ?? {},
+      )
+        .map(([k, v]) => svAttr(k, v))
+        .join('')} onani-toggle={on}></ani-${n}>`;
+out(
+  'App.svelte',
+  `<script lang="ts">
   import type {} from 'ani-icons/svelte';
   import type { AniToggleEvent } from 'ani-icons';
   import type { SvelteHTMLElements } from 'svelte/elements';
@@ -116,14 +148,18 @@ ${names.map((n) => `  const _${n}: IsAny<SvelteHTMLElements['ani-${n}']['label']
 </script>
 
 ${names.map(svTag).join('\n')}
-`);
+`,
+);
 // Mistakes svelte-check must report (run.mjs requires exactly this many errors)
-out('Bad.svelte', `<script lang="ts">
+out(
+  'Bad.svelte',
+  `<script lang="ts">
   import type {} from 'ani-icons/svelte';
 </script>
 
 <ani-spinner active={true}></ani-spinner>
 <ani-heart trigger="hovering"></ani-heart>
 <ani-chevron direction="up"></ani-chevron>
-`);
+`,
+);
 console.log(`generated fixtures for ${names.length} icons`);

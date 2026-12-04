@@ -43,8 +43,14 @@ const ICONS = args.icons ? args.icons.split(',') : meta.icons.map((i) => i.name)
 const STATIC = {
   check: [['', { active: '' }]], // hidden at rest
   alert: [['', { active: '' }]],
-  download: [['', {}], ['-done', { done: '' }]],
-  upload: [['', {}], ['-done', { done: '' }]],
+  download: [
+    ['', {}],
+    ['-done', { done: '' }],
+  ],
+  upload: [
+    ['', {}],
+    ['-done', { done: '' }],
+  ],
   back: [['', {}]],
   undo: [['', {}]],
   edit: [['', {}]],
@@ -59,14 +65,24 @@ const STATIC = {
   spinner: [['', {}]],
   progress: [['', { value: '65' }]],
 };
-const staticStates = (n) => STATIC[n] ?? [['', {}], ['-on', { active: '' }]];
+const staticStates = (n) =>
+  STATIC[n] ?? [
+    ['', {}],
+    ['-on', { active: '' }],
+  ];
 
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 const VIDEO = ['mp4', 'webm', 'mov'].filter((f) => FORMATS.has(f));
 if (VIDEO.length && !hasFfmpeg) console.warn(`! ffmpeg not found: skipping ${VIDEO.join(', ')}`);
 
 // ---- A tiny static server for the repo (module imports need http, not file://) ----
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+};
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/themes/ink.css">
 <style>body{margin:0;color:#1c2554;background:transparent}#ink{color:#141414}</style></head>
 <body><div id="plain"></div><div id="ink" class="ani-ink"></div>
@@ -107,42 +123,67 @@ try {
   await page.goto(base + '/__export');
   await page.waitForFunction(() => window.__ready);
 
-  for (const theme of STYLES) for (const name of ICONS) {
-    const dir = join(OUT, theme == 'line' ? name : `${name}-${theme}`);
-    await mkdir(dir, { recursive: true });
-    const files = {};
-    const save = async (file, data) => { await writeFile(join(dir, file), data); files[file] = data.length; };
-    const make = (attrs) => page.evaluate(([n, a, t]) => window.__make(n, a, t), [name, { size: String(SIZE), ...attrs }, theme]);
+  for (const theme of STYLES)
+    for (const name of ICONS) {
+      const dir = join(OUT, theme == 'line' ? name : `${name}-${theme}`);
+      await mkdir(dir, { recursive: true });
+      const files = {};
+      const save = async (file, data) => {
+        await writeFile(join(dir, file), data);
+        files[file] = data.length;
+      };
+      const make = (attrs) =>
+        page.evaluate(([n, a, t]) => window.__make(n, a, t), [name, { size: String(SIZE), ...attrs }, theme]);
 
-    for (const [suffix, attrs] of staticStates(name)) {
-      await make(attrs);
-      if (FORMATS.has('svg')) await save(`${name}${suffix}.svg`, Buffer.from(await page.evaluate(() => window.__svg())));
-      if (FORMATS.has('png')) await save(`${name}${suffix}@${SCALE}x.png`, Buffer.from(await page.evaluate((s) => window.__png(s), SCALE), 'base64'));
-    }
-
-    await make({});
-    for (const reduced of REDUCED ? [false, true] : [false]) {
-      const tag = reduced ? '-reduced' : '';
-      const opts = { scale: SCALE, reduced };
-      if (FORMATS.has('gif')) await save(`${name}${tag}.gif`, Buffer.from(await page.evaluate((o) => window.__gif(o), { ...opts, background: BG }), 'base64'));
-      if (FORMATS.has('apng')) await save(`${name}${tag}.apng.png`, Buffer.from(await page.evaluate((o) => window.__apng(o), opts), 'base64'));
-      if (FORMATS.has('lottie')) await save(`${name}${tag}.json`, Buffer.from(await page.evaluate((o) => window.__lottie(o), { reduced, size: SIZE })));
-      if (FORMATS.has('webp')) {
-        try { await save(`${name}${tag}.webp`, Buffer.from(await page.evaluate((o) => window.__webp(o), opts), 'base64')); }
-        catch (e) { if (!reduced && name == ICONS[0]) console.warn(`! webp skipped: ${e.message.split('\n')[0]}`); }
+      for (const [suffix, attrs] of staticStates(name)) {
+        await make(attrs);
+        if (FORMATS.has('svg'))
+          await save(`${name}${suffix}.svg`, Buffer.from(await page.evaluate(() => window.__svg())));
+        if (FORMATS.has('png'))
+          await save(
+            `${name}${suffix}@${SCALE}x.png`,
+            Buffer.from(await page.evaluate((s) => window.__png(s), SCALE), 'base64'),
+          );
       }
-    }
 
-    let durationMs;
-    if (VIDEO.length && hasFfmpeg) {
-      const f = await page.evaluate((o) => window.__frames(o), { scale: SCALE, fps: 30 });
-      const rgba = Buffer.from(f.data, 'base64');
-      durationMs = Math.round((f.count * 1000) / f.fps);
-      for (const fmt of VIDEO) await save(`${name}.${fmt}`, await encodeVideo(fmt, rgba, f));
+      await make({});
+      for (const reduced of REDUCED ? [false, true] : [false]) {
+        const tag = reduced ? '-reduced' : '';
+        const opts = { scale: SCALE, reduced };
+        if (FORMATS.has('gif'))
+          await save(
+            `${name}${tag}.gif`,
+            Buffer.from(await page.evaluate((o) => window.__gif(o), { ...opts, background: BG }), 'base64'),
+          );
+        if (FORMATS.has('apng'))
+          await save(
+            `${name}${tag}.apng.png`,
+            Buffer.from(await page.evaluate((o) => window.__apng(o), opts), 'base64'),
+          );
+        if (FORMATS.has('lottie'))
+          await save(
+            `${name}${tag}.json`,
+            Buffer.from(await page.evaluate((o) => window.__lottie(o), { reduced, size: SIZE })),
+          );
+        if (FORMATS.has('webp')) {
+          try {
+            await save(`${name}${tag}.webp`, Buffer.from(await page.evaluate((o) => window.__webp(o), opts), 'base64'));
+          } catch (e) {
+            if (!reduced && name == ICONS[0]) console.warn(`! webp skipped: ${e.message.split('\n')[0]}`);
+          }
+        }
+      }
+
+      let durationMs;
+      if (VIDEO.length && hasFfmpeg) {
+        const f = await page.evaluate((o) => window.__frames(o), { scale: SCALE, fps: 30 });
+        const rgba = Buffer.from(f.data, 'base64');
+        durationMs = Math.round((f.count * 1000) / f.fps);
+        for (const fmt of VIDEO) await save(`${name}.${fmt}`, await encodeVideo(fmt, rgba, f));
+      }
+      manifest.icons[`${name}${theme == 'line' ? '' : '-' + theme}`] = { durationMs, files };
+      console.log(`✓ ${theme == 'line' ? name : `${name} (${theme})`}: ${Object.keys(files).length} files`);
     }
-    manifest.icons[`${name}${theme == 'line' ? '' : '-' + theme}`] = { durationMs, files };
-    console.log(`✓ ${theme == 'line' ? name : `${name} (${theme})`}: ${Object.keys(files).length} files`);
-  }
   await writeFile(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`\nWrote ${OUT} (${browser.name})`);
 } finally {
@@ -154,14 +195,37 @@ try {
 async function encodeVideo(fmt, rgba, { width, height, fps }) {
   let input = rgba;
   let pix = 'rgba';
-  if (fmt == 'mp4') { input = flatten(rgba, BG); pix = 'rgb24'; }
+  if (fmt == 'mp4') {
+    input = flatten(rgba, BG);
+    pix = 'rgb24';
+  }
   const codec = {
     mp4: ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart'],
     webm: ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '28', '-auto-alt-ref', '0'],
     mov: ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0'],
   }[fmt];
   const out = join(OUT, '.tmp.' + fmt);
-  await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', pix, '-s', `${width}x${height}`, '-r', String(fps), '-i', '-', ...codec, out], input);
+  await run(
+    'ffmpeg',
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      pix,
+      '-s',
+      `${width}x${height}`,
+      '-r',
+      String(fps),
+      '-i',
+      '-',
+      ...codec,
+      out,
+    ],
+    input,
+  );
   const data = await readFile(out);
   await import('node:fs/promises').then((fs) => fs.rm(out));
   return data;
@@ -169,7 +233,10 @@ async function encodeVideo(fmt, rgba, { width, height, fps }) {
 
 /** Composite RGBA over a solid color → RGB. */
 function flatten(rgba, color) {
-  const [r, g, b] = color.replace('#', '').match(/../g).map((h) => parseInt(h, 16));
+  const [r, g, b] = color
+    .replace('#', '')
+    .match(/../g)
+    .map((h) => parseInt(h, 16));
   const out = Buffer.alloc((rgba.length / 4) * 3);
   for (let i = 0, o = 0; i < rgba.length; i += 4, o += 3) {
     const a = rgba[i + 3] / 255;
@@ -191,10 +258,19 @@ function run(cmd, argv, stdin) {
 }
 
 async function launch(preferred) {
-  const tries = { chrome: () => chromium.launch({ channel: 'chrome' }), chromium: () => chromium.launch(), firefox: () => firefox.launch(), webkit: () => webkit.launch() };
+  const tries = {
+    chrome: () => chromium.launch({ channel: 'chrome' }),
+    chromium: () => chromium.launch(),
+    firefox: () => firefox.launch(),
+    webkit: () => webkit.launch(),
+  };
   const order = preferred ? [preferred] : ['chrome', 'chromium', 'firefox', 'webkit'];
   for (const name of order) {
-    try { return { name, instance: await tries[name]() }; } catch (e) { if (preferred) throw e; }
+    try {
+      return { name, instance: await tries[name]() };
+    } catch (e) {
+      if (preferred) throw e;
+    }
   }
   throw new Error('No browser available: install Chrome, or run `npx playwright install chromium`');
 }

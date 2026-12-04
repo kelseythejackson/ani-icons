@@ -29,10 +29,12 @@ export class AniBell extends AnimatedIcon {
 :host([active]) .c{animation:ani-swing calc(.8s / var(--_speed)) calc(.06s / var(--_speed)) ease-in-out}
 /* Damped swing; omitted 0%/100% stops rest at rotate(0) */
 @keyframes ani-swing{15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
-${reduced((h) => `
+${reduced(
+  (h) => `
   ${h} .body,${h} .c{transition:none}
   ${h} .b,${h} .c{animation:none}
-`)}
+`,
+)}
 `;
 }
 

@@ -4,33 +4,103 @@ import { Code } from 'astro:components';
 
 const tags = ['calendar', 'clock', 'lock', 'mail', 'edit', 'sort', 'download', 'sidebar'];
 // Wrapped two tags per line so the rule fits the column without scrolling
-const pairs = Array.from({ length: tags.length / 2 }, (_, i) => tags.slice(i * 2, i * 2 + 2).map((t) => `ani-${t}`).join(', '));
+const pairs = Array.from({ length: tags.length / 2 }, (_, i) =>
+  tags
+    .slice(i * 2, i * 2 + 2)
+    .map((t) => `ani-${t}`)
+    .join(', '),
+);
 const selector = `:is(\n  ${pairs.join(',\n  ')}\n)`;
 ---
 
 <figure class="set" data-play-group>
-  <button type="button" class="ex-play play" data-play aria-label="Play both rows">Play</button>
-  <figcaption><strong>One rule restyles the whole set</strong> Part names are shared, so a single selector makes every icon two-tone.</figcaption>
+  <button type="button" class="ex-play play" data-play aria-label="Play both rows">
+    Play
+  </button>
+  <figcaption>
+    <strong>One rule restyles the whole set</strong> Part names are shared, so a single selector makes every icon
+    two-tone.
+  </figcaption>
   <Code lang="css" theme="github-dark-default" code={`${selector}::part(detail) {\n  stroke: #94a3b8;\n}`} />
   <div class="rows">
-    <div class="row"><span class="label">Default</span><span class="icons">{tags.map((t) => { const Tag = `ani-${t}` as AniTag; return <Tag trigger="manual" label=""></Tag>; })}</span></div>
-    <div class="row row--two"><span class="label">Two-tone</span><span class="icons">{tags.map((t) => { const Tag = `ani-${t}` as AniTag; return <Tag trigger="manual" label=""></Tag>; })}</span></div>
+    <div class="row">
+      <span class="label">Default</span>
+      <span class="icons">
+        {tags.map((t) => {
+          const Tag = `ani-${t}` as AniTag;
+          return <Tag trigger="manual" label="" />;
+        })}
+      </span>
+    </div>
+    <div class="row row--two">
+      <span class="label">Two-tone</span>
+      <span class="icons">
+        {tags.map((t) => {
+          const Tag = `ani-${t}` as AniTag;
+          return <Tag trigger="manual" label="" />;
+        })}
+      </span>
+    </div>
   </div>
 </figure>
 
 <style>
   .set {
-    position: relative; display: grid; gap: 14px; margin: 0; padding: 20px;
-    background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+    position: relative;
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
   }
-  .play { position: absolute; top: 18px; right: 18px; }
-  figcaption strong { padding-right: 72px; }
-  figcaption { font-size: 14px; line-height: 1.5; color: var(--muted); }
-  figcaption strong { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 700; color: var(--navy); }
-  .rows { display: grid; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 14px 4px; color: var(--navy); }
-  .row + .row { border-top: 1px solid var(--line); }
-  .label { width: 88px; font-size: 14px; font-weight: 700; }
-  .icons { display: flex; flex-wrap: wrap; gap: 14px 22px; --ani-size: 30px; }
-  .row--two .icons > *::part(detail) { stroke: light-dark(#94a3b8, #6b7799); }
+  .play {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+  }
+  figcaption strong {
+    padding-right: 72px;
+  }
+  figcaption {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  figcaption strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .rows {
+    display: grid;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    padding: 14px 4px;
+    color: var(--navy);
+  }
+  .row + .row {
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    width: 88px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    --ani-size: 30px;
+  }
+  .row--two .icons > *::part(detail) {
+    stroke: light-dark(#94a3b8, #6b7799);
+  }
 </style>

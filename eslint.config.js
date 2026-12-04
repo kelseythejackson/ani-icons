@@ -7,15 +7,26 @@ import globals from 'globals';
 export default [
   {
     ignores: [
-      '**/dist/', '**/node_modules/', 'exports/', 'tests/types/generated/', 'tests/ios/out/',
-      'angular/', 'site/.astro/',
+      '**/dist/',
+      '**/node_modules/',
+      'exports/',
+      'tests/types/generated/',
+      'tests/ios/out/',
+      'angular/',
+      'site/.astro/',
     ],
   },
   js.configs.recommended,
   { files: ['src/**/*.js'], languageOptions: { globals: globals.browser } },
-  { files: ['scripts/**/*.mjs', 'tests/**/*.mjs', 'site/**/*.mjs', 'eslint.config.js'], languageOptions: { globals: globals.node } },
+  {
+    files: ['scripts/**/*.mjs', 'tests/**/*.mjs', 'site/**/*.mjs', 'eslint.config.js'],
+    languageOptions: { globals: globals.node },
+  },
   // The test runners and the exporter pass callbacks to page.evaluate(), which run in the browser
-  { files: ['tests/**/*.mjs', 'scripts/export-assets.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  {
+    files: ['tests/**/*.mjs', 'scripts/export-assets.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {

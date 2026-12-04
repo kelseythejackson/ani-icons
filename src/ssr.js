@@ -117,7 +117,15 @@ function parseAttrs(src) {
   const attrs = {};
   for (const [, k, dq, sq, uq] of src.matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
     const raw = dq ?? sq ?? uq;
-    attrs[k.toLowerCase()] = raw == null ? true : raw.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    attrs[k.toLowerCase()] =
+      raw == null
+        ? true
+        : raw
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&');
   }
   return attrs;
 }
@@ -135,7 +143,8 @@ export function injectShadowRoots(html) {
   // script that mentions "<ani-play>" must not get a shadow root injected into it).
   // split() with two groups yields [text, skipped region, tag name, text, …]: keep the
   // region as is, drop the tag-name capture, process the text.
-  return html.split(/(<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\2\s*>)/i)
+  return html
+    .split(/(<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\2\s*>)/i)
     .map((part, i) => (i % 3 == 0 ? inject(part) : i % 3 == 1 ? part : ''))
     .join('');
 }

@@ -1,7 +1,9 @@
 ---
 // The last word: a cobalt block with the two ways in, and a heart that pops once as it scrolls in.
 import { href } from '../../lib/url';
-interface Props { count: number }
+interface Props {
+  count: number;
+}
 const { count } = Astro.props;
 ---
 
@@ -11,8 +13,12 @@ const { count } = Astro.props;
       <h2 id="closing-title">Free to use. Fun to ship.</h2>
       <p>MIT licensed, no account and no seat count. Install it and give your buttons a little life.</p>
       <div class="closing__actions">
-        <a class="c-btn c-btn--sun" href={href('docs/')}>Install ani-icons</a>
-        <a class="c-btn c-btn--white" href={href('icons/')}>Browse all {count}</a>
+        <a class="c-btn c-btn--sun" href={href('docs/')}>
+          Install ani-icons
+        </a>
+        <a class="c-btn c-btn--white" href={href('icons/')}>
+          Browse all {count}
+        </a>
       </div>
     </div>
     <div class="burst">
@@ -22,32 +28,102 @@ const { count } = Astro.props;
 </section>
 
 <style>
-  .closing-wrap { padding: clamp(48px, 6vw, 96px) var(--gutter); }
+  .closing-wrap {
+    padding: clamp(48px, 6vw, 96px) var(--gutter);
+  }
   .closing {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px;
-    padding: clamp(40px, 6vw, 88px); border-radius: var(--r-xl); background: var(--cobalt); color: #fff;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 48px;
+    padding: clamp(40px, 6vw, 88px);
+    border-radius: var(--r-xl);
+    background: var(--cobalt);
+    color: #fff;
   }
-  h2 { max-width: 11ch; font-size: clamp(40px, 5.4vw, 72px); letter-spacing: -0.04em; color: #fff; }
-  p { max-width: 40ch; margin-top: 20px; font-size: 19px; font-weight: 500; line-height: 1.5; }
-  .closing__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  h2 {
+    max-width: 11ch;
+    font-size: clamp(40px, 5.4vw, 72px);
+    letter-spacing: -0.04em;
+    color: #fff;
+  }
+  p {
+    max-width: 40ch;
+    margin-top: 20px;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .closing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+  }
   .c-btn {
-    display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px;
-    font-size: 17px; font-weight: 700; text-decoration: none; color: #1b1446; box-shadow: 0 4px 0 #1b1446;
-    transition: transform .15s, box-shadow .15s;
+    display: inline-flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 28px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #1b1446;
+    box-shadow: 0 4px 0 #1b1446;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
   }
-  .c-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #1b1446; }
-  .c-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .c-btn--sun { background: var(--sun); }
-  .c-btn--white { background: #fff; }
+  .c-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #1b1446;
+  }
+  .c-btn:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .c-btn--sun {
+    background: var(--sun);
+  }
+  .c-btn--white {
+    background: #fff;
+  }
   .burst {
-    display: grid; place-items: center; width: clamp(180px, 22vw, 280px); aspect-ratio: 1; border-radius: 50%;
-    background: var(--sun); color: #1b1446; rotate: -8deg; --ani-active-color: var(--gum); --ani-focus-color: #1b1446;
+    display: grid;
+    place-items: center;
+    width: clamp(180px, 22vw, 280px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sun);
+    color: #1b1446;
+    rotate: -8deg;
+    --ani-active-color: var(--gum);
+    --ani-focus-color: #1b1446;
   }
   @media (max-width: 800px) {
-    .closing { grid-template-columns: 1fr; }
-    .burst { order: -1; width: 140px; }
-    .burst ani-heart { --ani-size: 84px !important; } /* beats the inline size */
+    .closing {
+      grid-template-columns: 1fr;
+    }
+    .burst {
+      order: -1;
+      width: 140px;
+    }
+    .burst ani-heart {
+      --ani-size: 84px !important;
+    } /* beats the inline size */
   }
-  @media (max-width: 520px) { .c-btn { flex: 1; justify-content: center; } }
-  @media (prefers-reduced-motion: reduce) { .c-btn, .c-btn:hover { transition: none; transform: none; } }
+  @media (max-width: 520px) {
+    .c-btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-btn,
+    .c-btn:hover {
+      transition: none;
+      transform: none;
+    }
+  }
 </style>

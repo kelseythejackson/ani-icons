@@ -40,8 +40,10 @@ export default function docsPlugin({ base = '/', repo = '' } = {}) {
       if (id === page && !m[2]) return null; // a link to the page it's already on: keep the words, drop the link
       return `${b}docs/${id === 'index' ? '' : `${id}/`}${m[2] ? `#${m[2]}` : ''}`;
     }
-    if ((m = url.match(/^(?:(?:\.\.\/)*|\.\/)?angular\/README\.md(#.*)?$/))) return `${b}docs/frameworks/angular-directives/${m[1] ?? ''}`;
-    if ((m = url.match(/^(?:(?:\.\.\/)*docs\/icons\/|\.\/)?([a-z]+)\.md(#.*)?$/))) return `${b}icons/${m[1]}/${m[2] ?? ''}`;
+    if ((m = url.match(/^(?:(?:\.\.\/)*|\.\/)?angular\/README\.md(#.*)?$/)))
+      return `${b}docs/frameworks/angular-directives/${m[1] ?? ''}`;
+    if ((m = url.match(/^(?:(?:\.\.\/)*docs\/icons\/|\.\/)?([a-z]+)\.md(#.*)?$/)))
+      return `${b}icons/${m[1]}/${m[2] ?? ''}`;
     if (repo) return `${repo.replace(/\/$/, '')}/blob/main/${url.replace(/^(\.\.\/)+|^\.\//, '')}`;
     return null;
   };
@@ -50,7 +52,9 @@ export default function docsPlugin({ base = '/', repo = '' } = {}) {
   return (/** @type {import('satteri').PluginFactoryContext} */ doc) => {
     const isIcon = /\/docs\/icons\/[^/]+\.md$/.test(doc.fileURL?.pathname ?? '');
     // README pages are rendered with #page=<id> on their file URL (guide-split.mjs)
-    const page = /(?<!angular)\/README\.md$/.test(doc.fileURL?.pathname ?? '') ? (doc.fileURL?.hash.match(/page=(.+)$/)?.[1] ?? null) : null;
+    const page = /(?<!angular)\/README\.md$/.test(doc.fileURL?.pathname ?? '')
+      ? (doc.fileURL?.hash.match(/page=(.+)$/)?.[1] ?? null)
+      : null;
     return {
       name: 'ani-icons-docs',
       before(root, ctx) {
@@ -70,7 +74,12 @@ export default function docsPlugin({ base = '/', repo = '' } = {}) {
         const next = rewrite(node.url, page);
         if (next === null) {
           // Keep the link text (plain or inline code), drop the link.
-          ctx.replaceNode(node, node.children.map((c) => ('value' in c ? { type: c.type, value: c.value } : { type: 'text', value: ctx.textContent(c) })));
+          ctx.replaceNode(
+            node,
+            node.children.map((c) =>
+              'value' in c ? { type: c.type, value: c.value } : { type: 'text', value: ctx.textContent(c) },
+            ),
+          );
         } else if (next !== node.url) {
           ctx.setField(node, 'url', next);
         }

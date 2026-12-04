@@ -11,7 +11,70 @@
  * Pattern follows the Vue docs' "Web Components and TypeScript" guide.
  */
 import type { EmitFn, HTMLAttributes, PublicProps } from 'vue';
-import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger, AniUpload, AniShare, AniUndo, AniPin, AniLock, AniFilter, AniTheme, AniStar, AniPlus, AniVolume, AniSettings, AniEdit, AniExternal, AniLogout, AniCart, AniFullscreen, AniMore, AniMic, AniFolder, AniThumbs, AniCode, AniComment, AniLink, AniAttach, AniClose, AniInfo, AniSort, AniLocation, AniCalendar, AniCamera, AniMail, AniSidebar, AniFlag, AniRepeat, AniWifi, AniSparkle, AniHome, AniGlobe, AniClock, AniSkip, AniShield, AniRocket } from './index';
+import type {
+  AniAlert,
+  AniBack,
+  AniBell,
+  AniBookmark,
+  AniDownload,
+  AniCheck,
+  AniChevron,
+  AniCopy,
+  AniEye,
+  AniHeart,
+  AniPlay,
+  AniMenu,
+  AniProgress,
+  AniRefresh,
+  AniSearch,
+  AniSend,
+  AniSpinner,
+  AniToggleEvent,
+  AniTrash,
+  AniTrigger,
+  AniUpload,
+  AniShare,
+  AniUndo,
+  AniPin,
+  AniLock,
+  AniFilter,
+  AniTheme,
+  AniStar,
+  AniPlus,
+  AniVolume,
+  AniSettings,
+  AniEdit,
+  AniExternal,
+  AniLogout,
+  AniCart,
+  AniFullscreen,
+  AniMore,
+  AniMic,
+  AniFolder,
+  AniThumbs,
+  AniCode,
+  AniComment,
+  AniLink,
+  AniAttach,
+  AniClose,
+  AniInfo,
+  AniSort,
+  AniLocation,
+  AniCalendar,
+  AniCamera,
+  AniMail,
+  AniSidebar,
+  AniFlag,
+  AniRepeat,
+  AniWifi,
+  AniSparkle,
+  AniHome,
+  AniGlobe,
+  AniClock,
+  AniSkip,
+  AniShield,
+  AniRocket,
+} from './index';
 
 /**
  * Booleans: once the element is defined, Vue sets the `active` property, so
@@ -63,11 +126,7 @@ type EventMap<T> = { [K in keyof T]: Event };
 type VueEmit<T extends EventMap<T>> = EmitFn<{ [K in keyof T]: (event: T[K]) => void }>;
 
 /** Turns an element class into something Vue's template type checker understands. */
-type DefineCustomElement<
-  E extends HTMLElement,
-  Props,
-  Events extends EventMap<Events> = {},
-> = new () => E & {
+type DefineCustomElement<E extends HTMLElement, Props, Events extends EventMap<Events> = {}> = new () => E & {
   /** Props as Vue sees them in templates. */
   $props: HTMLAttributes & Props & PublicProps;
   /** Lets vue-tsc type @event handlers. */
@@ -135,7 +194,15 @@ declare module 'vue' {
     'ani-eye': DefineCustomElement<AniEye, AniToggleIconVueProps, AniToggleIconEvents>;
     // camelCase: vue-tsc normalizes the template's active-label to activeLabel (Vue still sets the attribute)
     'ani-play': DefineCustomElement<AniPlay, AniToggleIconVueProps & { activeLabel?: string }, AniToggleIconEvents>;
-    'ani-chevron': DefineCustomElement<AniChevron, AniToggleIconVueProps & { direction?: 'down' | 'right' }, AniToggleIconEvents>;
-    'ani-copy': DefineCustomElement<AniCopy, AniToggleIconVueProps & { activeLabel?: string; duration?: number | string }, AniToggleIconEvents>;
+    'ani-chevron': DefineCustomElement<
+      AniChevron,
+      AniToggleIconVueProps & { direction?: 'down' | 'right' },
+      AniToggleIconEvents
+    >;
+    'ani-copy': DefineCustomElement<
+      AniCopy,
+      AniToggleIconVueProps & { activeLabel?: string; duration?: number | string },
+      AniToggleIconEvents
+    >;
   }
 }

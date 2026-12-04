@@ -11,7 +11,70 @@
  * is defined. Uses the documented `svelte/elements` augmentation.
  */
 import type { HTMLAttributes } from 'svelte/elements';
-import type { AniAlert, AniBack, AniBell, AniBookmark, AniDownload, AniCheck, AniChevron, AniCopy, AniEye, AniHeart, AniPlay, AniMenu, AniProgress, AniRefresh, AniSearch, AniSend, AniSpinner, AniToggleEvent, AniTrash, AniTrigger, AniUpload, AniShare, AniUndo, AniPin, AniLock, AniFilter, AniTheme, AniStar, AniPlus, AniVolume, AniSettings, AniEdit, AniExternal, AniLogout, AniCart, AniFullscreen, AniMore, AniMic, AniFolder, AniThumbs, AniCode, AniComment, AniLink, AniAttach, AniClose, AniInfo, AniSort, AniLocation, AniCalendar, AniCamera, AniMail, AniSidebar, AniFlag, AniRepeat, AniWifi, AniSparkle, AniHome, AniGlobe, AniClock, AniSkip, AniShield, AniRocket } from './index';
+import type {
+  AniAlert,
+  AniBack,
+  AniBell,
+  AniBookmark,
+  AniDownload,
+  AniCheck,
+  AniChevron,
+  AniCopy,
+  AniEye,
+  AniHeart,
+  AniPlay,
+  AniMenu,
+  AniProgress,
+  AniRefresh,
+  AniSearch,
+  AniSend,
+  AniSpinner,
+  AniToggleEvent,
+  AniTrash,
+  AniTrigger,
+  AniUpload,
+  AniShare,
+  AniUndo,
+  AniPin,
+  AniLock,
+  AniFilter,
+  AniTheme,
+  AniStar,
+  AniPlus,
+  AniVolume,
+  AniSettings,
+  AniEdit,
+  AniExternal,
+  AniLogout,
+  AniCart,
+  AniFullscreen,
+  AniMore,
+  AniMic,
+  AniFolder,
+  AniThumbs,
+  AniCode,
+  AniComment,
+  AniLink,
+  AniAttach,
+  AniClose,
+  AniInfo,
+  AniSort,
+  AniLocation,
+  AniCalendar,
+  AniCamera,
+  AniMail,
+  AniSidebar,
+  AniFlag,
+  AniRepeat,
+  AniWifi,
+  AniSparkle,
+  AniHome,
+  AniGlobe,
+  AniClock,
+  AniSkip,
+  AniShield,
+  AniRocket,
+} from './index';
 
 /** null / undefined remove the attribute (safe before the element upgrades). */
 type BoolProp = boolean | null | undefined;
@@ -113,6 +176,9 @@ declare module 'svelte/elements' {
     'ani-eye': AniToggleIconSvelteProps<AniEye>;
     'ani-play': AniToggleIconSvelteProps<AniPlay> & { 'active-label'?: string | null };
     'ani-chevron': AniToggleIconSvelteProps<AniChevron> & { direction?: 'down' | 'right' | null };
-    'ani-copy': AniToggleIconSvelteProps<AniCopy> & { 'active-label'?: string | null; duration?: number | string | null };
+    'ani-copy': AniToggleIconSvelteProps<AniCopy> & {
+      'active-label'?: string | null;
+      duration?: number | string | null;
+    };
   }
 }

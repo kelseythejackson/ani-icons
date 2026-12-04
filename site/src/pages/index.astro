@@ -36,7 +36,10 @@ const bars = ['heart', 'bell', 'send', 'menu'].map((name) => ({ name, bytes: siz
 
 <style>
   /* Rounded cloud sections sit inset from the page edge on wide screens */
-  .home > :global(.stack), .home > :global(.proof) { margin-inline: clamp(0px, 2vw, 32px); }
+  .home > :global(.stack),
+  .home > :global(.proof) {
+    margin-inline: clamp(0px, 2vw, 32px);
+  }
 </style>
 
 <script>

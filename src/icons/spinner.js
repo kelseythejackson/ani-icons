@@ -25,10 +25,12 @@ export class AniSpinner extends AnimatedIcon {
 :host([paused]) .R,:host([paused]) .arc{animation-play-state:paused}
 @keyframes ani-spin{to{transform:rotate(1turn)}}
 @keyframes ani-dash{50%{stroke-dasharray:65 100;stroke-dashoffset:-15}to{stroke-dasharray:25 100;stroke-dashoffset:-100}}
-${reduced((h) => `
+${reduced(
+  (h) => `
   ${h} .R{animation:none}
   ${h} .arc{stroke-dasharray:none;animation:ani-fade calc(2s / var(--_speed)) ease-in-out infinite alternate}
-`)}
+`,
+)}
 @keyframes ani-fade{from{opacity:1}to{opacity:.35}}
 `;
 }

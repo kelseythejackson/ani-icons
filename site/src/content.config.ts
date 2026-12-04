@@ -18,9 +18,19 @@ export const collections = {
   docs: defineCollection({
     loader: guideLoader(),
     schema: z.object({
-      title: z.string(), group: z.string(), description: z.string(),
+      title: z.string(),
+      group: z.string(),
+      description: z.string(),
       // Set when the page has live examples (see segmentsOf in guide-split.mjs)
-      segments: z.array(z.union([z.object({ html: z.string() }), z.object({ example: z.string() }), z.object({ tabs: z.string(), lang: z.string(), code: z.string() })])).optional(),
+      segments: z
+        .array(
+          z.union([
+            z.object({ html: z.string() }),
+            z.object({ example: z.string() }),
+            z.object({ tabs: z.string(), lang: z.string(), code: z.string() }),
+          ]),
+        )
+        .optional(),
     }),
   }),
 };

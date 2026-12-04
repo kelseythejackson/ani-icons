@@ -1,7 +1,11 @@
 ---
 // Four promises, each with a live proof: a real toggle and its ARIA state, the reduced-motion
 // version, real sizes from this build, and the CSS variables at work.
-interface Props { base: number; avg: number; bars: { name: string; bytes: number }[] }
+interface Props {
+  base: number;
+  avg: number;
+  bars: { name: string; bytes: number }[];
+}
 const { base, avg, bars } = Astro.props;
 const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} KB` : `${n} bytes`);
 const max = Math.max(base, ...bars.map((b) => b.bytes));
@@ -12,10 +16,14 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
   <div class="cards">
     <article class="card-f card-f--gum">
       <h3>Real buttons inside.</h3>
-      <p>Each toggle is a native button with <code>aria-pressed</code>, so keyboards and screen readers just work.</p>
+      <p>
+        Each toggle is a native button with <code>aria-pressed</code>, so keyboards and screen readers just work.
+      </p>
       <div class="demo demo--aria">
         <ani-heart size="88" label="Like" data-aria-heart></ani-heart>
-        <code aria-hidden="true">aria-pressed="<span data-aria-out>false</span>"</code>
+        <code aria-hidden="true">
+          aria-pressed="<span data-aria-out>false</span>"
+        </code>
       </div>
     </article>
 
@@ -23,20 +31,33 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
       <h3>Calm mode, built in.</h3>
       <p>When someone asks for less motion, the bell fills instead of swinging.</p>
       <div class="demo demo--calm" data-calm>
-        <figure><ani-bell size="64" label="Notifications, your motion setting"></ani-bell><figcaption data-calm-own>Full motion</figcaption></figure>
-        <figure><ani-bell size="64" label="Notifications, reduced motion" motion="reduce"></ani-bell><figcaption>Reduced</figcaption></figure>
-        <button type="button" class="ring" data-calm-ring>Ring both</button>
+        <figure>
+          <ani-bell size="64" label="Notifications, your motion setting"></ani-bell>
+          <figcaption data-calm-own>Full motion</figcaption>
+        </figure>
+        <figure>
+          <ani-bell size="64" label="Notifications, reduced motion" motion="reduce"></ani-bell>
+          <figcaption>Reduced</figcaption>
+        </figure>
+        <button type="button" class="ring" data-calm-ring>
+          Ring both
+        </button>
       </div>
     </article>
 
     <article class="card-f card-f--sun">
       <h3>Tiny on the wire.</h3>
-      <p>A {fmt(base)} base, then about {avg} bytes for each icon you import.</p>
+      <p>
+        A {fmt(base)} base, then about {avg} bytes for each icon you import.
+      </p>
       <dl class="bars">
         {[{ name: 'base', bytes: base }, ...bars].map((b) => (
           <div>
             <dt>{b.name}</dt>
-            <dd><span style={`width: ${(b.bytes / max) * 100}%`}></span>{fmt(b.bytes)}</dd>
+            <dd>
+              <span style={`width: ${(b.bytes / max) * 100}%`}></span>
+              {fmt(b.bytes)}
+            </dd>
           </div>
         ))}
       </dl>
@@ -47,54 +68,201 @@ const max = Math.max(base, ...bars.map((b) => b.bytes));
       <h3>Your colors, your weight.</h3>
       <p>Recolor every on state with one variable, or thicken strokes with another.</p>
       <div class="demo demo--tune">
-        <ani-bell size="64" active label="Bell in sunflower, thin stroke" style="--ani-active-color: var(--sun); --ani-stroke: 1.5"></ani-bell>
-        <ani-bell size="64" active label="Bell in bubblegum, regular stroke" style="--ani-active-color: var(--gum)"></ani-bell>
-        <ani-bell size="64" active label="Bell in mint, heavy stroke" style="--ani-active-color: var(--mint); --ani-stroke: 3.5"></ani-bell>
+        <ani-bell
+          size="64"
+          active
+          label="Bell in sunflower, thin stroke"
+          style="--ani-active-color: var(--sun); --ani-stroke: 1.5"
+        ></ani-bell>
+        <ani-bell
+          size="64"
+          active
+          label="Bell in bubblegum, regular stroke"
+          style="--ani-active-color: var(--gum)"
+        ></ani-bell>
+        <ani-bell
+          size="64"
+          active
+          label="Bell in mint, heavy stroke"
+          style="--ani-active-color: var(--mint); --ani-stroke: 3.5"
+        ></ani-bell>
       </div>
-      <p class="vars"><code>--ani-active-color</code> <code>--ani-stroke</code></p>
+      <p class="vars">
+        <code>--ani-active-color</code> <code>--ani-stroke</code>
+      </p>
     </article>
   </div>
 </section>
 
 <style>
-  .features { display: grid; gap: 48px; padding: clamp(64px, 8vw, 112px) var(--gutter); }
-  h2 { max-width: 20ch; font-size: clamp(36px, 4.6vw, 60px); letter-spacing: -0.035em; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .card-f { display: grid; align-content: start; gap: 14px; padding: 40px; border-radius: var(--r-lg); color: var(--on-color); --ani-focus-color: var(--on-color); }
-  .card-f--gum { background: var(--gum); }
-  .card-f--mint { background: var(--mint); }
-  .card-f--sun { background: var(--sun); }
-  .card-f--cobalt { background: var(--cobalt); color: #fff; --ani-focus-color: #fff; }
-  h3 { font-size: clamp(26px, 2.4vw, 32px); }
-  p { max-width: 38ch; font-size: 18px; line-height: 1.5; }
-  .card-f :not(pre) > code { background: rgb(255 255 255 / .55); color: inherit; }
-  .card-f--cobalt :not(pre) > code { background: rgb(255 255 255 / .16); }
-  .demo { display: flex; align-items: center; gap: 24px; margin-top: 16px; padding: 20px 24px; border-radius: var(--r-md); background: rgb(255 255 255 / .5); }
-  .card-f--cobalt .demo { background: rgb(255 255 255 / .12); }
-  .demo--aria { --ani-active-color: var(--on-color); }
-  .demo--aria code { font-size: 16px; padding: 6px 12px; white-space: nowrap; }
-  .demo--calm { flex-wrap: wrap; --ani-active-color: var(--on-color); }
-  .demo--calm figure { display: grid; justify-items: center; gap: 6px; margin: 0; }
-  .demo--calm figcaption { font-size: 14px; font-weight: 600; }
-  .ring {
-    margin-left: auto; min-height: 44px; padding: 0 20px; border: 2px solid var(--on-color); border-radius: 999px;
-    background: transparent; color: var(--on-color); font: 700 16px var(--font); cursor: pointer;
+  .features {
+    display: grid;
+    gap: 48px;
+    padding: clamp(64px, 8vw, 112px) var(--gutter);
   }
-  .ring:hover { background: rgb(255 255 255 / .5); }
-  .ring:focus-visible { outline-color: var(--on-color); }
-  .bars { display: grid; gap: 10px; margin: 16px 0 0; }
-  .bars div { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; }
-  .bars dt { font-size: 15px; font-weight: 700; }
-  .bars dd { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .bars dd span { height: 18px; min-width: 8px; border-radius: 999px; background: var(--on-color); }
-  .fine { font-size: 14px; font-weight: 500; }
-  .demo--tune { justify-content: space-around; color: #fff; }
-  .vars { display: flex; flex-wrap: wrap; gap: 8px; font-size: 15px; }
-  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+  h2 {
+    max-width: 20ch;
+    font-size: clamp(36px, 4.6vw, 60px);
+    letter-spacing: -0.035em;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .card-f {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: 40px;
+    border-radius: var(--r-lg);
+    color: var(--on-color);
+    --ani-focus-color: var(--on-color);
+  }
+  .card-f--gum {
+    background: var(--gum);
+  }
+  .card-f--mint {
+    background: var(--mint);
+  }
+  .card-f--sun {
+    background: var(--sun);
+  }
+  .card-f--cobalt {
+    background: var(--cobalt);
+    color: #fff;
+    --ani-focus-color: #fff;
+  }
+  h3 {
+    font-size: clamp(26px, 2.4vw, 32px);
+  }
+  p {
+    max-width: 38ch;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .card-f :not(pre) > code {
+    background: rgb(255 255 255 / 0.55);
+    color: inherit;
+  }
+  .card-f--cobalt :not(pre) > code {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .demo {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 16px;
+    padding: 20px 24px;
+    border-radius: var(--r-md);
+    background: rgb(255 255 255 / 0.5);
+  }
+  .card-f--cobalt .demo {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .demo--aria {
+    --ani-active-color: var(--on-color);
+  }
+  .demo--aria code {
+    font-size: 16px;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+  .demo--calm {
+    flex-wrap: wrap;
+    --ani-active-color: var(--on-color);
+  }
+  .demo--calm figure {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .demo--calm figcaption {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ring {
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 2px solid var(--on-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--on-color);
+    font: 700 16px var(--font);
+    cursor: pointer;
+  }
+  .ring:hover {
+    background: rgb(255 255 255 / 0.5);
+  }
+  .ring:focus-visible {
+    outline-color: var(--on-color);
+  }
+  .bars {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 0;
+  }
+  .bars div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .bars dt {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .bars dd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .bars dd span {
+    height: 18px;
+    min-width: 8px;
+    border-radius: 999px;
+    background: var(--on-color);
+  }
+  .fine {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .demo--tune {
+    justify-content: space-around;
+    color: #fff;
+  }
+  .vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 15px;
+  }
+  @media (max-width: 900px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 520px) {
-    .card-f { padding: 28px 24px; }
-    .demo { padding: 16px; gap: 16px; }
-    .ring { margin-left: 0; width: 100%; }
-    .demo--aria code { font-size: 13px; padding: 4px 8px; }
+    .card-f {
+      padding: 28px 24px;
+    }
+    .demo {
+      padding: 16px;
+      gap: 16px;
+    }
+    .ring {
+      margin-left: 0;
+      width: 100%;
+    }
+    .demo--aria code {
+      font-size: 13px;
+      padding: 4px 8px;
+    }
   }
 </style>

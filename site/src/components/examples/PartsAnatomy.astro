@@ -3,36 +3,79 @@
 // The colors come from real ::part() rules, the same API the page describes.
 // `figures` swaps in other icons; `bare` drops the heading and the ::part() legend (PartsVaried).
 type Figure = { tag: string; attrs?: Record<string, string>; parts: [string, string][] };
-interface Props { figures?: Figure[]; bare?: boolean }
+interface Props {
+  figures?: Figure[];
+  bare?: boolean;
+}
 const DEFAULT: Figure[] = [
-  { tag: 'bell', attrs: {}, parts: [['shape', 'body'], ['accent', 'clapper']] },
-  { tag: 'lock', attrs: {}, parts: [['shape', 'body'], ['detail', 'keyhole'], ['accent', 'shackle']] },
-  { tag: 'download', attrs: {}, parts: [['shape', 'tray'], ['detail', 'shaft'], ['accent', 'arrowhead']] },
+  {
+    tag: 'bell',
+    attrs: {},
+    parts: [
+      ['shape', 'body'],
+      ['accent', 'clapper'],
+    ],
+  },
+  {
+    tag: 'lock',
+    attrs: {},
+    parts: [
+      ['shape', 'body'],
+      ['detail', 'keyhole'],
+      ['accent', 'shackle'],
+    ],
+  },
+  {
+    tag: 'download',
+    attrs: {},
+    parts: [
+      ['shape', 'tray'],
+      ['detail', 'shaft'],
+      ['accent', 'arrowhead'],
+    ],
+  },
 ];
 const { figures = DEFAULT, bare = false } = Astro.props;
 ---
 
 <figure class:list={['anatomy', { 'anatomy--bare': bare }]} data-play-group>
   {bare ? (
-    <button type="button" class="ex-play" data-play aria-label="Play the three icons">Play</button>
+    <button type="button" class="ex-play" data-play aria-label="Play the three icons">
+      Play
+    </button>
   ) : (
-  <figcaption>
-    <span class="title"><strong>Every icon names its pieces the same way</strong><button type="button" class="ex-play" data-play aria-label="Play the three icons">Play</button></span>
-    <span class="legend">
-      <span class="key key--shape"><code>::part(shape)</code> main silhouette</span>
-      <span class="key key--detail"><code>::part(detail)</code> secondary marks</span>
-      <span class="key key--accent"><code>::part(accent)</code> the accent mark</span>
-    </span>
-  </figcaption>
+    <figcaption>
+      <span class="title">
+        <strong>Every icon names its pieces the same way</strong>
+        <button type="button" class="ex-play" data-play aria-label="Play the three icons">
+          Play
+        </button>
+      </span>
+      <span class="legend">
+        <span class="key key--shape">
+          <code>::part(shape)</code> main silhouette
+        </span>
+        <span class="key key--detail">
+          <code>::part(detail)</code> secondary marks
+        </span>
+        <span class="key key--accent">
+          <code>::part(accent)</code> the accent mark
+        </span>
+      </span>
+    </figcaption>
   )}
   <div class="figs">
     {figures.map(({ tag, attrs = {}, parts }) => {
       const Tag = `ani-${tag}` as AniTag;
       return (
         <div class="fig">
-          <Tag trigger="manual" label="" {...attrs}></Tag>
+          <Tag trigger="manual" label="" {...attrs} />
           <code class="name">&lt;ani-{tag}&gt;</code>
-          <span class="parts">{parts.map(([p, label]) => <span class={`key key--${p}`}>{label}</span>)}</span>
+          <span class="parts">
+            {parts.map(([p, label]) => (
+              <span class={`key key--${p}`}>{label}</span>
+            ))}
+          </span>
         </div>
       );
     })}
@@ -45,27 +88,105 @@ const { figures = DEFAULT, bare = false } = Astro.props;
     --shape: var(--blue);
     --detail: light-dark(#b57600, #ffc43d);
     --accent: light-dark(#d93a4c, #ff7a88);
-    display: grid; gap: 16px; margin: 0; padding: 20px;
-    background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
   }
-  figcaption { display: grid; gap: 10px; }
+  figcaption {
+    display: grid;
+    gap: 10px;
+  }
   /* Bare: no caption, so the Play button sits over the figures' top-right corner */
-  .anatomy--bare { position: relative; }
-  .anatomy--bare > .ex-play { position: absolute; top: 28px; right: 28px; z-index: 1; }
-  .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-  figcaption strong { font-size: 17px; font-weight: 700; color: var(--navy); }
-  .legend, .parts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .key::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
-  .key code { font-size: 12px; }
-  .key--shape { --c: var(--shape); }
-  .key--detail { --c: var(--detail); }
-  .key--accent { --c: var(--accent); }
-  .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
-  .fig { display: grid; justify-items: center; gap: 12px; padding: 24px 16px 18px; border-radius: 18px; background: var(--bg); --ani-size: 88px; color: var(--navy); }
-  .fig > :first-child::part(shape) { stroke: var(--shape); }
-  .fig > :first-child::part(detail) { stroke: var(--detail); }
-  .fig > :first-child { --ani-accent-color: var(--accent); } /* accent marks mix lines and solids: color them with the token */
-  .name { padding: 0; background: none; font-size: 13px; color: var(--navy); }
-  .parts { justify-content: center; }
+  .anatomy--bare {
+    position: relative;
+  }
+  .anatomy--bare > .ex-play {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    z-index: 1;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  figcaption strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .legend,
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .key::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    flex: none;
+  }
+  .key code {
+    font-size: 12px;
+  }
+  .key--shape {
+    --c: var(--shape);
+  }
+  .key--detail {
+    --c: var(--detail);
+  }
+  .key--accent {
+    --c: var(--accent);
+  }
+  .figs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 12px;
+  }
+  .fig {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px 16px 18px;
+    border-radius: 18px;
+    background: var(--bg);
+    --ani-size: 88px;
+    color: var(--navy);
+  }
+  .fig > :first-child::part(shape) {
+    stroke: var(--shape);
+  }
+  .fig > :first-child::part(detail) {
+    stroke: var(--detail);
+  }
+  .fig > :first-child {
+    --ani-accent-color: var(--accent);
+  } /* accent marks mix lines and solids: color them with the token */
+  .name {
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    color: var(--navy);
+  }
+  .parts {
+    justify-content: center;
+  }
 </style>

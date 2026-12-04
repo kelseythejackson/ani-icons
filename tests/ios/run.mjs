@@ -36,14 +36,19 @@ for (let i = 2; i < process.argv.length; i++) {
 const DEVICE = args.device ?? 'iPhone 17 Pro';
 const LIMIT = +(args.limit ?? 1);
 const INK = ['bell', 'heart', 'wifi', 'attach']; // the Ink theme's shadow is drawn as an offset copy: check a few
-const CELL = 56, SCALE = 3, PER_PAGE = 30;
+const CELL = 56,
+  SCALE = 3,
+  PER_PAGE = 30;
 const ENGINES = ['coreAnimation', 'mainThread'];
-const run = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
+const run = (cmd, argv, opts = {}) =>
+  execFileSync(cmd, argv, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 const step = (s) => console.log(`\n▸ ${s}`);
 
 const xcode = run('xcode-select', ['-p']).trim();
 if (!xcode.includes('Xcode')) {
-  console.error(`xcode-select points at ${xcode}; the Simulator needs Xcode. Run:\n  sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`);
+  console.error(
+    `xcode-select points at ${xcode}; the Simulator needs Xcode. Run:\n  sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`,
+  );
   process.exit(1);
 }
 
@@ -59,8 +64,15 @@ const server = createServer(async (req, res) => {
   try {
     if (!file.startsWith(ROOT)) throw new Error('outside root');
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
-  } catch { res.writeHead(404).end(); }
+    res
+      .writeHead(200, {
+        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+        'cache-control': 'no-store',
+      })
+      .end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -74,43 +86,53 @@ try {
   // ---- 1. Export ----
   step('Exporting Lottie files and reference frames');
   const meta = JSON.parse(readFileSync(join(ROOT, 'meta.json'), 'utf8'));
-  const items = [...meta.icons.map((i) => ({ file: i.name, name: i.name, ink: false })), ...INK.map((n) => ({ file: n + '-ink', name: n, ink: true }))];
+  const items = [
+    ...meta.icons.map((i) => ({ file: i.name, name: i.name, ink: false })),
+    ...INK.map((n) => ({ file: n + '-ink', name: n, ink: true })),
+  ];
   for (const f of await readdir(APP_SRC)) if (f.endsWith('.json')) await rm(join(APP_SRC, f));
   await rm(OUT, { recursive: true, force: true });
   await mkdir(join(OUT, 'ref'), { recursive: true });
   await mkdir(join(OUT, 'shots'), { recursive: true });
   const cells = [];
   for (const it of items) {
-    const out = await page.evaluate(async ({ name, ink, CELL, SCALE }) => {
-      const stage = document.getElementById('stage');
-      stage.className = ink ? 'ani-ink' : '';
-      const el = document.createElement('ani-' + name);
-      el.setAttribute('size', String(CELL));
-      stage.replaceChildren(el);
-      await customElements.whenDefined('ani-' + name);
-      await new Promise((r) => setTimeout(r, 50));
-      const json = await window.ex.toLottie(el, { size: CELL });
-      const fr = await window.ex.toFrames(el, { size: CELL, scale: SCALE, fps: 30, startShown: false });
-      const m = Object.fromEntries(json.markers.map((k) => [k.cm, k.tm]));
-      const N = json.op;
-      // Rest, two frames into "on", two into "off" (spinner, with no markers: spread over its cycle)
-      const pick = m.on == null ? [0, 0.2, 0.4, 0.6, 0.8].map((x) => Math.round(N * x)) : [0, m.on + 3, m.on + 8, m.off + 2, m.off + 7];
-      const frames = [...new Set(pick.map((f) => Math.min(Math.max(0, f), N - 1)))];
-      const pngs = {};
-      for (const f of frames) {
-        const c = new OffscreenCanvas(fr.width, fr.height), x = c.getContext('2d');
-        x.fillStyle = '#fff';
-        x.fillRect(0, 0, c.width, c.height);
-        const tmp = new OffscreenCanvas(fr.width, fr.height);
-        tmp.getContext('2d').putImageData(fr.frames[f], 0, 0);
-        x.drawImage(tmp, 0, 0);
-        const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
-        let s = '';
-        for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
-        pngs[f] = btoa(s);
-      }
-      return { json: JSON.stringify(json), frames, pngs, count: fr.frames.length, N };
-    }, { ...it, CELL, SCALE });
+    const out = await page.evaluate(
+      async ({ name, ink, CELL, SCALE }) => {
+        const stage = document.getElementById('stage');
+        stage.className = ink ? 'ani-ink' : '';
+        const el = document.createElement('ani-' + name);
+        el.setAttribute('size', String(CELL));
+        stage.replaceChildren(el);
+        await customElements.whenDefined('ani-' + name);
+        await new Promise((r) => setTimeout(r, 50));
+        const json = await window.ex.toLottie(el, { size: CELL });
+        const fr = await window.ex.toFrames(el, { size: CELL, scale: SCALE, fps: 30, startShown: false });
+        const m = Object.fromEntries(json.markers.map((k) => [k.cm, k.tm]));
+        const N = json.op;
+        // Rest, two frames into "on", two into "off" (spinner, with no markers: spread over its cycle)
+        const pick =
+          m.on == null
+            ? [0, 0.2, 0.4, 0.6, 0.8].map((x) => Math.round(N * x))
+            : [0, m.on + 3, m.on + 8, m.off + 2, m.off + 7];
+        const frames = [...new Set(pick.map((f) => Math.min(Math.max(0, f), N - 1)))];
+        const pngs = {};
+        for (const f of frames) {
+          const c = new OffscreenCanvas(fr.width, fr.height),
+            x = c.getContext('2d');
+          x.fillStyle = '#fff';
+          x.fillRect(0, 0, c.width, c.height);
+          const tmp = new OffscreenCanvas(fr.width, fr.height);
+          tmp.getContext('2d').putImageData(fr.frames[f], 0, 0);
+          x.drawImage(tmp, 0, 0);
+          const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+          let s = '';
+          for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+          pngs[f] = btoa(s);
+        }
+        return { json: JSON.stringify(json), frames, pngs, count: fr.frames.length, N };
+      },
+      { ...it, CELL, SCALE },
+    );
     if (out.count !== out.N) throw new Error(`${it.file}: ${out.count} raster frames but ${out.N} Lottie frames`);
     await writeFile(join(APP_SRC, it.file + '.json'), out.json);
     for (const f of out.frames) {
@@ -126,66 +148,131 @@ try {
   // ---- 2. Build and run in the Simulator ----
   step(`Building LottieCheck for ${DEVICE}`);
   const devices = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', 'available', '-j'])).devices;
-  const device = Object.entries(devices).filter(([rt]) => rt.includes('iOS')).flatMap(([, d]) => d).find((d) => d.name == DEVICE);
+  const device = Object.entries(devices)
+    .filter(([rt]) => rt.includes('iOS'))
+    .flatMap(([, d]) => d)
+    .find((d) => d.name == DEVICE);
   if (!device) throw new Error(`No available simulator named "${DEVICE}" (see xcrun simctl list devices)`);
-  run('xcodebuild', ['-project', join(HERE, 'LottieCheck.xcodeproj'), '-scheme', 'LottieCheck', '-sdk', 'iphonesimulator',
-    '-destination', `id=${device.udid}`, '-derivedDataPath', join(OUT, 'build'), '-quiet', 'build'], { maxBuffer: 64 << 20 });
+  run(
+    'xcodebuild',
+    [
+      '-project',
+      join(HERE, 'LottieCheck.xcodeproj'),
+      '-scheme',
+      'LottieCheck',
+      '-sdk',
+      'iphonesimulator',
+      '-destination',
+      `id=${device.udid}`,
+      '-derivedDataPath',
+      join(OUT, 'build'),
+      '-quiet',
+      'build',
+    ],
+    { maxBuffer: 64 << 20 },
+  );
   const app = join(OUT, 'build/Build/Products/Debug-iphonesimulator/LottieCheck.app');
   const bundle = run('/usr/libexec/PlistBuddy', ['-c', 'Print CFBundleIdentifier', join(app, 'Info.plist')]).trim();
-  const lottie = /"lottie-spm"[\s\S]*?"version" : "([^"]+)"/.exec(readFileSync(join(HERE, 'LottieCheck.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'), 'utf8'))?.[1];
+  const lottie = /"lottie-spm"[\s\S]*?"version" : "([^"]+)"/.exec(
+    readFileSync(join(HERE, 'LottieCheck.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'), 'utf8'),
+  )?.[1];
 
   step(`Running in the Simulator (${device.name}, lottie-ios ${lottie ?? '?'})`);
-  try { run('xcrun', ['simctl', 'boot', device.udid]); } catch { /* already booted */ }
+  try {
+    run('xcrun', ['simctl', 'boot', device.udid]);
+  } catch {
+    /* already booted */
+  }
   run('xcrun', ['simctl', 'bootstatus', device.udid, '-b']);
-  try { run('xcrun', ['simctl', 'status_bar', device.udid, 'override', '--time', '9:41']); } catch { /* cosmetic */ }
+  try {
+    run('xcrun', ['simctl', 'status_bar', device.udid, 'override', '--time', '9:41']);
+  } catch {
+    /* cosmetic */
+  }
   run('xcrun', ['simctl', 'install', device.udid, app]);
   for (const engine of ENGINES) {
     for (let p = 0; p < pages.length; p++) {
-      try { run('xcrun', ['simctl', 'terminate', device.udid, bundle]); } catch { /* not running */ }
+      try {
+        run('xcrun', ['simctl', 'terminate', device.udid, bundle]);
+      } catch {
+        /* not running */
+      }
       run('xcrun', ['simctl', 'launch', device.udid, bundle, '-page', String(p), '-engine', engine]);
       await new Promise((r) => setTimeout(r, 2500)); // first paint and Lottie layout
       run('xcrun', ['simctl', 'io', device.udid, 'screenshot', '--type=png', join(OUT, 'shots', `${engine}-${p}.png`)]);
     }
   }
-  try { run('xcrun', ['simctl', 'terminate', device.udid, bundle]); } catch { /* fine */ }
+  try {
+    run('xcrun', ['simctl', 'terminate', device.udid, bundle]);
+  } catch {
+    /* fine */
+  }
 
   // ---- 3. Compare ----
   step('Comparing with the live icons');
-  const result = await page.evaluate(async ({ pages, ENGINES, CELL, SCALE }) => {
-    const S = CELL * SCALE;
-    const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
-    const pixels = (img, sx, sy) => { const c = new OffscreenCanvas(S, S), x = c.getContext('2d'); x.drawImage(img, sx, sy, S, S, 0, 0, S, S); return x.getImageData(0, 0, S, S).data; };
-    const dark = (d, i) => 255 - (d[i] + d[i + 1] + d[i + 2]) / 3;
-    const worst = {};
-    for (const engine of ENGINES) for (let p = 0; p < pages.length; p++) {
-      const shot = await load(`/tests/ios/out/shots/${engine}-${p}.png`);
-      for (let i = 0; i < pages[p].length; i++) {
-        const { file, frame } = pages[p][i];
-        // Cell layout from AppDelegate.swift: 6 columns, 64 pt apart, from (13, 100) pt
-        const a = pixels(shot, (13 + (i % 6) * 64) * SCALE, (100 + Math.floor(i / 6) * 64) * SCALE);
-        const b = pixels(await load(`/tests/ios/out/ref/${file}-${frame}.png`), 0, 0);
-        let painted = 0, bad = 0;
-        for (let k = 0; k < a.length; k += 4) { const da = dark(a, k), db = dark(b, k); if (da > 32 || db > 32) painted++; if (Math.abs(da - db) > 64) bad++; }
-        const pct = painted ? (bad / painted) * 100 : 0;
-        const key = `${file} ${engine}`;
-        if (!worst[key] || pct > worst[key].pct) worst[key] = { file, engine, pct, frame };
-      }
-    }
-    return Object.values(worst);
-  }, { pages, ENGINES, CELL, SCALE });
-  await writeFile(join(OUT, 'result.json'), JSON.stringify({ device: device.name, lottie, limit: LIMIT, result }, null, 1));
+  const result = await page.evaluate(
+    async ({ pages, ENGINES, CELL, SCALE }) => {
+      const S = CELL * SCALE;
+      const load = async (src) => {
+        const i = new Image();
+        i.src = src;
+        await i.decode();
+        return i;
+      };
+      const pixels = (img, sx, sy) => {
+        const c = new OffscreenCanvas(S, S),
+          x = c.getContext('2d');
+        x.drawImage(img, sx, sy, S, S, 0, 0, S, S);
+        return x.getImageData(0, 0, S, S).data;
+      };
+      const dark = (d, i) => 255 - (d[i] + d[i + 1] + d[i + 2]) / 3;
+      const worst = {};
+      for (const engine of ENGINES)
+        for (let p = 0; p < pages.length; p++) {
+          const shot = await load(`/tests/ios/out/shots/${engine}-${p}.png`);
+          for (let i = 0; i < pages[p].length; i++) {
+            const { file, frame } = pages[p][i];
+            // Cell layout from AppDelegate.swift: 6 columns, 64 pt apart, from (13, 100) pt
+            const a = pixels(shot, (13 + (i % 6) * 64) * SCALE, (100 + Math.floor(i / 6) * 64) * SCALE);
+            const b = pixels(await load(`/tests/ios/out/ref/${file}-${frame}.png`), 0, 0);
+            let painted = 0,
+              bad = 0;
+            for (let k = 0; k < a.length; k += 4) {
+              const da = dark(a, k),
+                db = dark(b, k);
+              if (da > 32 || db > 32) painted++;
+              if (Math.abs(da - db) > 64) bad++;
+            }
+            const pct = painted ? (bad / painted) * 100 : 0;
+            const key = `${file} ${engine}`;
+            if (!worst[key] || pct > worst[key].pct) worst[key] = { file, engine, pct, frame };
+          }
+        }
+      return Object.values(worst);
+    },
+    { pages, ENGINES, CELL, SCALE },
+  );
+  await writeFile(
+    join(OUT, 'result.json'),
+    JSON.stringify({ device: device.name, lottie, limit: LIMIT, result }, null, 1),
+  );
 
   const byFile = {};
   for (const r of result) (byFile[r.file] ??= {})[r.engine] = r;
-  const rows = Object.entries(byFile).map(([file, e]) => ({ file, e, max: Math.max(...ENGINES.map((k) => e[k].pct)) })).sort((a, b) => b.max - a.max);
-  const fmt = (r) => ENGINES.map((k) => `${k} ${r.e[k].pct.toFixed(2).padStart(5)}% (frame ${r.e[k].frame})`).join('   ');
+  const rows = Object.entries(byFile)
+    .map(([file, e]) => ({ file, e, max: Math.max(...ENGINES.map((k) => e[k].pct)) }))
+    .sort((a, b) => b.max - a.max);
+  const fmt = (r) =>
+    ENGINES.map((k) => `${k} ${r.e[k].pct.toFixed(2).padStart(5)}% (frame ${r.e[k].frame})`).join('   ');
   for (const r of rows.slice(0, 8)) console.log(`  ${r.max > LIMIT ? '✗' : '✓'} ${r.file.padEnd(12)} ${fmt(r)}`);
   const over = rows.filter((r) => r.max > LIMIT);
   for (const r of over.slice(8)) console.log(`  ✗ ${r.file.padEnd(12)} ${fmt(r)}`);
   failed = over.length > 0;
-  console.log(failed
-    ? `\n${over.length} of ${rows.length} files differ on more than ${LIMIT}% of painted pixels. Screenshots: tests/ios/out/shots/`
-    : `\nAll ${rows.length} files within ${LIMIT}% in both renderers (lottie-ios ${lottie}, ${device.name}).`);
+  console.log(
+    failed
+      ? `\n${over.length} of ${rows.length} files differ on more than ${LIMIT}% of painted pixels. Screenshots: tests/ios/out/shots/`
+      : `\nAll ${rows.length} files within ${LIMIT}% in both renderers (lottie-ios ${lottie}, ${device.name}).`,
+  );
 } catch (e) {
   failed = true;
   console.error(`\n✗ ${e.stderr?.toString().trim().split('\n').slice(-15).join('\n') || e.message}`);

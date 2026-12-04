@@ -6,8 +6,5 @@
     "ignoreDeprecations": "6.0",
     "jsx": "preserve"
   },
-  "files": [
-    "node10.ts",
-    "subpaths.ts"
-  ]
+  "files": ["node10.ts", "subpaths.ts"]
 }

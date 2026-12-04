@@ -9,9 +9,18 @@ import { extname, join, resolve, sep } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '..');
 const PORT = Number(process.env.PORT ?? 5190);
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.gif': 'image/gif',
-  '.webp': 'image/webp', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.md': 'text/plain; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
+  '.md': 'text/plain; charset=utf-8',
 };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -26,9 +35,13 @@ createServer(async (req, res) => {
       try {
         return send(res, join(file, 'index.html'), await readFile(join(file, 'index.html')));
       } catch {
-        const names = (await readdir(file, { withFileTypes: true })).filter((d) => !d.name.startsWith('.')).map((d) => d.name + (d.isDirectory() ? '/' : ''));
+        const names = (await readdir(file, { withFileTypes: true }))
+          .filter((d) => !d.name.startsWith('.'))
+          .map((d) => d.name + (d.isDirectory() ? '/' : ''));
         const list = names.map((n) => `<li><a href="${esc(encodeURI(n))}">${esc(n)}</a></li>`).join('');
-        return res.writeHead(200, { 'content-type': TYPES['.html'] }).end(`<!doctype html><meta charset="utf-8"><title>${esc(path)}</title><ul>${list}</ul>`);
+        return res
+          .writeHead(200, { 'content-type': TYPES['.html'] })
+          .end(`<!doctype html><meta charset="utf-8"><title>${esc(path)}</title><ul>${list}</ul>`);
       }
     }
     send(res, file, await readFile(file));
@@ -38,5 +51,7 @@ createServer(async (req, res) => {
 }).listen(PORT, () => console.log(`Serving the repo at http://localhost:${PORT}/demo/`));
 
 function send(res, file, body) {
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
+  res
+    .writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' })
+    .end(body);
 }

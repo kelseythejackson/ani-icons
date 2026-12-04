@@ -1,6 +1,10 @@
 // Home page behavior. Every animation is the library's own; this file only sets state on real
 // components. Nothing here loops, so there's nothing to pause.
-type Icon = HTMLElement & { active: boolean; status?: string | null; track?: (work: Promise<unknown>, opts?: object) => Promise<unknown> };
+type Icon = HTMLElement & {
+  active: boolean;
+  status?: string | null;
+  track?: (work: Promise<unknown>, opts?: object) => Promise<unknown>;
+};
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -24,14 +28,16 @@ const iconOf = (t: HTMLElement) => t.firstElementChild as Icon;
 const chip = (t: HTMLElement) => {
   const icon = iconOf(t);
   const s = icon.status;
-  const state = s === 'pending' ? 'sending' : s === 'success' ? t.dataset.on : s ? null : icon.active ? t.dataset.on : null;
+  const state =
+    s === 'pending' ? 'sending' : s === 'success' ? t.dataset.on : s ? null : icon.active ? t.dataset.on : null;
   t.querySelector('[data-chip]')!.textContent = state ? `${t.dataset.name}, ${state}` : t.dataset.name!;
 };
 for (const t of tiles) {
   const icon = iconOf(t);
   new MutationObserver(() => chip(t)).observe(icon, { attributes: true, attributeFilter: ['active', 'status'] });
   // send is an action: pressing it runs a pretend request so the pending and sent states show
-  if (t.dataset.name === 'send') icon.addEventListener('ani-toggle', () => icon.track?.(wait(900), { success: 'Sent' }).catch(() => {}));
+  if (t.dataset.name === 'send')
+    icon.addEventListener('ani-toggle', () => icon.track?.(wait(900), { success: 'Sent' }).catch(() => {}));
 }
 // Once on load, switch them on one after another (all at once with reduced motion)
 (async () => {
@@ -67,12 +73,16 @@ cats?.addEventListener('click', (e) => {
 const heart = document.querySelector<Icon>('[data-aria-heart]');
 const ariaOut = document.querySelector('[data-aria-out]');
 if (heart && ariaOut) {
-  new MutationObserver(() => { ariaOut.textContent = String(heart.active); }).observe(heart, { attributes: true, attributeFilter: ['active'] });
+  new MutationObserver(() => {
+    ariaOut.textContent = String(heart.active);
+  }).observe(heart, { attributes: true, attributeFilter: ['active'] });
 }
 const calm = document.querySelector<HTMLElement>('[data-calm]');
 if (calm) {
   const own = calm.querySelector('[data-calm-own]');
-  const label = () => { if (own) own.textContent = reduceMotion.matches ? 'Your setting' : 'Full motion'; };
+  const label = () => {
+    if (own) own.textContent = reduceMotion.matches ? 'Your setting' : 'Full motion';
+  };
   label();
   reduceMotion.addEventListener('change', label);
   calm.querySelector('[data-calm-ring]')?.addEventListener('click', () => {

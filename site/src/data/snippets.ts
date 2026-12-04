@@ -5,12 +5,26 @@ import { snippets, type Tab } from '../lib/frameworks';
 
 type Others = Omit<Record<Tab['fw'], string>, 'html'>;
 const langs = { react: 'jsx', vue: 'vue', svelte: 'svelte', angular: 'angular-ts' } as const;
-const tabs = (o: Others): Tab[] => (Object.keys(langs) as (keyof Others)[]).map((fw) => ({ fw, lang: langs[fw], code: o[fw] }));
+const tabs = (o: Others): Tab[] =>
+  (Object.keys(langs) as (keyof Others)[]).map((fw) => ({ fw, lang: langs[fw], code: o[fw] }));
 const fromGenerator = (t: Tab[]) => t.filter((x) => x.fw !== 'html');
 
 export const SNIPPETS: Record<string, Tab[]> = {
   // Getting started: the README's first example
-  intro: fromGenerator(snippets([{ tag: 'ani-heart', attrs: [['size', '32'], ['color', 'crimson']] }], ['ani-icons/heart'])),
+  intro: fromGenerator(
+    snippets(
+      [
+        {
+          tag: 'ani-heart',
+          attrs: [
+            ['size', '32'],
+            ['color', 'crimson'],
+          ],
+        },
+      ],
+      ['ani-icons/heart'],
+    ),
+  ),
 
   // Playback: the four modes
   'playback-modes': tabs({

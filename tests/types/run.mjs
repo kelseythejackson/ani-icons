@@ -18,7 +18,17 @@ spawnSync(process.execPath, ['generate.mjs'], { cwd, stdio: 'inherit' });
 let failed = 0;
 const report = (name, ok, out) => {
   console.log(`${ok ? '✓' : '✗'} ${name}`);
-  if (!ok) { failed++; console.log(out.trim().split('\n').slice(0, 40).map((l) => '    ' + l).join('\n')); }
+  if (!ok) {
+    failed++;
+    console.log(
+      out
+        .trim()
+        .split('\n')
+        .slice(0, 40)
+        .map((l) => '    ' + l)
+        .join('\n'),
+    );
+  }
 };
 for (const [name, cmd, args] of [
   ['DOM + React 19 (tsc)', 'tsc', ['-p', 'tsconfig.react19.json']],
@@ -26,7 +36,11 @@ for (const [name, cmd, args] of [
   // Older setups ignore "exports": every subpath must also resolve through "typesVersions"
   ['moduleResolution node10 (tsc)', 'tsc', ['-p', 'tsconfig.node10.json']],
   ['Vue 3 (vue-tsc, strictTemplates)', 'vue-tsc', ['-p', 'tsconfig.vue.json']],
-  ['Svelte 5 (svelte-check)', 'svelte-check', ['--tsconfig', 'tsconfig.svelte.json', '--fail-on-warnings', '--output', 'human']],
+  [
+    'Svelte 5 (svelte-check)',
+    'svelte-check',
+    ['--tsconfig', 'tsconfig.svelte.json', '--fail-on-warnings', '--output', 'human'],
+  ],
 ]) {
   const r = run(cmd, args);
   report(name, r.status === 0, r.stdout + r.stderr);
@@ -44,15 +58,26 @@ if (sn.status === 0) {
   for (const [name, cmd, args] of [
     ['Docs snippets: React 19 (tsc)', 'tsc', ['-p', 'tsconfig.snippets-react.json']],
     ['Docs snippets: Vue 3 (vue-tsc, strictTemplates)', 'vue-tsc', ['-p', 'tsconfig.snippets-vue.json']],
-    ['Docs snippets: Svelte 5 (svelte-check)', 'svelte-check', ['--tsconfig', 'tsconfig.snippets-svelte.json', '--fail-on-warnings', '--output', 'human']],
+    [
+      'Docs snippets: Svelte 5 (svelte-check)',
+      'svelte-check',
+      ['--tsconfig', 'tsconfig.snippets-svelte.json', '--fail-on-warnings', '--output', 'human'],
+    ],
   ]) {
     const r = run(cmd, args);
     report(name, r.status === 0, r.stdout + r.stderr);
   }
   // Angular compiles from angular/, where @angular/* is installed (npm ci --prefix angular)
   const ngc = new URL('../../angular/node_modules/.bin/ngc', import.meta.url).pathname;
-  const ng = spawnSync(ngc, ['-p', '.snippets-check/tsconfig.json'], { cwd: new URL('../../angular/', import.meta.url).pathname, encoding: 'utf8' });
-  report('Docs snippets: Angular (ngc, strictTemplates)', ng.status === 0, ng.error ? `${ng.error.message} (run npm ci --prefix angular)` : ng.stdout + ng.stderr);
+  const ng = spawnSync(ngc, ['-p', '.snippets-check/tsconfig.json'], {
+    cwd: new URL('../../angular/', import.meta.url).pathname,
+    encoding: 'utf8',
+  });
+  report(
+    'Docs snippets: Angular (ngc, strictTemplates)',
+    ng.status === 0,
+    ng.error ? `${ng.error.message} (run npm ci --prefix angular)` : ng.stdout + ng.stderr,
+  );
 }
 
 // Angular: the wrapper's directives list their tags by hand; every icon needs one
@@ -60,7 +85,11 @@ const meta = JSON.parse(readFileSync(new URL('../../meta.json', import.meta.url)
 const ng = readFileSync(new URL('../../angular/src/lib/icons.ts', import.meta.url), 'utf8');
 const selectors = new Set([...ng.matchAll(/selector:\s*'([^']+)'/g)].flatMap((m) => m[1].split(/,\s*/)));
 const missing = meta.icons.map((i) => i.tag).filter((t) => !selectors.has(t));
-report(`Angular directives cover every icon${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`, !missing.length, '');
+report(
+  `Angular directives cover every icon${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`,
+  !missing.length,
+  '',
+);
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll typings checks passed');
 process.exit(failed ? 1 : 0);

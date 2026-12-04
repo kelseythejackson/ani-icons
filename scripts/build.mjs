@@ -18,20 +18,30 @@ await build({
   chunkNames: 'chunks/[name]-[hash]',
   legalComments: 'none',
   // Collapse whitespace inside the CSS template strings (esbuild leaves strings alone).
-  plugins: [{
-    name: 'minify-css-strings',
-    setup(b) {
-      b.onLoad({ filter: /src[\\/].*\.js$/ }, async ({ path }) => {
-        const { readFile } = await import('node:fs/promises');
-        let src = await readFile(path, 'utf8');
-        src = src.replace(/(static styles = `|const [A-Z_]+_CSS = `)([\s\S]*?)`;/g, (_, head, css) =>
-          head + css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '')
-          // Never strip the space after `}`: it may close `${host}` before a descendant selector.
-          .replace(/\s*([{;,])\s*/g, '$1').replace(/\s+}/g, '}') + '`;');
-        return { contents: src, loader: 'js' };
-      });
+  plugins: [
+    {
+      name: 'minify-css-strings',
+      setup(b) {
+        b.onLoad({ filter: /src[\\/].*\.js$/ }, async ({ path }) => {
+          const { readFile } = await import('node:fs/promises');
+          let src = await readFile(path, 'utf8');
+          src = src.replace(
+            /(static styles = `|const [A-Z_]+_CSS = `)([\s\S]*?)`;/g,
+            (_, head, css) =>
+              head +
+              css
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .replace(/\s*\n\s*/g, '')
+                // Never strip the space after `}`: it may close `${host}` before a descendant selector.
+                .replace(/\s*([{;,])\s*/g, '$1')
+                .replace(/\s+}/g, '}') +
+              '`;',
+          );
+          return { contents: src, loader: 'js' };
+        });
+      },
     },
-  }],
+  ],
 });
 
 // Server renderer (ani-icons/ssr): runs without a DOM, so it reads icon data captured

@@ -35,7 +35,8 @@ export async function getStaticPaths() {
     const heads = (e.rendered?.metadata?.headings ?? []) as { slug: string }[];
     const ids = new Set(heads.map((h) => h.slug));
     for (const [slug, hit] of map) {
-      if (hit.page === e.id && !hit.root && !ids.has(slug)) throw new Error(`docs/${e.id}: README heading #${slug} isn't on the page`);
+      if (hit.page === e.id && !hit.root && !ids.has(slug))
+        throw new Error(`docs/${e.id}: README heading #${slug} isn't on the page`);
     }
   }
   return entries.map((entry) => ({ params: { slug: entry.id === 'index' ? undefined : entry.id }, props: { entry } }));
@@ -43,8 +44,10 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 for (const s of entry.data.segments ?? []) {
-  if ('example' in s && !(s.example in EXAMPLES)) throw new Error(`docs/${entry.id}: no component for <!-- docs-example: ${s.example} -->`);
-  if ('tabs' in s && !(s.tabs in SNIPPETS)) throw new Error(`docs/${entry.id}: no framework versions for <!-- docs-tabs: ${s.tabs} --> in data/snippets.ts`);
+  if ('example' in s && !(s.example in EXAMPLES))
+    throw new Error(`docs/${entry.id}: no component for <!-- docs-example: ${s.example} -->`);
+  if ('tabs' in s && !(s.tabs in SNIPPETS))
+    throw new Error(`docs/${entry.id}: no framework versions for <!-- docs-tabs: ${s.tabs} --> in data/snippets.ts`);
 }
 const { Content, headings } = await render(entry);
 const { icons } = await loadIcons();
@@ -58,11 +61,26 @@ const toc = headings.filter((h) => h.depth === 2).map(({ slug, text }) => ({ slu
 
 // Accessibility: the reduced-motion version of every icon, read from each icon's Behavior table
 const inlineCode = (md: string) =>
-  md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-const reducedRows = entry.id === 'accessibility'
-  ? icons.map((i) => ({ id: i.id, tag: i.tag, text: i.entry.body?.match(/^\| Reduced motion \| (.+?) \|\s*$/m)?.[1] ?? '' }))
-  : [];
-if (reducedRows.some((r) => !r.text)) throw new Error(`No "Reduced motion" row in: ${reducedRows.filter((r) => !r.text).map((r) => r.id).join(', ')}`);
+  md
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+const reducedRows =
+  entry.id === 'accessibility'
+    ? icons.map((i) => ({
+        id: i.id,
+        tag: i.tag,
+        text: i.entry.body?.match(/^\| Reduced motion \| (.+?) \|\s*$/m)?.[1] ?? '',
+      }))
+    : [];
+if (reducedRows.some((r) => !r.text))
+  throw new Error(
+    `No "Reduced motion" row in: ${reducedRows
+      .filter((r) => !r.text)
+      .map((r) => r.id)
+      .join(', ')}`,
+  );
 if (reducedRows.length) toc.push({ slug: 'reduced-motion-icon-by-icon', text: 'Reduced motion, icon by icon' });
 const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} · ani-icons docs`;
 ---
@@ -74,23 +92,47 @@ const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} 
       <p class="eyebrow">{entry.data.group}</p>
       <h1>{entry.data.title}</h1>
       <article class="prose">
-        {entry.data.segments
-          ? entry.data.segments.map((s) => {
-              if ('html' in s) return <Fragment set:html={s.html} />;
-              if ('tabs' in s) return <div class="example"><CodeTabs tabs={[{ fw: 'html', lang: s.lang, code: s.code }, ...SNIPPETS[s.tabs]!]} label="Example" /></div>;
-              const Example = EXAMPLES[s.example];
-              return <div class="example"><Example /></div>;
-            })
-          : <Content />}
+        {entry.data.segments ? (
+          entry.data.segments.map((s) => {
+            if ('html' in s) return <Fragment set:html={s.html} />;
+            if ('tabs' in s)
+              return (
+                <div class="example">
+                  <CodeTabs tabs={[{ fw: 'html', lang: s.lang, code: s.code }, ...SNIPPETS[s.tabs]!]} label="Example" />
+                </div>
+              );
+            const Example = EXAMPLES[s.example];
+            return (
+              <div class="example">
+                <Example />
+              </div>
+            );
+          })
+        ) : (
+          <Content />
+        )}
         {reducedRows.length > 0 && (
           <>
             <h2 id="reduced-motion-icon-by-icon">Reduced motion, icon by icon</h2>
-            <p>What each icon does under <code>prefers-reduced-motion: reduce</code> or <code>motion="reduce"</code>, from its own page.</p>
+            <p>
+              What each icon does under <code>prefers-reduced-motion: reduce</code> or <code>motion="reduce"</code>,
+              from its own page.
+            </p>
             <table>
-              <thead><tr><th scope="col">Icon</th><th scope="col">Reduced motion</th></tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">Icon</th>
+                  <th scope="col">Reduced motion</th>
+                </tr>
+              </thead>
               <tbody>
                 {reducedRows.map((r) => (
-                  <tr><th scope="row"><a href={href(`icons/${r.id}/`)}>{r.id}</a></th><td set:html={inlineCode(r.text)} /></tr>
+                  <tr>
+                    <th scope="row">
+                      <a href={href(`icons/${r.id}/`)}>{r.id}</a>
+                    </th>
+                    <td set:html={inlineCode(r.text)} />
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -99,45 +141,132 @@ const title = entry.id === 'index' ? 'Docs · ani-icons' : `${entry.data.title} 
       </article>
       {children.length > 0 && (
         <ul class="children">
-          {docs.filter((d) => children.some((c) => c.id === d.id)).map((d) => {
-            const c = children.find((x) => x.id === d.id)!;
-            return <li><a href={href(d.url)}><strong>{d.title}</strong><span>{c.data.description}</span></a></li>;
-          })}
+          {docs
+            .filter((d) => children.some((c) => c.id === d.id))
+            .map((d) => {
+              const c = children.find((x) => x.id === d.id)!;
+              return (
+                <li>
+                  <a href={href(d.url)}>
+                    <strong>{d.title}</strong>
+                    <span>{c.data.description}</span>
+                  </a>
+                </li>
+              );
+            })}
         </ul>
       )}
       <nav class="pager" aria-label="Docs pages">
-        {prev && <a class="pager__prev" href={href(docUrl(prev.id))}><span>Previous</span>{prev.title}</a>}
-        {next && <a class="pager__next" href={href(docUrl(next.id))}><span>Next</span>{next.title}</a>}
+        {prev && (
+          <a class="pager__prev" href={href(docUrl(prev.id))}>
+            <span>Previous</span>
+            {prev.title}
+          </a>
+        )}
+        {next && (
+          <a class="pager__next" href={href(docUrl(next.id))}>
+            <span>Next</span>
+            {next.title}
+          </a>
+        )}
       </nav>
     </main>
   </div>
 </Base>
 
 <style>
-  .layout { display: flex; align-items: flex-start; }
-  .main { flex: 1; min-width: 0; max-width: 960px; padding: 48px 56px 96px; }
-  h1 { margin: 10px 0 28px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.03em; }
-  .main :global(h2), .main :global(h3) { scroll-margin-top: 96px; }
-  .prose > :global(.example) { margin-top: 24px; margin-bottom: 8px; }
-  .children { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .layout {
+    display: flex;
+    align-items: flex-start;
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    max-width: 960px;
+    padding: 48px 56px 96px;
+  }
+  h1 {
+    margin: 10px 0 28px;
+    font-size: clamp(32px, 4vw, 44px);
+    letter-spacing: -0.03em;
+  }
+  .main :global(h2),
+  .main :global(h3) {
+    scroll-margin-top: 96px;
+  }
+  .prose > :global(.example) {
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+  .children {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
   .children a {
-    display: grid; gap: 6px; height: 100%; padding: 24px; border: 1.5px solid var(--line-2); border-radius: var(--r-md);
-    background: var(--surface); text-decoration: none;
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 24px;
+    border: 1.5px solid var(--line-2);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    text-decoration: none;
   }
-  .children a:hover { border-color: var(--navy); }
-  .children strong { font: 800 22px/1.15 var(--display); font-variation-settings: 'opsz' 32; color: var(--navy); }
-  .children span { font-size: 15px; line-height: 1.5; color: var(--muted); }
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; }
+  .children a:hover {
+    border-color: var(--navy);
+  }
+  .children strong {
+    font: 800 22px/1.15 var(--display);
+    font-variation-settings: 'opsz' 32;
+    color: var(--navy);
+  }
+  .children span {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 64px;
+  }
   .pager a {
-    display: grid; gap: 4px; padding: 18px 24px; border: 1.5px solid var(--line-2); border-radius: 999px;
-    background: var(--surface); color: var(--navy); font-weight: 700; text-decoration: none;
+    display: grid;
+    gap: 4px;
+    padding: 18px 24px;
+    border: 1.5px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
   }
-  .pager a:hover { border-color: var(--navy); }
-  .pager span { font-size: 13px; font-weight: 700; color: var(--muted); }
-  .pager__next { grid-column: 2; text-align: right; }
+  .pager a:hover {
+    border-color: var(--navy);
+  }
+  .pager span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pager__next {
+    grid-column: 2;
+    text-align: right;
+  }
   @media (max-width: 760px) {
-    .main { padding: 32px 16px 64px; }
-    .pager { grid-template-columns: 1fr; }
-    .pager__next { grid-column: 1; }
+    .main {
+      padding: 32px 16px 64px;
+    }
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager__next {
+      grid-column: 1;
+    }
   }
 </style>

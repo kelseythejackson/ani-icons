@@ -14,7 +14,8 @@ const gz = (files) => gzipSync(files.map((p) => readFileSync(p)).join('\n'), { l
 function graph(file, seen = new Set()) {
   if (seen.has(file)) return seen;
   seen.add(file);
-  for (const [, spec] of readFileSync(file, 'utf8').matchAll(/from\s*"(\.[^"]+)"/g)) graph(resolve(dirname(file), spec), seen);
+  for (const [, spec] of readFileSync(file, 'utf8').matchAll(/from\s*"(\.[^"]+)"/g))
+    graph(resolve(dirname(file), spec), seen);
   return seen;
 }
 

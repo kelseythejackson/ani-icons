@@ -13,7 +13,8 @@ export const ANGULAR_README = resolve(process.cwd(), '../angular/README.md');
 const repoFile = (rel) => resolve(process.cwd(), '..', rel);
 
 /** docs/*.md files that are part of a docs page (via `append` or `replace`) → that page's id. */
-export const DOC_FILES = () => Object.fromEntries(PAGES.flatMap((p) => [p.append, p.replace].filter(Boolean).map((f) => [f, p.id])));
+export const DOC_FILES = () =>
+  Object.fromEntries(PAGES.flatMap((p) => [p.append, p.replace].filter(Boolean).map((f) => [f, p.id])));
 
 /**
  * Pages in sidebar order. `heading` is the README heading (by slug) the page starts at; it
@@ -23,22 +24,120 @@ export const DOC_FILES = () => Object.fromEntries(PAGES.flatMap((p) => [p.append
  * @type {{ id: string, title: string, group: string, description: string, heading?: string, keep?: string[], source?: 'angular', append?: string, replace?: string }[]}
  */
 export const PAGES = [
-  { id: 'index', title: 'Getting started', group: 'Start', description: 'Install ani-icons, import the icons you use, and put the tags in your HTML.', keep: ['why-this-stack', 'install-and-import'] },
-  { id: 'api', title: 'Shared API', group: 'Use', description: 'The attributes, properties, methods and events every icon shares.', heading: 'shared-api-all-icons' },
-  { id: 'playback', title: 'Playback', group: 'Use', description: 'Play an icon on hover, when it scrolls into view, or on a loop, with ani-icons/playback.', heading: 'playback-hover-in-view-loop' },
-  { id: 'async-states', title: 'Async states', group: 'Use', description: 'Pending, success and error states for action icons, with ani-icons/status.', heading: 'async-states-pending-success-error' },
-  { id: 'ssr', title: 'Server rendering', group: 'Use', description: 'Render icons on the server with ani-icons/ssr: no pop-in, and a no-JS fallback.', heading: 'server-rendering-ssr-and-no-js-fallback' },
-  { id: 'exports', title: 'Static and animated files', group: 'Use', description: 'Export any icon as SVG, PNG, GIF, APNG, WebP, video or Lottie.', heading: 'static-and-animated-files-svg-png-gif-apng-webp-video' },
-  { id: 'customizing', title: 'Customizing', group: 'Style', description: 'Restyle icons with CSS custom properties and ::part().', heading: 'customizing' },
-  { id: 'styles', title: 'Styles', group: 'Style', description: 'Line and Ink: two interchangeable styles for the whole set, like the faces of a typeface.', heading: 'styles' },
-  { id: 'accessibility', title: 'Accessibility', group: 'Style', description: 'Roles, states, labels, focus and reduced motion for every icon.', heading: 'accessibility', append: 'docs/accessibility.md' },
-  { id: 'troubleshooting', title: 'Troubleshooting', group: 'Use', description: 'Fixes for common problems: icons not showing, booleans, framework warnings, styling.', heading: 'troubleshooting', replace: 'docs/troubleshooting.md' },
-  { id: 'frameworks', title: 'Frameworks', group: 'Frameworks', description: 'Using ani-icons with React, Vue, Svelte and Angular.', heading: 'framework-usage' },
-  { id: 'frameworks/react', title: 'React', group: 'Frameworks', description: 'ani-icons in React 18 and 19, with JSX typings.', heading: 'react' },
-  { id: 'frameworks/vue', title: 'Vue', group: 'Frameworks', description: 'ani-icons in Vue 3, with template typings.', heading: 'vue' },
-  { id: 'frameworks/svelte', title: 'Svelte', group: 'Frameworks', description: 'ani-icons in Svelte 4 and 5, with element typings.', heading: 'svelte' },
-  { id: 'frameworks/angular', title: 'Angular', group: 'Frameworks', description: 'ani-icons in Angular, with or without the typed directives.', heading: 'angular' },
-  { id: 'frameworks/angular-directives', title: 'Angular directives', group: 'Frameworks', description: 'ani-icons-angular: typed inputs, outputs and two-way binding for every icon.', source: 'angular' },
+  {
+    id: 'index',
+    title: 'Getting started',
+    group: 'Start',
+    description: 'Install ani-icons, import the icons you use, and put the tags in your HTML.',
+    keep: ['why-this-stack', 'install-and-import'],
+  },
+  {
+    id: 'api',
+    title: 'Shared API',
+    group: 'Use',
+    description: 'The attributes, properties, methods and events every icon shares.',
+    heading: 'shared-api-all-icons',
+  },
+  {
+    id: 'playback',
+    title: 'Playback',
+    group: 'Use',
+    description: 'Play an icon on hover, when it scrolls into view, or on a loop, with ani-icons/playback.',
+    heading: 'playback-hover-in-view-loop',
+  },
+  {
+    id: 'async-states',
+    title: 'Async states',
+    group: 'Use',
+    description: 'Pending, success and error states for action icons, with ani-icons/status.',
+    heading: 'async-states-pending-success-error',
+  },
+  {
+    id: 'ssr',
+    title: 'Server rendering',
+    group: 'Use',
+    description: 'Render icons on the server with ani-icons/ssr: no pop-in, and a no-JS fallback.',
+    heading: 'server-rendering-ssr-and-no-js-fallback',
+  },
+  {
+    id: 'exports',
+    title: 'Static and animated files',
+    group: 'Use',
+    description: 'Export any icon as SVG, PNG, GIF, APNG, WebP, video or Lottie.',
+    heading: 'static-and-animated-files-svg-png-gif-apng-webp-video',
+  },
+  {
+    id: 'customizing',
+    title: 'Customizing',
+    group: 'Style',
+    description: 'Restyle icons with CSS custom properties and ::part().',
+    heading: 'customizing',
+  },
+  {
+    id: 'styles',
+    title: 'Styles',
+    group: 'Style',
+    description: 'Line and Ink: two interchangeable styles for the whole set, like the faces of a typeface.',
+    heading: 'styles',
+  },
+  {
+    id: 'accessibility',
+    title: 'Accessibility',
+    group: 'Style',
+    description: 'Roles, states, labels, focus and reduced motion for every icon.',
+    heading: 'accessibility',
+    append: 'docs/accessibility.md',
+  },
+  {
+    id: 'troubleshooting',
+    title: 'Troubleshooting',
+    group: 'Use',
+    description: 'Fixes for common problems: icons not showing, booleans, framework warnings, styling.',
+    heading: 'troubleshooting',
+    replace: 'docs/troubleshooting.md',
+  },
+  {
+    id: 'frameworks',
+    title: 'Frameworks',
+    group: 'Frameworks',
+    description: 'Using ani-icons with React, Vue, Svelte and Angular.',
+    heading: 'framework-usage',
+  },
+  {
+    id: 'frameworks/react',
+    title: 'React',
+    group: 'Frameworks',
+    description: 'ani-icons in React 18 and 19, with JSX typings.',
+    heading: 'react',
+  },
+  {
+    id: 'frameworks/vue',
+    title: 'Vue',
+    group: 'Frameworks',
+    description: 'ani-icons in Vue 3, with template typings.',
+    heading: 'vue',
+  },
+  {
+    id: 'frameworks/svelte',
+    title: 'Svelte',
+    group: 'Frameworks',
+    description: 'ani-icons in Svelte 4 and 5, with element typings.',
+    heading: 'svelte',
+  },
+  {
+    id: 'frameworks/angular',
+    title: 'Angular',
+    group: 'Frameworks',
+    description: 'ani-icons in Angular, with or without the typed directives.',
+    heading: 'angular',
+  },
+  {
+    id: 'frameworks/angular-directives',
+    title: 'Angular directives',
+    group: 'Frameworks',
+    description: 'ani-icons-angular: typed inputs, outputs and two-way binding for every icon.',
+    source: 'angular',
+  },
 ];
 
 /** README sections the site shows elsewhere: the icon table is the icon browser, contributing lives on GitHub. */
@@ -46,7 +145,9 @@ const ELSEWHERE = { icons: 'icons/', contributing: null };
 
 /** github-slugger's rules for the characters these headings use (checked against the rendered ids). */
 export const slugify = (text) =>
-  text.toLowerCase().trim()
+  text
+    .toLowerCase()
+    .trim()
     .replace(/[\u2000-\u206F\u2E00-\u2E7F\\'!"#$%&()*+,./:;<=>?@[\]^`{|}~’]/g, '')
     .replace(/\s/g, '-');
 
@@ -75,13 +176,21 @@ export function anchorMap(md = readFileSync(README, 'utf8')) {
   let page = 'index';
   for (const h of headings(md)) {
     if (h.depth === 1) continue;
-    if (byHeading.has(h.slug)) { page = byHeading.get(h.slug); map.set(h.slug, { page, root: true }); continue; }
-    if (kept.has(h.slug)) { page = kept.get(h.slug); }
-    else if (h.slug in ELSEWHERE) { page = `!${h.slug}`; }
+    if (byHeading.has(h.slug)) {
+      page = byHeading.get(h.slug);
+      map.set(h.slug, { page, root: true });
+      continue;
+    }
+    if (kept.has(h.slug)) {
+      page = kept.get(h.slug);
+    } else if (h.slug in ELSEWHERE) {
+      page = `!${h.slug}`;
+    }
     map.set(h.slug, { page, root: false });
   }
   for (const [file, id] of Object.entries(DOC_FILES())) {
-    for (const h of headings(readFileSync(repoFile(file), 'utf8'))) if (h.depth > 1 && !map.has(h.slug)) map.set(h.slug, { page: id, root: false });
+    for (const h of headings(readFileSync(repoFile(file), 'utf8')))
+      if (h.depth > 1 && !map.has(h.slug)) map.set(h.slug, { page: id, root: false });
   }
   return map;
 }
@@ -131,7 +240,10 @@ export function splitPages() {
       if (h.depth === 1) return;
       const hit = map.get(h.slug);
       page = hit.page;
-      if (hit.root) { shiftOf.set(page, h.depth - 1); return; } // the page title, rendered by the layout
+      if (hit.root) {
+        shiftOf.set(page, h.depth - 1);
+        return;
+      } // the page title, rendered by the layout
     }
     if (!page.startsWith('!')) bodies.get(page).push(line);
   });
@@ -163,19 +275,31 @@ const MARKER = /^<!-- docs-(?:example|tabs): [a-z-]+ -->$/;
 export function segmentsOf(body) {
   const out = [];
   let chunk = [];
-  const flush = () => { const md = chunk.join('\n').trim(); if (md) out.push({ md }); chunk = []; };
+  const flush = () => {
+    const md = chunk.join('\n').trim();
+    if (md) out.push({ md });
+    chunk = [];
+  };
   const lines = body.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     let m;
-    if ((m = line.match(EXAMPLE))) { flush(); out.push({ example: m[1] }); continue; }
+    if ((m = line.match(EXAMPLE))) {
+      flush();
+      out.push({ example: m[1] });
+      continue;
+    }
     if ((m = line.match(TABS))) {
       // The next fenced block becomes the HTML tab
       const open = lines.findIndex((l, j) => j > i && /^```\w*/.test(l.trim()));
       const close = lines.findIndex((l, j) => j > open && l.trim() === '```');
       if (open < 0 || close < 0) throw new Error(`docs-tabs: ${m[1]} has no code block after it`);
       flush();
-      out.push({ tabs: m[1], lang: lines[open].trim().slice(3) || 'html', code: lines.slice(open + 1, close).join('\n') });
+      out.push({
+        tabs: m[1],
+        lang: lines[open].trim().slice(3) || 'html',
+        code: lines.slice(open + 1, close).join('\n'),
+      });
       i = close;
       continue;
     }
@@ -200,16 +324,40 @@ export function guideLoader() {
           const fileURL = new URL(`file://${p.file}#page=${p.id}`);
           // Pages with examples also keep their Markdown in rendered chunks around them
           const parts = segmentsOf(p.body);
-          const segments = parts && await Promise.all(parts.map(async (s) => (s.md ? { html: (await renderMarkdown(s.md, { fileURL })).html } : s.tabs ? { tabs: s.tabs, lang: s.lang, code: s.code } : { example: s.example })));
-          const full = p.body.split('\n').filter((l) => !MARKER.test(l.trim())).join('\n');
-          const data = await parseData({ id: p.id, data: { title: p.title, group: p.group, description: p.description, ...(segments ? { segments } : {}) } });
-          store.set({ id: p.id, data, body: full, digest: generateDigest(p.body), rendered: await renderMarkdown(full, { fileURL }) });
+          const segments =
+            parts &&
+            (await Promise.all(
+              parts.map(async (s) =>
+                s.md
+                  ? { html: (await renderMarkdown(s.md, { fileURL })).html }
+                  : s.tabs
+                    ? { tabs: s.tabs, lang: s.lang, code: s.code }
+                    : { example: s.example },
+              ),
+            ));
+          const full = p.body
+            .split('\n')
+            .filter((l) => !MARKER.test(l.trim()))
+            .join('\n');
+          const data = await parseData({
+            id: p.id,
+            data: { title: p.title, group: p.group, description: p.description, ...(segments ? { segments } : {}) },
+          });
+          store.set({
+            id: p.id,
+            data,
+            body: full,
+            digest: generateDigest(p.body),
+            rendered: await renderMarkdown(full, { fileURL }),
+          });
         }
       };
       await sync();
       const files = [README, ANGULAR_README, ...Object.keys(DOC_FILES()).map(repoFile)];
       watcher?.add(files);
-      watcher?.on('change', (f) => { if (files.includes(f)) sync(); });
+      watcher?.on('change', (f) => {
+        if (files.includes(f)) sync();
+      });
     },
   };
 }

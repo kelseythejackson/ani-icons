@@ -21,16 +21,24 @@ const groups = [...new Set(docs.map((d) => d.group))];
     <>
       <p class="group">{g}</p>
       <ul>
-        {docs.filter((d) => d.group === g).map((d) => (
-          <li>
-            <a href={href(d.url)} aria-current={d.id === currentDoc ? 'page' : undefined}>{d.title}</a>
-            {d.id === currentDoc && toc.length > 0 && (
-              <ul class="toc-list">
-                {toc.map((h) => <li class="sub"><a href={`#${h.slug}`}>{h.text}</a></li>)}
-              </ul>
-            )}
-          </li>
-        ))}
+        {docs
+          .filter((d) => d.group === g)
+          .map((d) => (
+            <li>
+              <a href={href(d.url)} aria-current={d.id === currentDoc ? 'page' : undefined}>
+                {d.title}
+              </a>
+              {d.id === currentDoc && toc.length > 0 && (
+                <ul class="toc-list">
+                  {toc.map((h) => (
+                    <li class="sub">
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
       </ul>
     </>
   ))}
@@ -41,7 +49,8 @@ const groups = [...new Set(docs.map((d) => d.group))];
       return (
         <li>
           <a href={href(`icons/${i.id}/`)} aria-current={i.id === current ? 'page' : undefined}>
-            <Tag trigger="manual" label="" size="18" {...i.show} {...i.still}></Tag>{i.id}
+            <Tag trigger="manual" label="" size="18" {...i.show} {...i.still} />
+            {i.id}
           </a>
         </li>
       );
@@ -51,20 +60,59 @@ const groups = [...new Set(docs.map((d) => d.group))];
 
 <style>
   .side {
-    position: sticky; top: 72px; align-self: start;
-    height: calc(100vh - 72px); overflow-y: auto;
-    width: 272px; flex-shrink: 0; padding: 36px 20px 40px 32px;
-    background: var(--surface); border-right: 1px solid var(--line);
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+    width: 272px;
+    flex-shrink: 0;
+    padding: 36px 20px 40px 32px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
   }
-  .group { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--faint); }
-  ul { margin: 0 0 22px; padding: 0; list-style: none; }
+  .group {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--faint);
+  }
+  ul {
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+  }
   a {
-    display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px;
-    font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: none;
   }
-  a:hover { background: var(--bg); color: var(--navy); }
-  .toc-list { margin: 2px 0 6px; }
-  .sub a { padding: 4px 12px 4px 26px; font-size: 13px; font-weight: 600; }
-  a[aria-current] { background: var(--blue-soft); color: var(--navy); font-weight: 700; }
-  @media (max-width: 960px) { .side { display: none; } }
+  a:hover {
+    background: var(--bg);
+    color: var(--navy);
+  }
+  .toc-list {
+    margin: 2px 0 6px;
+  }
+  .sub a {
+    padding: 4px 12px 4px 26px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  a[aria-current] {
+    background: var(--blue-soft);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  @media (max-width: 960px) {
+    .side {
+      display: none;
+    }
+  }
 </style>

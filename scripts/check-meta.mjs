@@ -10,13 +10,20 @@ import { readFileSync, readdirSync } from 'node:fs';
 const KINDS = new Set(['toggle', 'action', 'indicator']);
 const ink = readFileSync('themes/ink.css', 'utf8');
 const meta = JSON.parse(readFileSync('meta.json', 'utf8'));
-const sources = readdirSync('src/icons').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
-const docs = new Set(readdirSync('docs/icons').filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)));
+const sources = readdirSync('src/icons')
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => f.slice(0, -3));
+const docs = new Set(
+  readdirSync('docs/icons')
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => f.slice(0, -3)),
+);
 const names = meta.icons.map((i) => i.name);
 
 const problems = [];
 for (const n of sources) if (!names.includes(n)) problems.push(`src/icons/${n}.js has no entry in meta.json`);
-for (const n of names) if (!sources.includes(n)) problems.push(`meta.json lists "${n}" but src/icons/${n}.js is missing`);
+for (const n of names)
+  if (!sources.includes(n)) problems.push(`meta.json lists "${n}" but src/icons/${n}.js is missing`);
 for (const n of sources) if (!docs.has(n)) problems.push(`src/icons/${n}.js has no docs/icons/${n}.md`);
 if (new Set(names).size !== names.length) problems.push('meta.json has duplicate names');
 for (const i of meta.icons) {
@@ -29,7 +36,8 @@ for (const i of meta.icons) {
   const src = readFileSync(`src/icons/${i.name}.js`, 'utf8');
   const svg = src.slice(src.indexOf('static svg'), src.indexOf('static styles'));
   const layered = /class="(?:[^"]* )?L(?: [^"]*)?"/.test(svg);
-  if (!!i.fill !== layered) problems.push(`${i.name}: fill is ${!!i.fill} but the drawing ${layered ? 'has' : 'has no'} fill layer (.L)`);
+  if (!!i.fill !== layered)
+    problems.push(`${i.name}: fill is ${!!i.fill} but the drawing ${layered ? 'has' : 'has no'} fill layer (.L)`);
   if (!new RegExp(`\\b${i.tag}\\b`).test(ink)) problems.push(`${i.name}: missing from themes/ink.css`);
 }
 
@@ -37,16 +45,32 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 for (const { name } of meta.icons) {
   const cls = `Ani${name[0].toUpperCase()}${name.slice(1)}`;
   const file = `types/icons/${name}.d.ts`;
-  if (pkg.exports[`./${name}`]?.types !== `./${file}`) problems.push(`package.json: exports["./${name}"].types should be "./${file}"`);
+  if (pkg.exports[`./${name}`]?.types !== `./${file}`)
+    problems.push(`package.json: exports["./${name}"].types should be "./${file}"`);
   let dts;
-  try { dts = readFileSync(file, 'utf8'); } catch { problems.push(`${file} is missing`); continue; }
-  if (!dts.includes(`export { ${cls} } from '../index.js'`)) problems.push(`${file}: should export only ${cls} from '../index.js'`);
+  try {
+    dts = readFileSync(file, 'utf8');
+  } catch {
+    problems.push(`${file} is missing`);
+    continue;
+  }
+  if (!dts.includes(`export { ${cls} } from '../index.js'`))
+    problems.push(`${file}: should export only ${cls} from '../index.js'`);
 }
 
 // ani-icons/status: the icons typed with status/track() are exactly the ones the add-on drives
-const statusRuntime = [...readFileSync('src/status.js', 'utf8').matchAll(/^ {2}'ANI-([A-Z]+)': \{/gm)].map((m) => m[1].toLowerCase()).sort();
-const statusTyped = [...readFileSync('types/status.d.ts', 'utf8').matchAll(/interface Ani(\w+) extends AniStatusMembers/g)].map((m) => m[1].toLowerCase()).sort();
-if (statusRuntime.join() !== statusTyped.join()) problems.push(`types/status.d.ts types status/track() on [${statusTyped}], but src/status.js drives [${statusRuntime}]`);
+const statusRuntime = [...readFileSync('src/status.js', 'utf8').matchAll(/^ {2}'ANI-([A-Z]+)': \{/gm)]
+  .map((m) => m[1].toLowerCase())
+  .sort();
+const statusTyped = [
+  ...readFileSync('types/status.d.ts', 'utf8').matchAll(/interface Ani(\w+) extends AniStatusMembers/g),
+]
+  .map((m) => m[1].toLowerCase())
+  .sort();
+if (statusRuntime.join() !== statusTyped.join())
+  problems.push(
+    `types/status.d.ts types status/track() on [${statusTyped}], but src/status.js drives [${statusRuntime}]`,
+  );
 
 // The CDN snippet is copied as-is, so a stale pin would load an older release than the README describes
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

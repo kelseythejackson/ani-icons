@@ -36,9 +36,13 @@ function init(root: HTMLElement) {
     const look = stage.dataset.look;
     if (look === 'ink') attrs.unshift(['class', 'ani-ink']);
     // Icons without an accent have no accent control, and the saved accent wouldn't change them: leave it out
-    const accent = root.querySelector('[data-accents]') ? stage.style.getPropertyValue('--ani-accent-color').trim() : '';
+    const accent = root.querySelector('[data-accents]')
+      ? stage.style.getPropertyValue('--ani-accent-color').trim()
+      : '';
     // the site's palette variables → their values, so the snippet works anywhere
-    const real = accent.startsWith('var(') ? getComputedStyle(stage).getPropertyValue(accent.slice(4, -1)).trim() : accent;
+    const real = accent.startsWith('var(')
+      ? getComputedStyle(stage).getPropertyValue(accent.slice(4, -1)).trim()
+      : accent;
     // The imports this markup needs: the icon, its style, plus the add-on for a playback mode or a status
     const imports = [`ani-icons/${tag.slice(4)}`];
     if (look === 'ink') imports.push('ani-icons/themes/ink.css');
@@ -54,10 +58,13 @@ function init(root: HTMLElement) {
   function syncStates() {
     if (!statesGroup) return;
     const match = states.findIndex((s) => Object.entries(s.attrs).every(([k, v]) => el.getAttribute(k) === v));
-    statesGroup.querySelectorAll<HTMLButtonElement>('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === match)));
+    statesGroup
+      .querySelectorAll<HTMLButtonElement>('[data-state]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === match)));
   }
 
-  const press = (group: Element, btn: Element) => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const press = (group: Element, btn: Element) =>
+    group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 
   // State presets
   statesGroup?.addEventListener('click', (e) => {
@@ -71,21 +78,32 @@ function init(root: HTMLElement) {
 
   // Other single-choice options (chevron direction)
   root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((btn) =>
-    btn.addEventListener('click', () => { el.setAttribute(btn.dataset.option!, btn.dataset.value!); press(btn.parentElement!, btn); }),
+    btn.addEventListener('click', () => {
+      el.setAttribute(btn.dataset.option!, btn.dataset.value!);
+      press(btn.parentElement!, btn);
+    }),
   );
 
   // Ranges: size, speed, value
   const ranges = [...root.querySelectorAll<HTMLInputElement>('input[type=range][data-attr]')];
-  const fmt = (input: HTMLInputElement, v: string) => (input.dataset.attr === 'size' ? `${v}px` : input.dataset.attr === 'speed' ? `${v}×` : v);
+  const fmt = (input: HTMLInputElement, v: string) =>
+    input.dataset.attr === 'size' ? `${v}px` : input.dataset.attr === 'speed' ? `${v}×` : v;
   ranges.forEach((input) => {
     const out = input.parentElement!.querySelector('output')!;
-    input.addEventListener('input', () => { el.setAttribute(input.dataset.attr!, input.value); out.textContent = fmt(input, input.value); });
+    input.addEventListener('input', () => {
+      el.setAttribute(input.dataset.attr!, input.value);
+      out.textContent = fmt(input, input.value);
+    });
   });
   /** Keep the sliders in step when a preset (progress's "Jump to") changes the attribute */
-  const syncRanges = () => ranges.forEach((input) => {
-    const v = el.getAttribute(input.dataset.attr!);
-    if (v !== null && v !== input.value) { input.value = v; input.parentElement!.querySelector('output')!.textContent = fmt(input, v); }
-  });
+  const syncRanges = () =>
+    ranges.forEach((input) => {
+      const v = el.getAttribute(input.dataset.attr!);
+      if (v !== null && v !== input.value) {
+        input.value = v;
+        input.parentElement!.querySelector('output')!.textContent = fmt(input, v);
+      }
+    });
 
   // Motion
   root.querySelectorAll<HTMLButtonElement>('[data-motion]').forEach((btn) =>
@@ -104,10 +122,18 @@ function init(root: HTMLElement) {
     const btn = bgButtons.find((b) => b.dataset.bg === bg);
     if (btn) press(btn.parentElement!, btn);
   };
-  bgButtons.forEach((btn) => btn.addEventListener('click', () => { pickedBg = true; setBg(btn.dataset.bg!); }));
-  const siteTheme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  bgButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      pickedBg = true;
+      setBg(btn.dataset.bg!);
+    }),
+  );
+  const siteTheme = () =>
+    document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.addEventListener('ani-look', () => renderCode());
-  document.addEventListener('site-theme', () => { if (!pickedBg) setBg(siteTheme()); });
+  document.addEventListener('site-theme', () => {
+    if (!pickedBg) setBg(siteTheme());
+  });
   setBg(siteTheme());
 
   // Simulate a request with ani-icons/status: pending for 1.2 s, then success or failure, then rest
@@ -116,8 +142,14 @@ function init(root: HTMLElement) {
       const buttons = root.querySelectorAll<HTMLButtonElement>('[data-simulate]');
       buttons.forEach((b) => (b.disabled = true));
       const fail = btn.dataset.simulate === 'error';
-      const request = new Promise((resolve, reject) => setTimeout(() => (fail ? reject(new Error('simulated')) : resolve('ok')), 1200));
-      try { await (el as HTMLElement & { track(p: Promise<unknown>): Promise<unknown> }).track(request); } catch { /* shown by the icon */ }
+      const request = new Promise((resolve, reject) =>
+        setTimeout(() => (fail ? reject(new Error('simulated')) : resolve('ok')), 1200),
+      );
+      try {
+        await (el as HTMLElement & { track(p: Promise<unknown>): Promise<unknown> }).track(request);
+      } catch {
+        /* shown by the icon */
+      }
       setTimeout(() => buttons.forEach((b) => (b.disabled = false)), 2000);
     }),
   );
@@ -145,7 +177,8 @@ function init(root: HTMLElement) {
     const btn = (e.target as Element).closest<HTMLButtonElement>('[data-trigger]');
     if (!btn) return;
     const t = btn.dataset.trigger!;
-    if (t === 'in-view' && el.getAttribute('trigger') === 'in-view') (el as HTMLElement & { play(): Promise<void> }).play(); // replay
+    if (t === 'in-view' && el.getAttribute('trigger') === 'in-view')
+      (el as HTMLElement & { play(): Promise<void> }).play(); // replay
     else el.setAttribute('trigger', t);
     press(triggers, btn);
     applyTrigger();
@@ -153,7 +186,11 @@ function init(root: HTMLElement) {
   playBtn?.addEventListener('click', () => (el as HTMLElement & { play(): Promise<void> }).play());
 
   // Clicking the icon itself (or copy reverting on its own) changes attributes too.
-  new MutationObserver(() => { syncStates(); syncRanges(); renderCode(); }).observe(el, { attributes: true, attributeFilter: [...SHOWN, 'style'] });
+  new MutationObserver(() => {
+    syncStates();
+    syncRanges();
+    renderCode();
+  }).observe(el, { attributes: true, attributeFilter: [...SHOWN, 'style'] });
 
   // Download the current state as a static file (ani-icons/export)
   const save = (blob: Blob, name: string) => {
@@ -180,7 +217,11 @@ function init(root: HTMLElement) {
         if (kind === 'gif') save(await toGIF(el, { scale: 2, reduced }), `${name}.gif`);
         if (kind === 'apng') save(await toAPNG(el, { scale: 2, reduced }), `${name}.apng.png`);
         if (kind === 'webp') save(await toWebP(el, { scale: 2, reduced }), `${name}.webp`);
-        if (kind === 'lottie') save(new Blob([JSON.stringify(await toLottie(el, { reduced }))], { type: 'application/json' }), `${tag}${reduced ? '-reduced' : ''}.json`);
+        if (kind === 'lottie')
+          save(
+            new Blob([JSON.stringify(await toLottie(el, { reduced }))], { type: 'application/json' }),
+            `${tag}${reduced ? '-reduced' : ''}.json`,
+          );
       } finally {
         btn.removeAttribute('aria-busy');
       }

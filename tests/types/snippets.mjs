@@ -19,10 +19,15 @@ const ngDir = new URL('angular/.snippets-check/', root);
 const lib = new URL('./generated/snippets-lib.mjs', import.meta.url);
 mkdirSync(new URL('./generated/', import.meta.url), { recursive: true });
 const esbuild = new URL('node_modules/.bin/esbuild', root).pathname;
-const built = spawnSync(esbuild, ['--bundle', '--format=esm', '--platform=node', `--outfile=${lib.pathname}`, '--log-level=warning'], {
-  input: `export * from '../../site/src/lib/frameworks.ts'; export { SNIPPETS } from '../../site/src/data/snippets.ts';`,
-  cwd: here.pathname, encoding: 'utf8',
-});
+const built = spawnSync(
+  esbuild,
+  ['--bundle', '--format=esm', '--platform=node', `--outfile=${lib.pathname}`, '--log-level=warning'],
+  {
+    input: `export * from '../../site/src/lib/frameworks.ts'; export { SNIPPETS } from '../../site/src/data/snippets.ts';`,
+    cwd: here.pathname,
+    encoding: 'utf8',
+  },
+);
 if (built.status !== 0) throw new Error(built.stderr);
 const { snippets, parseEl, SNIPPETS } = await import(lib.href + `?t=${Date.now()}`);
 
@@ -41,17 +46,49 @@ for (const { name, kind } of meta.icons) {
   const imp = [`ani-icons/${name}`];
   all.push({ id: `icon-${name}`, tabs: snippets([el], imp) });
   // Playground: the attributes it can echo, in the forms it echoes them
-  const own = { download: [['done', true]], upload: [['done', true]], chevron: [['direction', 'right']], progress: [['value', '65']], spinner: [['paused', true]] }[name] ?? [];
+  const own =
+    {
+      download: [['done', true]],
+      upload: [['done', true]],
+      chevron: [['direction', 'right']],
+      progress: [['value', '65']],
+      spinner: [['paused', true]],
+    }[name] ?? [];
   const on = kind !== 'indicator' || ['check', 'alert', 'clock', 'wifi'].includes(name) ? [['active', true]] : [];
-  all.push({ id: `play-${name}`, tabs: snippets([{ tag, attrs: [['size', '96'], ['speed', '1.5'], ['motion', 'reduce'], ...on, ...own], style: '--ani-active-color: #ff5a6a' }], imp) });
-  if (!['spinner', 'progress'].includes(name)) all.push({ id: `play-${name}-loop`, tabs: snippets([{ tag, attrs: [['trigger', 'loop']] }], [...imp, 'ani-icons/playback']) });
-  if (hasStatus(name)) all.push({ id: `play-${name}-status`, tabs: snippets([{ tag, attrs: [['status', 'pending']] }], [...imp, 'ani-icons/status']) });
+  all.push({
+    id: `play-${name}`,
+    tabs: snippets(
+      [
+        {
+          tag,
+          attrs: [['size', '96'], ['speed', '1.5'], ['motion', 'reduce'], ...on, ...own],
+          style: '--ani-active-color: #ff5a6a',
+        },
+      ],
+      imp,
+    ),
+  });
+  if (!['spinner', 'progress'].includes(name))
+    all.push({
+      id: `play-${name}-loop`,
+      tabs: snippets([{ tag, attrs: [['trigger', 'loop']] }], [...imp, 'ani-icons/playback']),
+    });
+  if (hasStatus(name))
+    all.push({
+      id: `play-${name}-status`,
+      tabs: snippets([{ tag, attrs: [['status', 'pending']] }], [...imp, 'ani-icons/status']),
+    });
 }
 
 // The README's own Angular examples (### Angular), compiled with the site's Angular snippets
 const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
-const ngSection = readme.slice(readme.indexOf('\n### Angular\n'), readme.indexOf('\n## ', readme.indexOf('\n### Angular\n')));
-const readmeNg = [...ngSection.matchAll(/```ts\n([\s\S]*?)```/g)].map((m) => m[1]).filter((c) => c.includes('@Component'));
+const ngSection = readme.slice(
+  readme.indexOf('\n### Angular\n'),
+  readme.indexOf('\n## ', readme.indexOf('\n### Angular\n')),
+);
+const readmeNg = [...ngSection.matchAll(/```ts\n([\s\S]*?)```/g)]
+  .map((m) => m[1])
+  .filter((c) => c.includes('@Component'));
 if (!readmeNg.length) throw new Error('README.md: no Angular @Component examples found under ### Angular');
 
 // ---- Write one file per snippet and framework ----
@@ -68,15 +105,31 @@ for (const { id, tabs } of all) {
     files++;
   }
 }
-readmeNg.forEach((code, i) => { writeFileSync(new URL(`readme-${i + 1}.ts`, ngDir), code); files++; });
+readmeNg.forEach((code, i) => {
+  writeFileSync(new URL(`readme-${i + 1}.ts`, ngDir), code);
+  files++;
+});
 // Angular: compile from inside angular/, where @angular/* and ani-icons are installed
-writeFileSync(new URL('tsconfig.json', ngDir), JSON.stringify({
-  compilerOptions: {
-    strict: true, noEmit: true, target: 'es2022', module: 'es2022', moduleResolution: 'bundler',
-    lib: ['dom', 'es2022'], skipLibCheck: true, allowJs: false,
-    paths: { 'ani-icons-angular': ['../src/public-api.ts'] },
-  },
-  angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true },
-  files: readdirSync(ngDir).filter((f) => f.endsWith('.ts')),
-}, null, 2));
+writeFileSync(
+  new URL('tsconfig.json', ngDir),
+  JSON.stringify(
+    {
+      compilerOptions: {
+        strict: true,
+        noEmit: true,
+        target: 'es2022',
+        module: 'es2022',
+        moduleResolution: 'bundler',
+        lib: ['dom', 'es2022'],
+        skipLibCheck: true,
+        allowJs: false,
+        paths: { 'ani-icons-angular': ['../src/public-api.ts'] },
+      },
+      angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true },
+      files: readdirSync(ngDir).filter((f) => f.endsWith('.ts')),
+    },
+    null,
+    2,
+  ),
+);
 console.log(`Wrote ${files} snippet files (${all.length} snippets × 4 frameworks)`);

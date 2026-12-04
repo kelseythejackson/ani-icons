@@ -2,27 +2,59 @@
 import type { Icon } from '../data/icons';
 import { href } from '../lib/url';
 
-interface Props { icon: Icon }
+interface Props {
+  icon: Icon;
+}
 const { icon } = Astro.props;
 const Tag = icon.tag;
 ---
 
-<li class="tile" data-icon={icon.id} data-kind={icon.kind} data-category={icon.category} data-keywords={icon.keywords.join(" ")}>
-  <Tag size="40" {...icon.show} {...icon.still} label={icon.trigger === 'manual' ? '' : undefined}></Tag>
-  <a class="tile__name" href={href(`icons/${icon.id}/`)}>{icon.id}</a>
+<li
+  class="tile"
+  data-icon={icon.id}
+  data-kind={icon.kind}
+  data-category={icon.category}
+  data-keywords={icon.keywords.join(' ')}
+>
+  <Tag size="40" {...icon.show} {...icon.still} label={icon.trigger === 'manual' ? '' : undefined} />
+  <a class="tile__name" href={href(`icons/${icon.id}/`)}>
+    {icon.id}
+  </a>
   <span class="pill">{icon.kind}</span>
 </li>
 
 <style>
   .tile {
-    position: relative; display: grid; justify-items: center; gap: 10px;
-    padding: 28px 12px 20px; list-style: none;
-    background: var(--bg-2); border-radius: var(--r-md);
-    transition: background-color .15s, box-shadow .15s;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 12px 20px;
+    list-style: none;
+    background: var(--bg-2);
+    border-radius: var(--r-md);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
   }
-  .tile:hover { background: var(--surface); box-shadow: inset 0 0 0 2px var(--navy); }
-  .tile__name { font-size: 16px; font-weight: 600; text-decoration: none; }
+  .tile:hover {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--navy);
+  }
+  .tile__name {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
   /* The whole tile opens the page, except the live icon itself, which stays clickable. */
-  .tile__name::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .tile > :first-child { position: relative; z-index: 1; }
+  .tile__name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .tile > :first-child {
+    position: relative;
+    z-index: 1;
+  }
 </style>

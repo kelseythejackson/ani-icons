@@ -14,8 +14,7 @@ export class AniPlus extends AnimatedIcon {
   static defaultTrigger = 'click';
   static stateAttr = 'aria-expanded';
 
-  static svg =
-    '<path class="p" part="shape" d="M12 5.25v13.5M5.25 12h13.5"/>';
+  static svg = '<path class="p" part="shape" d="M12 5.25v13.5M5.25 12h13.5"/>';
 
   static styles = `
 .p{transform-origin:12px 12px;transition:transform calc(.4s / var(--_speed)) cubic-bezier(.3,1.4,.5,1)}

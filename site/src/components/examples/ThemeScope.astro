@@ -7,39 +7,119 @@ const icons = ['heart', 'bookmark', 'bell'] as const;
 
 <div class="pair">
   <figure class="panel" data-play-group>
-    <button type="button" class="ex-play play" data-play aria-label="Play the theme-wide toolbar">Play</button>
-    <figcaption><strong>Theme-wide</strong> Set it once on <code>:root</code> and every icon’s on state follows your brand.</figcaption>
+    <button type="button" class="ex-play play" data-play aria-label="Play the theme-wide toolbar">
+      Play
+    </button>
+    <figcaption>
+      <strong>Theme-wide</strong> Set it once on <code>:root</code> and every icon’s on state follows your brand.
+    </figcaption>
     <Code lang="css" theme="github-dark-default" code={`:root {\n  --ani-active-color: #2c64d6;\n}`} />
     <div class="toolbar" style="--ani-active-color: var(--blue)">
-      {icons.map((n) => { const Tag = `ani-${n}` as AniTag; return <span class="btn"><Tag trigger="manual" label="" active></Tag></span>; })}
-      <span class="btn"><ani-share trigger="manual" label=""></ani-share></span>
-      <span class="btn"><ani-more trigger="manual" label=""></ani-more></span>
+      {icons.map((n) => {
+        const Tag = `ani-${n}` as AniTag;
+        return (
+          <span class="btn">
+            <Tag trigger="manual" label="" active />
+          </span>
+        );
+      })}
+      <span class="btn">
+        <ani-share trigger="manual" label=""></ani-share>
+      </span>
+      <span class="btn">
+        <ani-more trigger="manual" label=""></ani-more>
+      </span>
     </div>
   </figure>
   <figure class="panel" data-play-group>
-    <button type="button" class="ex-play play" data-play aria-label="Play the per-instance toolbar">Play</button>
-    <figcaption><strong>Then per instance</strong> A more specific rule wins, so one icon can break from the theme.</figcaption>
-    <Code lang="css" theme="github-dark-default" code={`:root {\n  --ani-active-color: #2c64d6;\n}\n.like-btn {\n  --ani-active-color: #ff5a6a;\n}`} />
+    <button type="button" class="ex-play play" data-play aria-label="Play the per-instance toolbar">
+      Play
+    </button>
+    <figcaption>
+      <strong>Then per instance</strong> A more specific rule wins, so one icon can break from the theme.
+    </figcaption>
+    <Code
+      lang="css"
+      theme="github-dark-default"
+      code={`:root {\n  --ani-active-color: #2c64d6;\n}\n.like-btn {\n  --ani-active-color: #ff5a6a;\n}`}
+    />
     <div class="toolbar" style="--ani-active-color: var(--blue)">
-      <span class="btn btn--marked"><ani-heart trigger="manual" label="" active style="--ani-active-color: var(--coral)"></ani-heart></span>
-      {icons.slice(1).map((n) => { const Tag = `ani-${n}` as AniTag; return <span class="btn"><Tag trigger="manual" label="" active></Tag></span>; })}
-      <span class="btn"><ani-share trigger="manual" label=""></ani-share></span>
-      <span class="btn"><ani-more trigger="manual" label=""></ani-more></span>
+      <span class="btn btn--marked">
+        <ani-heart trigger="manual" label="" active style="--ani-active-color: var(--coral)"></ani-heart>
+      </span>
+      {icons.slice(1).map((n) => {
+        const Tag = `ani-${n}` as AniTag;
+        return (
+          <span class="btn">
+            <Tag trigger="manual" label="" active />
+          </span>
+        );
+      })}
+      <span class="btn">
+        <ani-share trigger="manual" label=""></ani-share>
+      </span>
+      <span class="btn">
+        <ani-more trigger="manual" label=""></ani-more>
+      </span>
     </div>
   </figure>
 </div>
 
 <style>
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
-  .panel {
-    position: relative; display: grid; gap: 14px; align-content: start; margin: 0; padding: 20px;
-    background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
   }
-  .play { position: absolute; top: 18px; right: 18px; }
-  figcaption strong { padding-right: 72px; }
-  figcaption { font-size: 14px; line-height: 1.5; color: var(--muted); }
-  figcaption strong { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 700; color: var(--navy); }
-  .toolbar { display: flex; flex-wrap: wrap; justify-self: start; gap: 4px; padding: 6px; border-radius: 16px; background: var(--bg); color: var(--navy); --ani-size: 26px; }
-  .btn { display: grid; padding: 9px; border-radius: 12px; }
-  .btn--marked { outline: 2px dashed var(--coral); outline-offset: -2px; }
+  .panel {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    margin: 0;
+    padding: 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .play {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+  }
+  figcaption strong {
+    padding-right: 72px;
+  }
+  figcaption {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  figcaption strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--bg);
+    color: var(--navy);
+    --ani-size: 26px;
+  }
+  .btn {
+    display: grid;
+    padding: 9px;
+    border-radius: 12px;
+  }
+  .btn--marked {
+    outline: 2px dashed var(--coral);
+    outline-offset: -2px;
+  }
 </style>

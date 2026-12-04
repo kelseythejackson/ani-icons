@@ -13,19 +13,45 @@ import { extname, resolve } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright-core';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map((a) => a.split(/[\s=]+/)));
-const PAGES = (args.pages ?? (await readdir(resolve(ROOT, 'tests'))).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).join(',')).split(',');
+const args = Object.fromEntries(
+  process.argv
+    .slice(2)
+    .join(' ')
+    .split(/\s*--/)
+    .filter(Boolean)
+    .map((a) => a.split(/[\s=]+/)),
+);
+const PAGES = (
+  args.pages ??
+  (await readdir(resolve(ROOT, 'tests')))
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => f.slice(0, -5))
+    .join(',')
+).split(',');
 const ENGINES = (args.engines ?? 'chromium,firefox,webkit').split(',');
 const TIMEOUT = 300_000;
 
-const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
+const TYPES = {
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+};
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   try {
     const file = resolve(ROOT, '.' + path);
     if (!file.startsWith(ROOT)) throw new Error('outside root');
     const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
+    res
+      .writeHead(200, {
+        'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+        'cache-control': 'no-store',
+      })
+      .end(body);
   } catch {
     res.writeHead(404).end();
   }
@@ -34,7 +60,13 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const launchers = {
-  chromium: async () => { try { return await chromium.launch(); } catch { return chromium.launch({ channel: 'chrome' }); } },
+  chromium: async () => {
+    try {
+      return await chromium.launch();
+    } catch {
+      return chromium.launch({ channel: 'chrome' });
+    }
+  },
   firefox: () => firefox.launch(),
   webkit: () => webkit.launch(),
 };
@@ -62,7 +94,9 @@ try {
         const fails = r ? r.results.filter((x) => !x.ok) : [];
         const ok = r && !fails.length && !errors.length;
         if (!ok) failed++;
-        summary.push(`${ok ? '✓' : '✗'} ${engine.padEnd(8)} ${name.padEnd(9)} ${r ? `${r.passed}/${r.total}` : '—'}  (${secs}s)`);
+        summary.push(
+          `${ok ? '✓' : '✗'} ${engine.padEnd(8)} ${name.padEnd(9)} ${r ? `${r.passed}/${r.total}` : '—'}  (${secs}s)`,
+        );
         for (const f of fails) summary.push(`    ✗ ${f.name}\n      ${f.got.slice(0, 400)}`);
         for (const e of errors) summary.push(`    ! ${e.slice(0, 400)}`);
         console.log(summary.slice(-1 - fails.length - errors.length).join('\n'));

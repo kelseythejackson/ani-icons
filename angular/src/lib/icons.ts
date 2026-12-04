@@ -62,7 +62,8 @@ abstract class AniIconBase {
  *   <ani-heart [active]="liked" (aniToggle)="save($event)"></ani-heart>
  */
 @Directive({
-  selector: 'ani-heart, ani-menu, ani-bell, ani-check, ani-alert, ani-trash, ani-refresh, ani-bookmark, ani-send, ani-back, ani-search, ani-eye, ani-share, ani-undo, ani-pin, ani-lock, ani-filter, ani-theme, ani-star, ani-plus, ani-volume, ani-settings, ani-edit, ani-external, ani-logout, ani-cart, ani-fullscreen, ani-more, ani-mic, ani-folder, ani-thumbs, ani-code, ani-comment, ani-link, ani-attach, ani-close, ani-info, ani-sort, ani-location, ani-calendar, ani-camera, ani-mail, ani-sidebar, ani-flag, ani-repeat, ani-wifi, ani-sparkle, ani-home, ani-globe, ani-clock, ani-skip, ani-shield, ani-rocket',
+  selector:
+    'ani-heart, ani-menu, ani-bell, ani-check, ani-alert, ani-trash, ani-refresh, ani-bookmark, ani-send, ani-back, ani-search, ani-eye, ani-share, ani-undo, ani-pin, ani-lock, ani-filter, ani-theme, ani-star, ani-plus, ani-volume, ani-settings, ani-edit, ani-external, ani-logout, ani-cart, ani-fullscreen, ani-more, ani-mic, ani-folder, ani-thumbs, ani-code, ani-comment, ani-link, ani-attach, ani-close, ani-info, ani-sort, ani-location, ani-calendar, ani-camera, ani-mail, ani-sidebar, ani-flag, ani-repeat, ani-wifi, ani-sparkle, ani-home, ani-globe, ani-clock, ani-skip, ani-shield, ani-rocket',
   host: {
     '[attr.active]': "active() ? '' : null",
     '[attr.disabled]': "disabled() ? '' : null",
@@ -214,7 +215,8 @@ export class AniSpinnerDirective extends AniIconBase {
  *   <ani-send [status]="sending() ? 'pending' : null" successLabel="Message sent"></ani-send>
  */
 @Directive({
-  selector: 'ani-cart, ani-comment, ani-copy, ani-download, ani-link, ani-location, ani-refresh, ani-rocket, ani-send, ani-share, ani-sparkle, ani-trash, ani-upload',
+  selector:
+    'ani-cart, ani-comment, ani-copy, ani-download, ani-link, ani-location, ani-refresh, ani-rocket, ani-send, ani-share, ani-sparkle, ani-trash, ani-upload',
   host: {
     '[attr.status]': 'status()',
     '[attr.pending-label]': 'pendingLabel()',

@@ -19,9 +19,13 @@ const fallback = href('docs/');
     <script is:inline define:vars={{ moved, fallback }}>
       location.replace(moved[decodeURIComponent(location.hash.slice(1))] ?? fallback);
     </script>
-    <noscript><meta http-equiv="refresh" content={`0; url=${fallback}`} /></noscript>
+    <noscript>
+      <meta http-equiv="refresh" content={`0; url=${fallback}`} />
+    </noscript>
   </head>
   <body>
-    <p>The guide has moved to <a href={fallback}>the docs</a>.</p>
+    <p>
+      The guide has moved to <a href={fallback}>the docs</a>.
+    </p>
   </body>
 </html>

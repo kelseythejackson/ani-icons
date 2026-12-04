@@ -6,8 +6,13 @@
 
 <button class="theme" type="button" aria-pressed="false" data-theme-toggle>
   <span class="visually-hidden">Dark theme</span>
-  <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
-  <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6Z" /></svg>
+  <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.2" />
+    <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M20 14.6A8 8 0 0 1 9.4 4a8 8 0 1 0 10.6 10.6Z" />
+  </svg>
 </button>
 
 <script>
@@ -23,8 +28,13 @@
   btn.addEventListener('click', () => {
     const next = current() === 'dark' ? 'light' : 'dark';
     try {
-      if (next === system()) { localStorage.removeItem('theme'); delete root.dataset.theme; }
-      else { localStorage.setItem('theme', next); root.dataset.theme = next; }
+      if (next === system()) {
+        localStorage.removeItem('theme');
+        delete root.dataset.theme;
+      } else {
+        localStorage.setItem('theme', next);
+        root.dataset.theme = next;
+      }
     } catch {
       root.dataset.theme = next; // storage blocked: still switch for this page view
     }
@@ -36,13 +46,47 @@
 
 <style>
   .theme {
-    display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px;
-    border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg-2); color: var(--muted); cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-2);
+    color: var(--muted);
+    cursor: pointer;
   }
-  .theme:hover { color: var(--navy); border-color: var(--line-2); }
-  svg { grid-area: 1 / 1; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s, rotate .3s; }
-  .moon { opacity: 0; rotate: -30deg; }
-  .theme[aria-pressed='true'] .sun { opacity: 0; rotate: 30deg; }
-  .theme[aria-pressed='true'] .moon { opacity: 1; rotate: 0deg; }
-  @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
+  .theme:hover {
+    color: var(--navy);
+    border-color: var(--line-2);
+  }
+  svg {
+    grid-area: 1 / 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      opacity 0.2s,
+      rotate 0.3s;
+  }
+  .moon {
+    opacity: 0;
+    rotate: -30deg;
+  }
+  .theme[aria-pressed='true'] .sun {
+    opacity: 0;
+    rotate: 30deg;
+  }
+  .theme[aria-pressed='true'] .moon {
+    opacity: 1;
+    rotate: 0deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
 </style>

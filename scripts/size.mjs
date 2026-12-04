@@ -13,7 +13,9 @@ const PLAYBACK_BUDGET = 1320; // +20 B for upload and undo in the motion map (24
 // Optional ani-icons/status add-on (pending / success / error, track(), shared check + shake
 // styles); only pages that import it pay. Code plus ~25 B per async icon (measured: 5 → 12 icons added 172 B) (its row of
 // announcements), so adding an async icon doesn't need a budget change but code growth still fails.
-const STATUS_ICONS = (readFileSync(new URL('../src/status.js', import.meta.url), 'utf8').match(/^ {2}'ANI-[A-Z]+': \{/gm) ?? []).length;
+const STATUS_ICONS = (
+  readFileSync(new URL('../src/status.js', import.meta.url), 'utf8').match(/^ {2}'ANI-[A-Z]+': \{/gm) ?? []
+).length;
 const STATUS_BUDGET = 1760 + 25 * STATUS_ICONS; // +20 B for Windows High Contrast (system colors for the check and the error)
 const ICON_BUDGET = 660; // raised from 640 for the fill layer (.L) under each main outline, and from 614 when every icon gained ::part() names
 // Per-icon exceptions. Keep each one justified; everything else gets ICON_BUDGET.
@@ -33,7 +35,13 @@ const { base, icons, total, playback, status } = measure();
 line(base <= BASE_BUDGET, 'shared base', base, BASE_BUDGET, ', downloaded once');
 for (const [name, own] of Object.entries(icons)) {
   const budget = ICON_OVERRIDES[name] ?? ICON_BUDGET;
-  line(own <= budget, `icons/${name}.js`, own, budget, budget === ICON_BUDGET ? ', own code' : ', own code (exception)');
+  line(
+    own <= budget,
+    `icons/${name}.js`,
+    own,
+    budget,
+    budget === ICON_BUDGET ? ', own code' : ', own code (exception)',
+  );
 }
 line(playback <= PLAYBACK_BUDGET, 'playback add-on', playback, PLAYBACK_BUDGET, ', optional, own code');
 line(status <= STATUS_BUDGET, 'status add-on', status, STATUS_BUDGET, ', optional, own code');
@@ -43,7 +51,11 @@ console.log(`  every icon + base  ${String(total).padStart(5)} B gzip (what a pa
 // decimal, the same rule the site uses (site/src/data/icons.ts fmtBytes), so every page agrees.
 const kb = (n) => `${(n / 1000).toFixed(1)} KB`;
 const ink = gzipSync(readFileSync(new URL('../themes/ink.css', import.meta.url)), { level: 9 }).length;
-const largest = Math.max(...Object.entries(icons).filter(([n]) => !(n in ICON_OVERRIDES)).map(([, b]) => b));
+const largest = Math.max(
+  ...Object.entries(icons)
+    .filter(([n]) => !(n in ICON_OVERRIDES))
+    .map(([, b]) => b),
+);
 const docs = {
   'README.md': [
     `A shared base (**${kb(base)} gzipped**)`,
@@ -55,10 +67,16 @@ const docs = {
     `a stylesheet, about ${kb(ink)} gzipped`,
   ],
   'demo/index.html': [`a ${kb(base)} shared base plus at most ${largest} B per icon (copy: ${icons.copy} B)`],
-  'CONTRIBUTING.md': [`exceeds ${BASE_BUDGET} B or any icon's own code exceeds ${ICON_BUDGET} B (copy: ${ICON_OVERRIDES.copy} B)`],
+  'CONTRIBUTING.md': [
+    `exceeds ${BASE_BUDGET} B or any icon's own code exceeds ${ICON_BUDGET} B (copy: ${ICON_OVERRIDES.copy} B)`,
+  ],
 };
 for (const [file, phrases] of Object.entries(docs)) {
   const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-  for (const p of phrases) if (!text.includes(p)) { failed = true; console.log(`✗ ${file} should say: ${p}`); }
+  for (const p of phrases)
+    if (!text.includes(p)) {
+      failed = true;
+      console.log(`✗ ${file} should say: ${p}`);
+    }
 }
 if (failed) process.exit(1);

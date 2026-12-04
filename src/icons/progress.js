@@ -28,8 +28,12 @@ export class AniProgress extends AnimatedIcon {
 ${reduced((h) => `${h} .a{transition:none}`)}
 `;
 
-  get value() { return +this.getAttribute('value') || 0; }
-  set value(v) { this.setAttribute('value', v); }
+  get value() {
+    return +this.getAttribute('value') || 0;
+  }
+  set value(v) {
+    this.setAttribute('value', v);
+  }
 
   connectedCallback() {
     super.connectedCallback();

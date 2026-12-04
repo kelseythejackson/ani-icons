@@ -8,7 +8,8 @@
  */
 import { AnimatedIcon, define, reduced } from '../base.js';
 
-const HEART = 'M12 20c-3-2.2-8.25-5.5-8.25-10.25a4.4 4.4 0 0 1 8.25-2.15 4.4 4.4 0 0 1 8.25 2.15c0 4.75-5.25 8.05-8.25 10.25Z';
+const HEART =
+  'M12 20c-3-2.2-8.25-5.5-8.25-10.25a4.4 4.4 0 0 1 8.25-2.15 4.4 4.4 0 0 1 8.25 2.15c0 4.75-5.25 8.05-8.25 10.25Z';
 
 export class AniHeart extends AnimatedIcon {
   static defaultLabel = 'Like';

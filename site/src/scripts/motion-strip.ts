@@ -8,7 +8,14 @@ const MAX_TRACKS = 8;
 const section = document.querySelector<HTMLElement>('[data-motion-strip]');
 if (section) void build(section);
 
-type Track = { name: string; kind: 'animation' | 'transition'; delay: number; duration: number; loop: boolean; end: number };
+type Track = {
+  name: string;
+  kind: 'animation' | 'transition';
+  delay: number;
+  duration: number;
+  loop: boolean;
+  end: number;
+};
 
 async function build(section: HTMLElement) {
   const tag = section.dataset.tag!;
@@ -29,7 +36,8 @@ async function build(section: HTMLElement) {
     // Decorative, not interactive, and always animated: these are still frames, so
     // they show the full motion even for visitors who prefer reduced motion.
     // No size attribute: the frame sets --ani-size from its own width (see MotionStrip.astro).
-    for (const [k, v] of Object.entries({ trigger: 'manual', label: '', motion: 'full', ...from })) el.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ trigger: 'manual', label: '', motion: 'full', ...from }))
+      el.setAttribute(k, v);
     const time = document.createElement('span');
     box.append(el);
     li.append(box, time);

@@ -5,7 +5,9 @@ import { href } from '../../lib/url';
 import LookSwitch from '../LookSwitch.astro';
 import type { Icon } from '../../data/icons';
 
-interface Props { icons: Icon[] }
+interface Props {
+  icons: Icon[];
+}
 const { icons } = Astro.props;
 const order = ['toggle', 'action', 'indicator'];
 const grid = [...icons].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
@@ -21,19 +23,25 @@ const categories = [...new Set(icons.map((i) => i.category))]
     <h2 id="browse-title">{icons.length} icons, ready to play.</h2>
     <form class="find" role="search" action={href('icons/')}>
       <ani-search trigger="manual" label="" size="22"></ani-search>
-      <label class="visually-hidden" for="home-search">Search all icons</label>
+      <label class="visually-hidden" for="home-search">
+        Search all icons
+      </label>
       <input id="home-search" name="q" type="search" placeholder="Try “delete” or “password”" autocomplete="off" />
     </form>
   </header>
 
   <div class="bar">
-  <div class="cats" role="group" aria-label="Show a category" data-cats>
-    <button type="button" aria-pressed="true" data-cat="">All <span>{icons.length}</span></button>
-    {categories.map((c, i) => (
-      <button type="button" aria-pressed="false" data-cat={c.name} style={`--dot: ${dots[i]}`}>{c.name} <span>{c.count}</span></button>
-    ))}
-  </div>
-  <LookSwitch class="bar__looks" />
+    <div class="cats" role="group" aria-label="Show a category" data-cats>
+      <button type="button" aria-pressed="true" data-cat="">
+        All <span>{icons.length}</span>
+      </button>
+      {categories.map((c, i) => (
+        <button type="button" aria-pressed="false" data-cat={c.name} style={`--dot: ${dots[i]}`}>
+          {c.name} <span>{c.count}</span>
+        </button>
+      ))}
+    </div>
+    <LookSwitch class="bar__looks" />
   </div>
   <p class="visually-hidden" aria-live="polite" data-cat-status></p>
 
@@ -43,69 +51,221 @@ const categories = [...new Set(icons.map((i) => i.category))]
       const star = icon.id === 'bell';
       return (
         <li class:list={['tile', { 'tile--star': star }]} data-category={icon.category}>
-          <Tag size="36" {...icon.show} {...icon.still} {...(star ? { active: '' } : {})} label={icon.trigger === 'manual' ? '' : undefined}></Tag>
+          <Tag
+            size="36"
+            {...icon.show}
+            {...icon.still}
+            {...(star ? { active: '' } : {})}
+            label={icon.trigger === 'manual' ? '' : undefined}
+          />
           <a href={href(`icons/${icon.id}/`)}>{icon.id}</a>
         </li>
       );
     })}
   </ul>
-  <a class="btn browse__all" href={href('icons/')}>See all {icons.length} icons</a>
+  <a class="btn browse__all" href={href('icons/')}>
+    See all {icons.length} icons
+  </a>
 </section>
 
 <style>
   .browse {
-    display: grid; gap: 28px; padding: clamp(56px, 7vw, 96px) var(--gutter);
-    background: var(--bg-2); border-radius: var(--r-xl) var(--r-xl) 0 0;
+    display: grid;
+    gap: 28px;
+    padding: clamp(56px, 7vw, 96px) var(--gutter);
+    background: var(--bg-2);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
   }
-  .browse__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; }
-  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+  .browse__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
   /* The section is already the switch's usual track color, so lift it onto a card */
-  .bar :global(.bar__looks) { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
-  .bar :global(.bar__looks button[aria-pressed='true']) { background: var(--navy); color: var(--bg); box-shadow: none; }
-  h2 { font-size: clamp(36px, 4.6vw, 60px); letter-spacing: -0.035em; }
+  .bar :global(.bar__looks) {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .bar :global(.bar__looks button[aria-pressed='true']) {
+    background: var(--navy);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  h2 {
+    font-size: clamp(36px, 4.6vw, 60px);
+    letter-spacing: -0.035em;
+  }
   .find {
-    display: flex; align-items: center; gap: 12px; width: min(100%, 380px); height: 60px; padding: 0 24px;
-    border: 2px solid var(--navy); border-radius: 999px; background: var(--surface); color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 380px);
+    height: 60px;
+    padding: 0 24px;
+    border: 2px solid var(--navy);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--navy);
   }
-  .find:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 18px var(--font); color: var(--navy); }
-  .find input::placeholder { color: var(--faint); }
-  .cats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .find:focus-within {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .find input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: 500 18px var(--font);
+    color: var(--navy);
+  }
+  .find input::placeholder {
+    color: var(--faint);
+  }
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
   .cats button {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
-    border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--navy);
-    font: 600 16px/1 var(--font); cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--navy);
+    font: 600 16px/1 var(--font);
+    cursor: pointer;
   }
-  .cats button[style]::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
-  .cats button span { color: var(--faint); font-weight: 500; }
-  .cats button:hover { border-color: var(--navy); }
-  .cats button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: var(--bg); }
-  .cats button[aria-pressed='true'] span { color: inherit; opacity: .75; }
-  .grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .grid[data-all] .tile:nth-child(n + 33) { display: none; }
+  .cats button[style]::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  .cats button span {
+    color: var(--faint);
+    font-weight: 500;
+  }
+  .cats button:hover {
+    border-color: var(--navy);
+  }
+  .cats button[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--bg);
+  }
+  .cats button[aria-pressed='true'] span {
+    color: inherit;
+    opacity: 0.75;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid[data-all] .tile:nth-child(n + 33) {
+    display: none;
+  }
   .tile {
-    position: relative; display: grid; justify-items: center; gap: 10px; padding: 24px 8px 18px;
-    border-radius: var(--r-md); color: var(--navy); transition: background-color .15s;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 8px 18px;
+    border-radius: var(--r-md);
+    color: var(--navy);
+    transition: background-color 0.15s;
   }
-  .tile:hover { background: var(--surface); }
-  .tile a { font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; }
-  .tile a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-  .tile a:hover { color: var(--navy); }
-  .tile > :first-child { position: relative; z-index: 1; }
-  .tile--star { background: var(--sun); rotate: -3deg; color: var(--on-color); --ani-active-color: var(--on-color);
+  .tile:hover {
+    background: var(--surface);
+  }
+  .tile a {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .tile a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .tile a:hover {
+    color: var(--navy);
+  }
+  .tile > :first-child {
+    position: relative;
+    z-index: 1;
+  }
+  .tile--star {
+    background: var(--sun);
+    rotate: -3deg;
+    color: var(--on-color);
+    --ani-active-color: var(--on-color);
     /* The tile is the same color in both site themes, so Ink keeps its light-theme ink and paper here */
-    --ani-ink: var(--on-color); --ani-paper: #fbfbf8; }
-  .tile--star a, .tile--star:hover a { color: var(--on-color); }
-  .tile--star:hover { background: var(--sun); }
-  .browse__all { justify-self: center; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .grid[data-all] .tile:nth-child(n + 25) { display: none; } }
+    --ani-ink: var(--on-color);
+    --ani-paper: #fbfbf8;
+  }
+  .tile--star a,
+  .tile--star:hover a {
+    color: var(--on-color);
+  }
+  .tile--star:hover {
+    background: var(--sun);
+  }
+  .browse__all {
+    justify-self: center;
+  }
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .grid[data-all] .tile:nth-child(n + 25) {
+      display: none;
+    }
+  }
   @media (max-width: 640px) {
-    .browse { border-radius: var(--r-lg) var(--r-lg) 0 0; }
-    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-    .tile { padding: 16px 4px 12px; gap: 6px; }
-    .tile a { font-size: 13px; }
-    .find { height: 52px; }
-    .find input { font-size: 16px; }
-    .browse__all { justify-self: stretch; }
+    .browse {
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .tile {
+      padding: 16px 4px 12px;
+      gap: 6px;
+    }
+    .tile a {
+      font-size: 13px;
+    }
+    .find {
+      height: 52px;
+    }
+    .find input {
+      font-size: 16px;
+    }
+    .browse__all {
+      justify-self: stretch;
+    }
   }
 </style>
