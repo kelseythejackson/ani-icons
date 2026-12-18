@@ -351,6 +351,10 @@ pre.code {
 .prose li + li {
   margin-top: 6px;
 }
+/* A list item with several blocks (paragraphs, code) spaces them; `.prose > * + *` stops at the list. */
+.prose li > * + * {
+  margin-top: 14px;
+}
 /* Long inline code (option lists, API calls) breaks rather than widening a phone screen. Not in
    tables: there it would let columns shrink by breaking property names mid-word. */
 .prose p > code,
